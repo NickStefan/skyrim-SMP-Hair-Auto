@@ -89,9 +89,29 @@ public sealed class ScanFile
 /// <summary>Finds the MO2 instance the GUI was started from, and its folders.</summary>
 public static class Mo2
 {
-    public sealed record Instance(string BaseDir, string ModsDir, string? SelectedProfile, string[] Profiles, string? Ini = null);
+    public sealed record Instance(string BaseDir, string ModsDir, string? SelectedProfile, string[] Profiles, string? Ini = null, string? ProfilesDir = null)
+    {
+        /// <summary>The MO2 profiles folder (profiles_directory in ModOrganizer.ini; profiles\ in the instance by default).</summary>
+        public string ProfilesFolder => ProfilesDir ?? Path.Combine(BaseDir, "profiles");
+        /// <summary>True when the window was started from MO2 (ModOrganizer.exe is a parent process).</summary>
+        public bool FromMo2 { get; init; }
+    }
 
+    /// <summary>Why MO2 could not be detected (an unreadable ini, ...); null when detection worked or there is no MO2.</summary>
+    public static string? DetectError { get; private set; }
+
+    /// <summary>The MO2 instance, or null. Never throws: anything unexpected is kept in <see cref="DetectError"/>.</summary>
     public static Instance? Detect()
+    {
+        try { return DetectCore(); }
+        catch (Exception ex)
+        {
+            DetectError = $"{ex.GetType().Name}: {ex.Message}";
+            return null;
+        }
+    }
+
+    private static Instance? DetectCore()
     {
         string? exe = ParentModOrganizer();
         string? baseDir = exe != null ? Path.GetDirectoryName(exe) : null;
@@ -118,9 +138,28 @@ public static class Mo2
         string? modDir = ini != null ? Value(ini, "mod_directory")?.Replace('/', '\\') : null;
         if (modDir != null) mods = modDir.Replace("%BASE_DIR%", baseDir);
         if (!Directory.Exists(mods)) return null;
-        string profilesDir = Path.Combine(baseDir, "profiles");
+        // The profiles folder can live elsewhere (profiles_directory), for example when the mods folder moved to another drive.
+        string profilesDir = (ini != null ? Value(ini, "profiles_directory")?.Replace('/', '\\') : null)?.Replace("%BASE_DIR%", baseDir) is { Length: > 0 } pd
+            ? pd : Path.Combine(baseDir, "profiles");
         var profiles = Directory.Exists(profilesDir) ? Directory.GetDirectories(profilesDir).Select(Path.GetFileName).OfType<string>().ToArray() : [];
-        return new Instance(baseDir, mods, ini != null ? Value(ini, "selected_profile") : null, profiles, ini);
+        return new Instance(baseDir, mods, ini != null ? Value(ini, "selected_profile") : null, profiles, ini, profilesDir) { FromMo2 = exe != null };
+    }
+
+    /// <summary>The game's Data folder from the Steam or GOG install (registry), for Vortex users; null if not found.</summary>
+    public static string? GameDataDir()
+    {
+        try
+        {
+            foreach (var key in new[] { @"SOFTWARE\WOW6432Node\Bethesda Softworks\Skyrim Special Edition", @"SOFTWARE\WOW6432Node\GOG.com\Games\1711230643",
+                                        @"SOFTWARE\WOW6432Node\GOG.com\Games\1162721350" })
+            {
+                using var k = Microsoft.Win32.Registry.LocalMachine.OpenSubKey(key);
+                if ((k?.GetValue("installed path") ?? k?.GetValue("path")) is string p && Directory.Exists(Path.Combine(p, "Data")))
+                    return Path.Combine(p, "Data");
+            }
+        }
+        catch (Exception ex) when (ex is System.Security.SecurityException or UnauthorizedAccessException or IOException) { }
+        return null;
     }
 
     /// <summary>True when this process runs inside MO2's virtual file system (usvfs is loaded into it).</summary>
@@ -138,9 +177,9 @@ public static class Mo2
     }
 
     /// <summary>The profile's plugins.txt lists the plugin as active ('*'); null when there is no plugins.txt.</summary>
-    public static bool? PluginActive(string baseDir, string profile, string plugin)
+    public static bool? PluginActive(string profilesDir, string profile, string plugin)
     {
-        string pt = Path.Combine(baseDir, "profiles", profile, "plugins.txt");
+        string pt = Path.Combine(profilesDir, profile, "plugins.txt");
         if (!File.Exists(pt)) return null;
         try { return File.ReadLines(pt).Any(l => l.Trim().Equals("*" + plugin, StringComparison.OrdinalIgnoreCase)); }
         catch (IOException) { return null; }

@@ -141,7 +141,7 @@ internal static class HairPlugin
     {
         if (src.Profile != null)
         {
-            string pt = Path.Combine(Path.GetDirectoryName(src.Root)!, "profiles", src.Profile, "plugins.txt");
+            string pt = Path.Combine(src.ProfilesDir ?? Path.Combine(Path.GetDirectoryName(src.Root)!, "profiles"), src.Profile, "plugins.txt");
             if (File.Exists(pt))
                 return File.ReadAllLines(pt).Where(l => l.StartsWith('*')).Select(l => l[1..].Trim()).ToList();
         }

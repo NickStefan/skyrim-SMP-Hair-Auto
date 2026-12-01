@@ -38,14 +38,18 @@ public partial class MainWindow : Window
         CollectionViewSource.GetDefaultView(_include).Filter = Matches;
         CollectionViewSource.GetDefaultView(_exclude).Filter = Matches;
 
-        // Settings first; an MO2 instance this was started from fills whatever is still empty.
-        ModsDir.Text = _settings.ModsDir ?? _mo2?.ModsDir ?? "";
-        DataDir.Text = _settings.DataDir ?? "";
-        DataMode.IsChecked = _settings.SourceMode == "data";
-        ModsMode.IsChecked = _settings.SourceMode != "data";
+        // Started from MO2, MO2's own folders and selected profile win (the mods folder may have moved since the last run);
+        // otherwise the saved settings, then any MO2 instance found on this PC.
+        bool fromMo2 = _mo2?.FromMo2 == true;
+        ModsDir.Text = (fromMo2 ? _mo2!.ModsDir : _settings.ModsDir ?? _mo2?.ModsDir) ?? "";
+        DataDir.Text = _settings.DataDir is { Length: > 0 } dd ? dd : Mo2.GameDataDir() ?? "";
+        DataMode.IsChecked = !fromMo2 && _settings.SourceMode == "data";
+        ModsMode.IsChecked = !DataMode.IsChecked == true;
         foreach (var p in _mo2?.Profiles ?? []) Profile.Items.Add(p);
-        Profile.Text = _settings.Profile ?? _mo2?.SelectedProfile ?? "";
-        OutputDir.Text = _settings.OutputDir ?? (ModsDir.Text.Length > 0 ? Path.Combine(ModsDir.Text, "SMP Hair Auto") : "");
+        Profile.Text = (fromMo2 ? _mo2!.SelectedProfile ?? _settings.Profile : _settings.Profile ?? _mo2?.SelectedProfile) ?? "";
+        // A saved output folder whose parent no longer exists (the mods folder moved) falls back to <mods>\SMP Hair Auto.
+        string? savedOut = _settings.OutputDir is { Length: > 0 } so && Directory.Exists(Path.GetDirectoryName(so)) ? so : null;
+        OutputDir.Text = savedOut ?? (ModsDir.Text.Length > 0 ? Path.Combine(ModsDir.Text, "SMP Hair Auto") : "");
         EnabledOnly.IsChecked = _settings.EnabledOnly;
         ReadBsa.IsChecked = _settings.ReadBsa;
         Overwrite.IsChecked = _settings.Overwrite;
@@ -56,10 +60,87 @@ public partial class MainWindow : Window
         DetectedText.Text = _mo2 != null
             ? $"Started from Mod Organizer 2 ({_mo2.BaseDir}). Hair is read from the mods folder (enabled mods of the profile) plus the game's BSA archives; nothing in your mods is changed. Put the output mod folder inside the mods folder and enable it in MO2 (and SMP Hair Auto.esp) after converting."
             : "Not started from MO2: pick your MO2 mods folder, or a Data folder (Vortex deploys into the game's Data folder).";
+        if (Mo2.DetectError != null) Append($"Note: MO2 could not be detected ({Mo2.DetectError}); pick the folders by hand.");
+        if (fromMo2)
+        {
+            // Everything is detected: one line, and the fields only on "Change..."; the Vortex row does not apply.
+            SummaryText.Text = $"Using MO2: {ModsDir.Text}, profile {(Profile.Text.Length > 0 ? Profile.Text : "(none)")}  →  output {OutputDir.Text}";
+            SummaryPanel.Visibility = Visibility.Visible;
+            FieldsGrid.Visibility = Visibility.Collapsed;
+            DataMode.Visibility = DataDir.Visibility = DataBrowse.Visibility = Visibility.Collapsed;
+            // The output is always <mods>\SMP Hair Auto under MO2: no output field.
+            OutputDir.Text = Path.Combine(ModsDir.Text, "SMP Hair Auto");
+            OutputLabel.Visibility = OutputDir.Visibility = OutputBrowse.Visibility = OutputOpen.Visibility = Visibility.Collapsed;
+            SummaryText.Text = $"Using MO2: {ModsDir.Text}, profile {(Profile.Text.Length > 0 ? Profile.Text : "(none)")}  →  output {OutputDir.Text}";
+        }
         if (!File.Exists(Engine)) Append($"ERROR: {Engine} not found. Keep SMPHairAuto.exe next to smp-hair-tool.exe.");
         Title = $"SMP Hair Auto {Version}";
         UpdateCounts();
         Loaded += (_, _) => CheckSetup(startup: true);
+    }
+
+    private DateTime? _convertStarted;
+
+    /// <summary>The folder exists and is another mod: not empty, not only MO2's meta.ini, and not this tool's output.</summary>
+    private static bool ForeignOutput(string dir)
+    {
+        if (!Directory.Exists(dir) || File.Exists(Path.Combine(dir, "smp-hair-tool.json"))) return false;
+        return Directory.EnumerateFileSystemEntries(dir).Any(e => !Path.GetFileName(e).Equals("meta.ini", StringComparison.OrdinalIgnoreCase));
+    }
+
+    /// <summary>Where the converter says it wrote its output (from its "written" event), for <see cref="CheckOutput"/>.</summary>
+    private (string OutMod, string? Plugin)? _written;
+
+    /// <summary>
+    /// After converting: the window must see the plugin and the hair list in the output folder it chose. If MO2 sent files
+    /// elsewhere ("Create files in mod instead of overwrite" or "Start in" set on this executable), say exactly what to change.
+    /// </summary>
+    private void CheckOutput()
+    {
+        // Files from this run that MO2 redirected: in MO2's Overwrite folder, or in another mod (its "Create files in mod" target).
+        var strays = new List<string>();
+        if (_mo2 != null && _convertStarted is { } t0)
+        {
+            string overwrite = Path.Combine(_mo2.BaseDir, "overwrite");
+            if (Directory.Exists(overwrite))
+                strays.AddRange(Directory.EnumerateFiles(overwrite, "*", SearchOption.AllDirectories)
+                    .Where(f => File.GetLastWriteTime(f) >= t0 && (f.EndsWith(".nif", StringComparison.OrdinalIgnoreCase) || f.EndsWith(".xml", StringComparison.OrdinalIgnoreCase)
+                                                                   || f.EndsWith("SMP Hair Auto.esp", StringComparison.OrdinalIgnoreCase)))
+                    .Take(5));
+            if (Directory.Exists(ModsDir.Text))
+                foreach (var mod in Directory.EnumerateDirectories(ModsDir.Text))
+                {
+                    if (Path.GetFullPath(mod).Equals(Path.GetFullPath(OutputDir.Text), StringComparison.OrdinalIgnoreCase)) continue;
+                    foreach (var name in new[] { "SMP Hair Auto.esp", "smp-hair-tool-hairs.json" })
+                        if (File.Exists(Path.Combine(mod, name)) && File.GetLastWriteTime(Path.Combine(mod, name)) >= t0) strays.Add(Path.Combine(mod, name));
+                }
+        }
+        if (strays.Count > 0)
+        {
+            string strayMsg = "Some files of this conversion were written outside the output mod (MO2 redirected them):\n  " + string.Join("\n  ", strays.Take(6)) +
+                         "\n\nIn MO2's executables list (gears icon), select SMP Hair Auto and untick \"Create files in mod instead of overwrite\" and empty " +
+                         "\"Start in\"; check smp-hair-tool.exe is on the Executables Blacklist. Then delete those files and convert again.";
+            Append("WARNING: " + strayMsg.Replace("\n", " "));
+            MessageBox.Show(this, strayMsg, "SMP Hair Auto - output check", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+        if (_written is not { } w) return;
+        string chosen = Path.GetFullPath(OutputDir.Text);
+        bool samePlace = Path.TrimEndingDirectorySeparator(Path.GetFullPath(w.OutMod)).Equals(Path.TrimEndingDirectorySeparator(chosen), StringComparison.OrdinalIgnoreCase);
+        bool sees = File.Exists(Path.Combine(chosen, "SMP Hair Auto.esp")) && Directory.Exists(Path.Combine(chosen, "meshes"));
+        if (samePlace && (w.Plugin == null || sees)) return;
+        const string fix = "In MO2, open the executables list (gears icon), select SMP Hair Auto and make sure \"Create files in mod instead of overwrite\" is unticked " +
+                           "and \"Start in\" is empty; also add smp-hair-tool.exe to Settings > Workarounds > Executables Blacklist. Then convert again.";
+        string msg = $"The converter wrote to {w.OutMod}, but this window does not find SMP Hair Auto.esp and the meshes together in {chosen}. " +
+                     "MO2 has probably redirected some files to another mod or to Overwrite. " + fix;
+        Append("WARNING: " + msg);
+        MessageBox.Show(this, msg, "SMP Hair Auto - output check", MessageBoxButton.OK, MessageBoxImage.Warning);
+    }
+
+    private void Change_Click(object sender, RoutedEventArgs e)
+    {
+        SummaryPanel.Visibility = Visibility.Collapsed;
+        FieldsGrid.Visibility = Visibility.Visible;
     }
 
     /// <summary>
@@ -68,19 +149,37 @@ public partial class MainWindow : Window
     /// </summary>
     private void CheckSetup(bool startup)
     {
-        if (startup && _mo2?.Ini is { } ini && Mo2.Hooked() && Mo2.Blacklist(ini) is { } bl
-            && !bl.Contains("smp-hair-tool.exe", StringComparer.OrdinalIgnoreCase))
-        {
-            const string why = "SMP Hair Auto runs inside MO2's virtual file system, which can crash long conversions.";
-            const string fix = "In MO2: Settings > Workarounds > Executables Blacklist, add  smp-hair-tool.exe  (one line), press OK, " +
-                               "then start SMP Hair Auto again. The converter reads your mods folder directly and does not need the virtual file system.";
-            Append($"SETUP: {why} {fix}");
-            string msg = why + Environment.NewLine + Environment.NewLine + fix;
-            MessageBox.Show(this, msg, "SMP Hair Auto - one setup step", MessageBoxButton.OK, MessageBoxImage.Information);
-        }
+        // Started inside MO2's virtual file system without smp-hair-tool.exe on MO2's Executables Blacklist: nothing may run
+        // until it is fixed (the converter would run inside it too, where long runs crash and files can land in the wrong mod).
+        if (startup && Mo2.Hooked() && (_mo2?.Ini is not { } ini || Mo2.Blacklist(ini) is not { } bl
+                                         || !bl.Contains("smp-hair-tool.exe", StringComparer.OrdinalIgnoreCase)))
+            Block();
         if (!startup && _mo2 != null && Profile.Text.Trim().Length > 0
-            && Mo2.PluginActive(_mo2.BaseDir, Profile.Text.Trim(), "SMP Hair Auto.esp") == false)
+            && Mo2.PluginActive(_mo2.ProfilesFolder, Profile.Text.Trim(), "SMP Hair Auto.esp") == false)
             Append("SETUP: SMP Hair Auto.esp is not ticked in the profile yet. In MO2 press F5, then tick SMP Hair Auto.esp in the Plugins tab, or the colliders will not load.");
+    }
+
+    /// <summary>The converter is not on MO2's Executables Blacklist: Scan, Convert and Inspect stay disabled until it is.</summary>
+    private bool _blocked;
+
+    private const string BlacklistSteps =
+        "SMP Hair Auto cannot run until smp-hair-tool.exe is on Mod Organizer 2's Executables Blacklist (inside MO2's virtual " +
+        "file system long conversions can crash and files can land in the wrong mod):\n\n" +
+        "  1. Close SMP Hair Auto.\n" +
+        "  2. In MO2: Settings > Workarounds > Executables Blacklist, add  smp-hair-tool.exe  on a line of its own, then OK.\n" +
+        "  3. Start SMP Hair Auto from MO2 again (restart MO2 if this message comes back).";
+
+    private void Block()
+    {
+        _blocked = true;
+        ScanButton.IsEnabled = ConvertButton.IsEnabled = InspectButton.IsEnabled = false;
+        string line = "BLOCKED: add smp-hair-tool.exe to MO2's Executables Blacklist (Settings > Workarounds), then start SMP Hair Auto again.";
+        SummaryText.Text = line;
+        SummaryText.Foreground = System.Windows.Media.Brushes.DarkRed;
+        SummaryPanel.Visibility = Visibility.Visible;
+        DetectedText.Text = line;
+        Append(BlacklistSteps.Replace("\n\n", " ").Replace("\n", " "));
+        MessageBox.Show(this, BlacklistSteps, "SMP Hair Auto - one setup step first", MessageBoxButton.OK, MessageBoxImage.Warning);
     }
 
     // ---------------- lists ----------------
@@ -186,6 +285,7 @@ public partial class MainWindow : Window
 
     private async void Scan_Click(object sender, RoutedEventArgs e)
     {
+        if (_blocked) { MessageBox.Show(this, BlacklistSteps, "SMP Hair Auto"); return; }
         if (!Validate()) return;
         Directory.CreateDirectory(ReportsDir);
         string json = Path.Combine(ReportsDir, "gui-scan.json");
@@ -225,7 +325,22 @@ public partial class MainWindow : Window
 
     private async void Convert_Click(object sender, RoutedEventArgs e)
     {
-        if (!Validate() || _include.Count == 0) return;
+        if (_blocked || !Validate() || _include.Count == 0) return;
+        bool claim = false;
+        if (ModsMode.IsChecked == true)
+        {
+            // Under MO2 the output is always <mods>\SMP Hair Auto. A folder of that name that is another mod is renamed aside
+            // (never deleted or overwritten), after asking.
+            OutputDir.Text = Path.Combine(ModsDir.Text, "SMP Hair Auto");
+            if (ForeignOutput(OutputDir.Text))
+            {
+                string aside = $"SMP Hair Auto (old {DateTime.Now:yyyy-MM-dd HH-mm})";
+                if (MessageBox.Show(this, $"The mod folder {OutputDir.Text} already holds another mod.\n\nRename it to \"{aside}\" (nothing is deleted) " +
+                                          "and convert into a new SMP Hair Auto mod?", "SMP Hair Auto", MessageBoxButton.OKCancel, MessageBoxImage.Question) != MessageBoxResult.OK)
+                    return;
+                claim = true;
+            }
+        }
         Directory.CreateDirectory(ReportsDir);
         string list = Path.Combine(ReportsDir, "gui-convert-list.txt");
         File.WriteAllLines(list, _include.Select(h => h.Key));
@@ -233,6 +348,7 @@ public partial class MainWindow : Window
         var args = new List<string> { "convert", "--list", list, "--progress", "--stdin-cancel" };
         args.AddRange(SourceArgs());
         if (Overwrite.IsChecked == true) args.Add("--overwrite");
+        if (claim) args.Add("--claim-output");
         if (SkseXml.IsChecked == true) { args.Add("--xml-style"); args.Add("skse"); }
         if (StressTest.IsChecked == true) args.Add("--stress-test");
         if (ConvertShort.IsChecked != true)
@@ -250,10 +366,13 @@ public partial class MainWindow : Window
         }
         Progress.Value = 0; Progress.Maximum = Math.Max(1, _include.Count);
         SetBusy(true, $"0 / {_include.Count}");
+        _written = null;
+        _convertStarted = DateTime.Now;
         int code = await RunEngine(args, OnEvent);
         SetBusy(false, code == 0 ? "Done" : $"Finished with errors (exit code {code})");
         Append("Enable the output mod and SMP Hair Auto.esp in MO2 (or install the output folder as a mod in Vortex).");
         CheckSetup(startup: false);
+        CheckOutput();
     }
 
     private void OnEvent(JsonElement ev)
@@ -279,6 +398,12 @@ public partial class MainWindow : Window
             case "cancelled":
                 Append("Cancelled: the hairs converted so far are kept, and the plugin was written for them.");
                 break;
+            case "blocked":
+                Block();
+                break;
+            case "written":
+                _written = (ev.GetProperty("OutMod").GetString() ?? "", ev.TryGetProperty("Plugin", out var pl) && pl.ValueKind == JsonValueKind.String ? pl.GetString() : null);
+                break;
             case "done":
                 Append($"Done: {ev.GetProperty("Converted").GetInt32()} converted, {ev.GetProperty("Skipped").GetInt32()} skipped, {ev.GetProperty("Errors").GetInt32()} errors. Report: {ev.GetProperty("Report").GetString()}");
                 break;
@@ -289,6 +414,7 @@ public partial class MainWindow : Window
 
     private async void Inspect_Click(object sender, RoutedEventArgs e)
     {
+        if (_blocked) { MessageBox.Show(this, BlacklistSteps, "SMP Hair Auto"); return; }
         if (!Directory.Exists(Path.Combine(OutputDir.Text, "meshes"))) { MessageBox.Show(this, "The output mod has no converted hair yet.", "SMP Hair Auto"); return; }
         var args = new List<string> { "inspect", "--out-mod", OutputDir.Text, "--progress", "--reports", ReportsDir };
         string? report = null;
@@ -386,8 +512,9 @@ public partial class MainWindow : Window
 
     private void SetBusy(bool busy, string text)
     {
+        if (_blocked) busy = true; // nothing may run until smp-hair-tool.exe is blacklisted
         ScanButton.IsEnabled = !busy;
-        CancelButton.IsEnabled = busy;
+        CancelButton.IsEnabled = busy && !_blocked;
         ProgressText.Text = text;
         if (busy && text == "Scanning...") Progress.IsIndeterminate = true; else Progress.IsIndeterminate = false;
         UpdateCounts();

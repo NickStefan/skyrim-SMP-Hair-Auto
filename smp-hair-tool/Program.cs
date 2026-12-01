@@ -75,6 +75,10 @@ namespace SmpHairTool
               --workers <n>         With --parallel: use n hairs at once instead of one per core.
               --no-short-hair       Leave short hair (under 30 units, the per-strand rig) unconverted: its results may need
                                     the weights fine-tuned in Outfit Studio. Default: short hair is converted.
+              --claim-output        If the output folder is "<mods>\\SMP Hair Auto" but holds another mod, rename that mod aside
+                                    ("SMP Hair Auto (old <date>)") instead of refusing. Nothing is deleted.
+              --allow-mo2-vfs       Run even inside MO2's virtual file system (advanced, not recommended: add smp-hair-tool.exe
+                                    to MO2's Executables Blacklist instead).
               --always-convert <f>  With --no-short-hair: hairs listed in file f ("Mod|meshes\path", one per line) are
                                     converted anyway.
 
@@ -119,6 +123,8 @@ namespace SmpHairTool
                     case "--no-skull-roots": o.Convert.SkullRoots = false; break;
                     case "--xml-style": o.Convert.XmlStyle = Next().ToLowerInvariant(); break;
                     case "--overwrite": o.Convert.Overwrite = true; break;
+                    case "--claim-output": o.ClaimOutput = true; break;
+                    case "--allow-mo2-vfs": o.AllowVfs = true; break;
                     case "--all": o.All = true; break;
                     case "--limit": o.Limit = int.Parse(Next()); break;
                     case "--parallel": o.Parallel = true; break;
@@ -130,6 +136,15 @@ namespace SmpHairTool
                         o.Positional.Add(s);
                         break;
                 }
+            }
+
+            // Inside MO2's virtual file system long runs can crash and files can be redirected away from the output mod: the
+            // converter must be on MO2's Executables Blacklist, so it refuses to run until it is.
+            if (cmd is "scan" or "convert" or "inspect" && !o.AllowVfs && UsvfsLoaded(ModuleSource()))
+            {
+                Console.Error.WriteLine(NotBlacklisted);
+                Emit(o, new { Event = "blocked", Reason = "mo2-vfs" });
+                return 4;
             }
 
             try
@@ -156,6 +171,14 @@ namespace SmpHairTool
                 Console.Error.WriteLine(ex.Message);
                 return 2;
             }
+            catch (Exception ex)
+            {
+                // Anything else: one plain line for the user, the details in a crash log, never a raw stack trace.
+                string log = CrashLog(ex, args);
+                Console.Error.WriteLine($"ERROR: {ex.GetType().Name}: {ex.Message}");
+                Console.Error.WriteLine($"Details were written to {log}. Please include that file when reporting the problem.");
+                return 3;
+            }
 
             int Bad() { Console.Error.WriteLine(Usage); return 2; }
         }
@@ -174,6 +197,10 @@ namespace SmpHairTool
             public bool All;
             public int? Limit;
             public bool Parallel;
+            /// <summary>An existing "SMP Hair Auto" folder that is another mod is renamed aside instead of refused.</summary>
+            public bool ClaimOutput;
+            /// <summary>Run even inside MO2's virtual file system (advanced; not recommended).</summary>
+            public bool AllowVfs;
             public int? Workers;
             public List<string> Positional = [];
             public ConvertOptions Convert = new();
@@ -269,7 +296,15 @@ namespace SmpHairTool
         {
             if (o.Convert.OutModDir == null) throw new ArgumentException("convert needs --out-mod <folder> (the output mod).");
             var src = Source(o);
+            if (o.ClaimOutput && ClaimOutput(o.Convert.OutModDir, src.Root) is { } moved)
+                Console.WriteLine($"The folder {o.Convert.OutModDir} belonged to another mod: renamed to {moved} (nothing was deleted). A new, empty output mod is used.");
             GuardOutside(o.Convert.OutModDir, src.Root, allowOwnMod: true);
+            // Never into the game's Data folder: under MO2 that is the virtual folder (files written there land in MO2's
+            // overwrite or a redirected mod, apart from each other), and Vortex owns it.
+            if (src.GameData != null && IsInside(o.Convert.OutModDir, src.GameData))
+                throw new ArgumentException($"The output folder {o.Convert.OutModDir} is inside the game's Data folder ({src.GameData}). " +
+                                            "Pick a folder outside Data: with MO2 a new folder in the mods folder (for example <mods>\\SMP Hair Auto); " +
+                                            "with Vortex any folder outside Data, installed afterwards as a mod.");
             Console.Error.WriteLine($"Scanning {src.Mods.Count} mods for hair...");
             var report = RunScan(o, src, progress: false);
 
@@ -307,6 +342,7 @@ namespace SmpHairTool
                 foreach (var n in collision.Notes) Console.Error.WriteLine("  note: " + n);
             }
             if (colliders != null) Console.Error.WriteLine($"Colliders from body: {colliders.BodySource ?? "(none, default ellipsoid)"} ({colliders.BodyColliderVertices} verts); head: {colliders.HeadSource ?? "(none, default ellipsoid)"}");
+            foreach (var n in colliders?.Notes ?? []) Console.Error.WriteLine("  note: " + n);
             var proc = new ProceduralConverter(o.Convert, new RigSettings(), src, headParts, collision);
             string? xsd = FindXsd(src);
             WriteMarker(o.Convert.OutModDir);
@@ -470,6 +506,12 @@ namespace SmpHairTool
                 }
             }
 
+            // Where everything was written, so the window can check it sees the same files (MO2's "Create files in mod" or
+            // "Start in" settings on the executable can send files elsewhere).
+            string pluginPath = Path.Combine(o.Convert.OutModDir, HairPlugin.PluginName);
+            Console.WriteLine($"Output written to {Path.GetFullPath(o.Convert.OutModDir)}" + (File.Exists(pluginPath) ? $" (plugin: {pluginPath})" : " (no plugin)"));
+            Emit(o, new { Event = "written", OutMod = Path.GetFullPath(o.Convert.OutModDir), Plugin = File.Exists(pluginPath) ? pluginPath : null,
+                Hairs = HairManifest.Load(o.Convert.OutModDir).Count });
             string reportPath = Path.Combine(ReportsDir, $"convert-{DateTime.Now:yyyyMMdd-HHmmss}.json");
             Directory.CreateDirectory(Path.GetDirectoryName(reportPath)!);
             File.WriteAllText(reportPath, JsonSerializer.Serialize(Report(results), ReportJson.Options));
@@ -549,13 +591,33 @@ namespace SmpHairTool
         /// never read as a source), but nothing may be written inside another mod.</param>
         private static void GuardOutside(string path, string modsRoot, bool allowOwnMod = false)
         {
+            if (OutputRefusal(path, modsRoot, allowOwnMod) is { } why) throw new ArgumentException(why);
+        }
+
+        /// <summary>
+        /// Why the tool may not write to <paramref name="path"/> (null: it may). Inside the mods folder it writes only to a mod
+        /// folder of its own: one that does not exist yet, is empty, holds only MO2's meta.ini (a mod created in MO2 for the
+        /// output), or is marked as this tool's output. Every other mod is read-only.
+        /// </summary>
+        internal static string? OutputRefusal(string path, string modsRoot, bool allowOwnMod)
+        {
             string full = Path.TrimEndingDirectorySeparator(Path.GetFullPath(path));
-            string d = Path.TrimEndingDirectorySeparator(modsRoot) + Path.DirectorySeparatorChar;
-            if (!full.StartsWith(d, StringComparison.OrdinalIgnoreCase)) return;
-            if (allowOwnMod && Path.GetDirectoryName(full)!.Equals(Path.TrimEndingDirectorySeparator(modsRoot), StringComparison.OrdinalIgnoreCase)
-                && (!Directory.Exists(full) || !Directory.EnumerateFileSystemEntries(full).Any() || File.Exists(Path.Combine(full, ModSource.OutputMarker))))
-                return;
-            throw new ArgumentException($"Refusing to write inside another mod or the mods folder (read-only): {path}");
+            string d = Path.TrimEndingDirectorySeparator(Path.GetFullPath(modsRoot)) + Path.DirectorySeparatorChar;
+            if (full.Equals(Path.TrimEndingDirectorySeparator(d), StringComparison.OrdinalIgnoreCase))
+                return $"The output folder {path} is the mods folder itself: pick a folder inside it (for example <mods>\\SMP Hair Auto). Mods are only ever read.";
+            if (!full.StartsWith(d, StringComparison.OrdinalIgnoreCase)) return null;
+            bool direct = Path.GetDirectoryName(full)!.Equals(Path.TrimEndingDirectorySeparator(Path.GetFullPath(modsRoot)), StringComparison.OrdinalIgnoreCase);
+            if (allowOwnMod && direct)
+            {
+                if (!Directory.Exists(full) || File.Exists(Path.Combine(full, ModSource.OutputMarker))) return null;
+                var entries = Directory.EnumerateFileSystemEntries(full).Select(Path.GetFileName).ToList();
+                if (entries.All(e => e != null && e.Equals("meta.ini", StringComparison.OrdinalIgnoreCase))) return null;
+                return $"The output folder {path} is another mod (it holds {entries.Count} file(s) or folder(s) that are not this tool's): " +
+                       "rename or remove that mod in MO2 first (the SMP Hair Auto window offers to rename it for you), or pick another output folder. " +
+                       "Mods are only ever read.";
+            }
+            return $"The output folder {path} lies inside another mod or is the mods folder itself: pick a folder directly inside the " +
+                   "mods folder (for example <mods>\\SMP Hair Auto) or outside it. Mods are only ever read.";
         }
 
         /// <summary>Inspects every converted hair in the output mod (read-only), on all cores.</summary>
@@ -588,6 +650,69 @@ namespace SmpHairTool
             var r = NifInspector.Inspect(nif);
             Console.WriteLine(JsonSerializer.Serialize(r, ReportJson.Options));
             return r.Error == null ? 0 : 1;
+        }
+
+        /// <summary>Folder for crash logs: %LOCALAPPDATA%\SMPHairAuto\logs (shared with the window).</summary>
+        public static string LogsDir => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SMPHairAuto", "logs");
+
+        /// <summary>Writes the error, the tool version and the command line to a crash log; returns its path.</summary>
+        internal static string CrashLog(Exception ex, IEnumerable<string> args)
+        {
+            try
+            {
+                Directory.CreateDirectory(LogsDir);
+                string p = Path.Combine(LogsDir, $"crash-smp-hair-tool-{DateTime.Now:yyyyMMdd-HHmmss}.txt");
+                File.WriteAllText(p, $"SMP Hair Auto (smp-hair-tool) {ToolVersion}{Environment.NewLine}{DateTime.Now:O}{Environment.NewLine}" +
+                                     $"smp-hair-tool {string.Join(" ", args)}{Environment.NewLine}{Environment.NewLine}{ex}");
+                return p;
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return "(the log could not be written: " + e.Message + ")"; }
+        }
+
+        /// <summary>What to do when the converter runs inside MO2's virtual file system.</summary>
+        public const string NotBlacklisted =
+            "smp-hair-tool.exe is running inside Mod Organizer 2's virtual file system, which can crash long conversions and send " +
+            "files to the wrong mod. It will not run until it is excluded:\n" +
+            "  1. Close SMP Hair Auto.\n" +
+            "  2. In MO2: Settings > Workarounds > Executables Blacklist, add  smp-hair-tool.exe  on a line of its own, OK.\n" +
+            "  3. Start SMP Hair Auto from MO2 again (restart MO2 if it still appears).";
+
+        /// <summary>MO2's virtual file system (usvfs) is loaded into this process: it was started under MO2 and not blacklisted.</summary>
+        internal static bool UsvfsLoaded(IEnumerable<string> moduleNames) =>
+            moduleNames.Any(m => Path.GetFileName(m).StartsWith("usvfs", StringComparison.OrdinalIgnoreCase));
+
+        /// <summary>The modules loaded into this process (replaced in tests to simulate running inside MO2).</summary>
+        internal static Func<IEnumerable<string>> ModuleSource = LoadedModules;
+
+        private static IEnumerable<string> LoadedModules()
+        {
+            try { return System.Diagnostics.Process.GetCurrentProcess().Modules.Cast<System.Diagnostics.ProcessModule>().Select(m => m.ModuleName).ToList(); }
+            catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException or NotSupportedException) { return []; }
+        }
+
+        /// <summary>
+        /// The output mod is always "SMP Hair Auto" under MO2. When a folder of that name directly in the mods folder is another
+        /// mod, it is renamed aside ("SMP Hair Auto (old yyyy-MM-dd HH-mm)", never deleted or overwritten); returns the new
+        /// name, or null when nothing had to move.
+        /// </summary>
+        internal static string? ClaimOutput(string outMod, string modsRoot, DateTime? now = null)
+        {
+            string full = Path.TrimEndingDirectorySeparator(Path.GetFullPath(outMod));
+            if (!Directory.Exists(full) || OutputRefusal(full, modsRoot, allowOwnMod: true) == null) return null;
+            if (!Path.GetDirectoryName(full)!.Equals(Path.TrimEndingDirectorySeparator(Path.GetFullPath(modsRoot)), StringComparison.OrdinalIgnoreCase)
+                || !Path.GetFileName(full).Equals(ModSource.DefaultOutputModName, StringComparison.OrdinalIgnoreCase)) return null;
+            string stamp = (now ?? DateTime.Now).ToString("yyyy-MM-dd HH-mm");
+            string target = Path.Combine(Path.GetDirectoryName(full)!, $"{ModSource.DefaultOutputModName} (old {stamp})");
+            for (int i = 2; Directory.Exists(target); i++) target = Path.Combine(Path.GetDirectoryName(full)!, $"{ModSource.DefaultOutputModName} (old {stamp}) {i}");
+            Directory.Move(full, target);
+            return target;
+        }
+
+        /// <summary>The path lies inside (or is) the folder.</summary>
+        internal static bool IsInside(string path, string folder)
+        {
+            string p = Path.TrimEndingDirectorySeparator(Path.GetFullPath(path)), f = Path.TrimEndingDirectorySeparator(Path.GetFullPath(folder));
+            return p.Equals(f, StringComparison.OrdinalIgnoreCase) || p.StartsWith(f + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase);
         }
 
         private static int PrintVersion() { Console.WriteLine($"SMP Hair Auto (smp-hair-tool) {ToolVersion}"); return 0; }

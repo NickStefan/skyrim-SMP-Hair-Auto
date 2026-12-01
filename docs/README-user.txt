@@ -1,4 +1,4 @@
-SMP Hair Auto 1.0.0
+SMP Hair Auto 1.1.0
 ===================
 
 Adds SMP physics (FSMP / hdtSMP64) to every non-SMP hair you have installed, on your own PC. It reads your mods (never
@@ -19,12 +19,18 @@ Requirements
 Mod Organizer 2
 ---------------
 1. MO2 > Settings > Workarounds > Executables Blacklist: add  smp-hair-tool.exe  on a line of its own, OK.
-   (MO2's virtual file system can crash long conversions; the converter reads your mods folder directly and does not need
-   it. The window tells you if this is missing.)
+   REQUIRED: without it SMP Hair Auto will not scan, convert or inspect, and tells you so. (Inside MO2's virtual file system
+   long conversions can crash and files can land in the wrong mod; the converter reads your mods folder directly and does
+   not need it.)
 2. MO2 > Tools > Executables (the gears icon) > "+" > Add from file... > pick SMPHairAuto.exe in this folder.
-   Title: SMP Hair Auto. Leave the arguments empty. Apply / OK.
-3. Pick "SMP Hair Auto" in MO2's executable drop-down and press Run. The window finds your mods folder and profile by
-   itself; the output mod defaults to <mods>\SMP Hair Auto.
+   Title: SMP Hair Auto. Leave the arguments empty, leave "Start in" EMPTY, and leave "Create files in mod instead of
+   overwrite" UNTICKED. Apply / OK.
+3. Pick "SMP Hair Auto" in MO2's executable drop-down and press Run. The window finds your MO2 mods folder, profiles
+   folder and profile by itself (also when the mods folder was moved to another drive) and shows one line:
+   "Using MO2: <mods>, profile <name> -> output <mods>\SMP Hair Auto". Press "Change..." only to use another mods folder
+   or profile. Under MO2 the output mod is always <mods>\SMP Hair Auto. You do not need to create it first (an empty mod
+   you made in MO2 for it is fine too). If a different mod already uses that name, the window asks, then renames that
+   mod to "SMP Hair Auto (old <date>)" and creates a fresh one: nothing is ever deleted or overwritten.
 4. Press "Scan hairs". It reads every hair in the profile's enabled mods, plus vanilla hair in the game's BSA archives.
    - Include (left) holds every hair to convert.
    - Exclude (right) holds hair already SMP from its own mod (locked), hair this tool already converted (move it back to
@@ -64,6 +70,27 @@ the weights (head or spine for hair that should stay still). Save, then press In
 5 sag           Short-hair chains without a spring whose tips can sag 3+ units under gravity (Warning).
 6 XML           No physics shape named after the head part (Problem: SMP will not move it); swing limits over 0.5 rad.
 7 NIF           Vertices with more than 4 bone influences, or invalid or huge positions (Problem).
+
+MO2 setup traps (and what the tool does about them)
+---------------------------------------------------
+- Don't pre-create the output mod: not needed. If you did, a mod folder holding only MO2's meta.ini is used as is; a
+  different mod named "SMP Hair Auto" is renamed aside after asking (never deleted).
+- Mods or profiles folder moved (for example mods on another drive, profiles in %LOCALAPPDATA%\ModOrganizer\...): the
+  folders are read from ModOrganizer.ini, so this works by itself. If the profile is still not found, the message lists
+  the folders it tried; start the tool from MO2 or set the profile under "Change...".
+- "Create files in mod instead of overwrite" or "Start in" set on the SMP Hair Auto executable: leave both empty. After
+  converting, the window checks that the plugin and the meshes are together in the output mod, and looks in MO2's
+  Overwrite folder and the other mods for files of this conversion; it names any it finds and says what to change.
+- smp-hair-tool.exe not on MO2's Executables Blacklist: nothing runs until it is; the window shows the exact steps.
+
+Crash or error?
+---------------
+Nothing should ever close silently: the window shows a dialog, and both the window and smp-hair-tool.exe write the full
+details to %LOCALAPPDATA%\SMPHairAuto\logs\crash-*.txt. Please attach that file (and the latest convert-*.json from
+%LOCALAPPDATA%\SMPHairAuto\reports) when reporting a problem.
+- A custom head mesh (creature or SMP heads) with bones the skeleton lacks (MouthL, ...) no longer stops the conversion:
+  the head collider ignores those bones, falls back to a simpler shape if it must, and the log says so.
+- A single hair that cannot be converted is reported in the list and the report; the run goes on with the others.
 
 Full rebuild (after a tool update)
 ----------------------------------

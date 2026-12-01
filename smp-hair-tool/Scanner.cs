@@ -65,6 +65,8 @@ internal sealed class ModSource
     public required string Root { get; init; }
     public required string Layout { get; init; }
     public string? Profile { get; init; }
+    /// <summary>The MO2 profiles folder (from ModOrganizer.ini; it need not sit next to the mods folder), or null.</summary>
+    public string? ProfilesDir { get; init; }
     /// <summary>Mods in scan order; Priority is higher-wins (MO2 left pane order), null when unknown.</summary>
     public required List<ModEntry> Mods { get; init; }
     /// <summary>The game's real Data folder (base game plugins and BSAs), when known.</summary>
@@ -77,7 +79,7 @@ internal sealed class ModSource
         {
             if (Profile != null)
             {
-                string pt = Path.Combine(Path.GetDirectoryName(Root)!, "profiles", Profile, "plugins.txt");
+                string pt = Path.Combine(ProfilesDir ?? Path.Combine(Path.GetDirectoryName(Root)!, "profiles"), Profile, "plugins.txt");
                 if (File.Exists(pt)) return pt;
             }
             string app = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Skyrim Special Edition", "plugins.txt");
@@ -188,9 +190,13 @@ internal sealed class ModSource
             };
         }
 
-        var (profName, modlist) = Mo2ModList.Find(root, profile);
+        var inst = Mo2Instance.Resolve(root);
+        var (profName, modlist) = Mo2ModList.Find(inst, profile);
         if (modlist == null && enabledOnly)
-            throw new InvalidOperationException($"--enabled-only needs an MO2 modlist.txt; none found for {root} (try --profile).");
+            throw new InvalidOperationException(
+                $"--enabled-only needs the MO2 profile's modlist.txt, but none was found for the mods folder {root}. Looked for profile " +
+                $"'{profile ?? inst.SelectedProfile ?? "(none selected)"}' in {inst.ProfilesDir}" + (inst.Ini != null ? $" (from {inst.Ini})" : " (no ModOrganizer.ini matched this mods folder)") +
+                ". Start the tool from MO2, or pass --profile <name>.");
 
         var mods = new List<ModEntry>();
         foreach (var d in dirs)
@@ -202,11 +208,62 @@ internal sealed class ModSource
             if (enabledOnly && enabled != true) continue;
             mods.Add(new ModEntry(name, d, enabled, prio));
         }
-        return new ModSource { Root = root, Layout = modlist != null ? "mo2" : "mod-folders", Profile = profName, Mods = mods };
+        return new ModSource { Root = root, Layout = modlist != null ? "mo2" : "mod-folders", Profile = profName, ProfilesDir = inst.ProfilesDir, Mods = mods };
     }
 
     public static bool HasMeshes(string d) => Directory.EnumerateDirectories(d)
         .Any(s => Path.GetFileName(s).Equals("meshes", StringComparison.OrdinalIgnoreCase));
+}
+
+/// <summary>
+/// The MO2 instance a mods folder belongs to, from ModOrganizer.ini (the portable one next to the instance, or a global one under
+/// %LOCALAPPDATA%\ModOrganizer): its profiles folder and selected profile. The mods and profiles folders can live anywhere
+/// (mod_directory, profiles_directory, base_directory with %BASE_DIR%); without a matching ini, profiles\ next to mods\.
+/// </summary>
+internal sealed record Mo2Instance(string? Ini, string ProfilesDir, string? SelectedProfile)
+{
+    public static Mo2Instance Resolve(string modsDir, string? localAppData = null)
+    {
+        modsDir = Norm(modsDir);
+        string parent = Path.GetDirectoryName(modsDir)!;
+        var inis = new List<string> { Path.Combine(parent, "ModOrganizer.ini") };
+        string local = Path.Combine(localAppData ?? Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ModOrganizer");
+        if (Directory.Exists(local))
+            foreach (var d in Directory.EnumerateDirectories(local).OrderBy(d => d, StringComparer.OrdinalIgnoreCase))
+                inis.Add(Path.Combine(d, "ModOrganizer.ini"));
+        foreach (var ini in inis.Where(File.Exists))
+        {
+            Dictionary<string, string> v;
+            try { v = Read(ini); } catch (IOException) { continue; }
+            string baseDir = v.TryGetValue("base_directory", out var b) && b.Length > 0 ? b : Path.GetDirectoryName(ini)!;
+            string Dir(string key, string dflt) => Norm((v.TryGetValue(key, out var x) && x.Length > 0 ? x : dflt).Replace("%BASE_DIR%", baseDir, StringComparison.OrdinalIgnoreCase));
+            if (!Dir("mod_directory", Path.Combine(baseDir, "mods")).Equals(modsDir, StringComparison.OrdinalIgnoreCase)) continue;
+            return new Mo2Instance(ini, Dir("profiles_directory", Path.Combine(baseDir, "profiles")), v.GetValueOrDefault("selected_profile"));
+        }
+        return new Mo2Instance(null, Path.Combine(parent, "profiles"), null);
+    }
+
+    private static string Norm(string p)
+    {
+        try { return Path.TrimEndingDirectorySeparator(Path.GetFullPath(p.Replace('/', '\\'))); }
+        catch (Exception ex) when (ex is ArgumentException or NotSupportedException or PathTooLongException) { return p; }
+    }
+
+    /// <summary>Key=value lines of an MO2 ini ([General] and [Settings]); @ByteArray(...) and doubled backslashes undone.</summary>
+    public static Dictionary<string, string> Read(string ini)
+    {
+        var map = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var line in File.ReadLines(ini))
+        {
+            int eq = line.IndexOf('=');
+            if (eq <= 0 || line.StartsWith('[')) continue;
+            string k = line[..eq].Trim(), val = line[(eq + 1)..].Trim();
+            if (val.StartsWith("@ByteArray(") && val.EndsWith(')')) val = val["@ByteArray(".Length..^1];
+            val = val.Trim('"').Replace(@"\\", @"\");
+            map.TryAdd(k, val);
+        }
+        return map;
+    }
 }
 
 internal static class Mo2ModList
@@ -217,13 +274,14 @@ internal static class Mo2ModList
     /// Finds profiles\&lt;profile&gt;\modlist.txt beside the mods folder. The profile is the one given, else
     /// ModOrganizer.ini's selected_profile, else the only profile present.
     /// </summary>
-    public static (string? Profile, Dictionary<string, Entry>? Mods) Find(string modsDir, string? profile)
+    public static (string? Profile, Dictionary<string, Entry>? Mods) Find(string modsDir, string? profile) => Find(Mo2Instance.Resolve(modsDir), profile);
+
+    public static (string? Profile, Dictionary<string, Entry>? Mods) Find(Mo2Instance inst, string? profile)
     {
-        string instance = Path.GetDirectoryName(modsDir)!;
-        string profilesDir = Path.Combine(instance, "profiles");
+        string profilesDir = inst.ProfilesDir;
         if (!Directory.Exists(profilesDir)) return (null, null);
 
-        profile ??= SelectedProfile(instance);
+        profile ??= inst.SelectedProfile;
         if (profile == null)
         {
             var all = Directory.GetDirectories(profilesDir);
@@ -246,27 +304,6 @@ internal static class Mo2ModList
         return map;
     }
 
-    private static string? SelectedProfile(string instance)
-    {
-        var inis = new List<string> { Path.Combine(instance, "ModOrganizer.ini") };
-        string local = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ModOrganizer");
-        if (Directory.Exists(local)) inis.AddRange(Directory.GetFiles(local, "ModOrganizer.ini", SearchOption.AllDirectories));
-
-        foreach (var ini in inis.Where(File.Exists))
-        {
-            var lines = File.ReadAllLines(ini);
-            string? Get(string key) => lines.FirstOrDefault(l => l.StartsWith(key + "=", StringComparison.OrdinalIgnoreCase))?[(key.Length + 1)..];
-            string? baseDir = Get("base_directory")?.Replace('/', '\\');
-            bool portable = Path.GetDirectoryName(ini)!.Equals(instance, StringComparison.OrdinalIgnoreCase);
-            if (!portable && (baseDir == null || !Path.GetFullPath(baseDir).TrimEnd('\\').Equals(instance, StringComparison.OrdinalIgnoreCase)))
-                continue;
-            string? sel = Get("selected_profile");
-            if (sel == null) continue;
-            var m = Regex.Match(sel, @"@ByteArray\((.*)\)");
-            return m.Success ? m.Groups[1].Value : sel;
-        }
-        return null;
-    }
 }
 
 internal sealed class HairScanner(HairMatcher matcher)

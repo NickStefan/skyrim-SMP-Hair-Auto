@@ -22,7 +22,14 @@
     <DockPanel Margin="10">
         <!-- Source and output -->
         <GroupBox DockPanel.Dock="Top" Header="Hair source and output">
-            <Grid Margin="6">
+          <StackPanel>
+            <!-- Started from MO2: everything is detected; one line, and the fields only on "Change..." -->
+            <DockPanel x:Name="SummaryPanel" Margin="6,6,6,2" Visibility="Collapsed">
+                <Button x:Name="ChangeButton" DockPanel.Dock="Right" Content="Change..." Click="Change_Click"/>
+                <Button DockPanel.Dock="Right" Content="Open output" Click="OpenOutput_Click" Margin="4,0,8,0"/>
+                <TextBlock x:Name="SummaryText" VerticalAlignment="Center" TextWrapping="Wrap"/>
+            </DockPanel>
+            <Grid x:Name="FieldsGrid" Margin="6">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto"/>
                     <ColumnDefinition Width="*"/>
@@ -45,15 +52,16 @@
 
                 <RadioButton x:Name="DataMode" Grid.Row="1" Grid.Column="0" Content="Data folder (Vortex)" VerticalAlignment="Center" Margin="0,0,8,0"/>
                 <TextBox x:Name="DataDir" Grid.Row="1" Grid.Column="1" Margin="0,2"/>
-                <Button Grid.Row="1" Grid.Column="2" Content="Browse..." Click="BrowseData_Click"/>
+                <Button x:Name="DataBrowse" Grid.Row="1" Grid.Column="2" Content="Browse..." Click="BrowseData_Click"/>
 
-                <TextBlock Grid.Row="2" Grid.Column="0" Text="Output mod folder" VerticalAlignment="Center" FontWeight="SemiBold"/>
+                <TextBlock x:Name="OutputLabel" Grid.Row="2" Grid.Column="0" Text="Output mod folder" VerticalAlignment="Center" FontWeight="SemiBold"/>
                 <TextBox x:Name="OutputDir" Grid.Row="2" Grid.Column="1" Margin="0,2"/>
-                <Button Grid.Row="2" Grid.Column="2" Content="Browse..." Click="BrowseOutput_Click"/>
-                <Button Grid.Row="2" Grid.Column="3" Content="Open" Click="OpenOutput_Click" HorizontalAlignment="Left" Margin="12,0,0,0"/>
+                <Button x:Name="OutputBrowse" Grid.Row="2" Grid.Column="2" Content="Browse..." Click="BrowseOutput_Click"/>
+                <Button x:Name="OutputOpen" Grid.Row="2" Grid.Column="3" Content="Open" Click="OpenOutput_Click" HorizontalAlignment="Left" Margin="12,0,0,0"/>
 
                 <TextBlock x:Name="DetectedText" Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="5" Foreground="#555" Margin="0,4,0,0" TextWrapping="Wrap"/>
             </Grid>
+          </StackPanel>
         </GroupBox>
 
         <!-- Options and actions -->

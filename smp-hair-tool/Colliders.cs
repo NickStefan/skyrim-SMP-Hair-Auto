@@ -316,12 +316,12 @@ internal sealed class ColliderBuilder : IDisposable
         foreach (var (shape, tag, margin, femaleOnly) in new[] { (BodyShape, BodyTag, 0.5f, BodySource != null), (HeadShape, HeadTag, 0.2f, false) })
         {
             if (only != null && shape != only) continue;
-            using var nif = new NifFile();
-            using (var ver = NiVersion.getSSE()) nif.Create(ver);
             // Head parts are BSDynamicTriShape and nifly cannot convert a generated BSTriShape, so the head collider
             // is the (BSDynamicTriShape) head mesh itself, inflated. The generated ellipsoid is only a fallback.
-            if (shape == HeadShape && HeadSource != null && (BuildHeadNeck(nif) || CloneInflatedHead(nif))) { }
-            else if (!CloneGenerated(nif, shape)) continue;
+            using var nif = shape == HeadShape && HeadSource != null ? HeadCollider() ?? NewNif() : NewNif();
+            bool built;
+            using (var have = nif.GetShapes()) built = have.Count > 0;
+            if (!built && !CloneGenerated(nif, shape)) continue;
             var bones = new List<string>();
             using (var shapes = nif.GetShapes()) foreach (var s in shapes) using (s) bones.AddRange(Nif.BoneNames(nif, s));
             string rel = Path.Combine(ColliderDir, shape + ".nif");
@@ -398,7 +398,14 @@ internal sealed class ColliderBuilder : IDisposable
         using (var v = new vectorVector3(gv.Select(p => new nifly.Vector3(p.X, p.Y, p.Z)))) nif.SetVertsForShape(shape, v);
         using (var id = new MatTransform()) nif.SetShapeTransformGlobalToSkin(shape, id);
         var old = Nif.BoneNames(nif, shape);
-        for (int k = 0; k < old.Count; k++) using (var inv = _skeleton[old[k]].InverseTransform()) nif.SetShapeTransformSkinToBone(shape, (uint)k, inv);
+        // A custom head (a creature or SMP head) may carry bones the skeleton lacks (MouthL, ...): none of them keeps any weight
+        // below (the collider moves with Head, Neck and Spine2 only), so they get the head bone's transform.
+        var missing = old.Where(b => !_skeleton.ContainsKey(b)).ToList();
+        if (missing.Count > 0)
+            Notes.Add($"head mesh {HeadSource}: bones not in the skeleton ({string.Join(", ", missing.Take(6))}{(missing.Count > 6 ? ", ..." : "")}) were ignored for the head collider");
+        for (int k = 0; k < old.Count; k++)
+            using (var inv = (_skeleton.TryGetValue(old[k], out var g) ? g : _skeleton[Nif.HeadBone]).InverseTransform())
+                nif.SetShapeTransformSkinToBone(shape, (uint)k, inv);
 
         // Weights along the neck: head above the skull base, the neck bone down the neck, Spine2 at the collar. The face and
         // jaw (in front of the neck) stay on the head.
@@ -434,6 +441,35 @@ internal sealed class ColliderBuilder : IDisposable
         // BSDynamicTriShape renders from its dynamic vertex buffer: rebuild it from the moved vertices.
         using (var dyn = Nif.Block<BSDynamicTriShape>(nif, nif.GetBlockID(shape))) dyn?.CalcDynamicData();
         return true;
+    }
+
+    /// <summary>Notes about the colliders (an unusual head mesh, a fallback taken), for the log and the report.</summary>
+    public List<string> Notes { get; } = [];
+
+    /// <summary>
+    /// The head and neck collider from the head mesh; an unusual head mesh that cannot be used falls back to the inflated head,
+    /// then to the generated ellipsoid, with a note instead of stopping the conversion.
+    /// </summary>
+    private NifFile? HeadCollider()
+    {
+        // Each attempt starts from a new file, so a failed one leaves nothing behind.
+        foreach (var (build, what) in new (Func<NifFile, bool>, string)[] { (BuildHeadNeck, "the head and neck collider"), (CloneInflatedHead, "the plain head shape") })
+        {
+            var nif = NewNif();
+            try { if (build(nif)) return nif; }
+            catch (Exception ex) when (ex is KeyNotFoundException or InvalidOperationException or IOException or ArgumentException or NullReferenceException)
+            { Notes.Add($"head mesh {HeadSource} could not be used for {what} ({ex.GetType().Name}: {ex.Message})"); }
+            nif.Dispose();
+        }
+        Notes.Add("using a generated head shape for the head collider");
+        return null;
+    }
+
+    private static NifFile NewNif()
+    {
+        var nif = new NifFile();
+        using (var ver = NiVersion.getSSE()) nif.Create(ver);
+        return nif;
     }
 
     /// <summary>The head mesh from the load order, shader removed and pushed out along its normals.</summary>
