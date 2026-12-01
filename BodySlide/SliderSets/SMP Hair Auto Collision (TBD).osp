@@ -1,0 +1,1123 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<SliderSetInfo version="1">
+    <SliderSet name="SMP Hair Auto - Collision 1 (TBD)">
+        <DataFolder>SMP Hair Auto\TBD</DataFolder>
+        <SourceFile>VirtualHairCollision_1.nif</SourceFile>
+        <OutputPath>Meshes\SMP Hair Auto\Collision</OutputPath>
+        <OutputFile GenWeights="false">VirtualHairCollision_1</OutputFile>
+        <Shape target="VirtualHairCollision_1">VirtualHairCollision_1</Shape>
+        <Slider name="Body_Muscular" invert="false" default="0">
+            <Data name="VirtualHairCollision_1Body_Muscular" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1Body_Muscular</Data>
+        </Slider>
+        <Slider name="Body_Skinny" invert="false" default="0">
+            <Data name="VirtualHairCollision_1Body_Skinny" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1Body_Skinny</Data>
+        </Slider>
+        <Slider name="Body_Toned" invert="false" default="0">
+            <Data name="VirtualHairCollision_1Body_Toned" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1Body_Toned</Data>
+        </Slider>
+        <Slider name="Body_DMRA_Guts" invert="false" default="0">
+            <Data name="VirtualHairCollision_1Body_DMRA_Guts" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1Body_DMRA_Guts</Data>
+        </Slider>
+        <Slider name="Body_Vanilla_H" invert="false" default="0">
+            <Data name="VirtualHairCollision_1Body_Vanilla_H" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1Body_Vanilla_H</Data>
+        </Slider>
+        <Slider name="Body_Vanilla_L" invert="false" default="0">
+            <Data name="VirtualHairCollision_1Body_Vanilla_L" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1Body_Vanilla_L</Data>
+        </Slider>
+        <Slider name="Body_NeckFix" invert="false" default="0" hidden="true">
+            <Data name="VirtualHairCollision_1Body_NeckFix" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1Body_NeckFix</Data>
+        </Slider>
+        <Slider name="Arm_Smooth" invert="false" default="0">
+            <Data name="VirtualHairCollision_1Arm_Smooth" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1Arm_Smooth</Data>
+        </Slider>
+        <Slider name="Back_LowArch_Accentuate" invert="false" default="0">
+            <Data name="VirtualHairCollision_1Back_LowArch_Accentuate" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1Back_LowArch_Accentuate</Data>
+        </Slider>
+        <Slider name="Back_LowArch_Smooth" invert="false" default="0">
+            <Data name="VirtualHairCollision_1Back_LowArch_Smooth" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1Back_LowArch_Smooth</Data>
+        </Slider>
+        <Slider name="Back_Narrow" invert="false" default="0">
+            <Data name="VirtualHairCollision_1Back_Narrow" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1Back_Narrow</Data>
+        </Slider>
+        <Slider name="Back_Wide" invert="false" default="0">
+            <Data name="VirtualHairCollision_1Back_Wide" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1Back_Wide</Data>
+        </Slider>
+        <Slider name="Belly_In" invert="false" default="0">
+            <Data name="VirtualHairCollision_1Belly_In" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1Belly_In</Data>
+        </Slider>
+        <Slider name="Belly_Size" invert="false" default="0">
+            <Data name="VirtualHairCollision_1Belly_Size" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1Belly_Size</Data>
+        </Slider>
+        <Slider name="Belly_Smooth" invert="false" default="0">
+            <Data name="VirtualHairCollision_1Belly_Smooth" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1Belly_Smooth</Data>
+        </Slider>
+        <Slider name="Belly_Toned" invert="false" default="0">
+            <Data name="VirtualHairCollision_1Belly_Toned" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1Belly_Toned</Data>
+        </Slider>
+        <Slider name="Bombshell" invert="false" default="0">
+            <Data name="VirtualHairCollision_1Bombshell" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1Bombshell</Data>
+        </Slider>
+        <Slider name="Breast_Height" invert="false" default="0">
+            <Data name="VirtualHairCollision_1Breast_Height" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1Breast_Height</Data>
+        </Slider>
+        <Slider name="Breasts_Areola_Smooth" invert="false" default="0">
+            <Data name="VirtualHairCollision_1Breasts_Areola_Smooth" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1Breasts_Areola_Smooth</Data>
+        </Slider>
+        <Slider name="Breasts_Gravity" invert="false" default="0">
+            <Data name="VirtualHairCollision_1Breasts_Gravity" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1Breasts_Gravity</Data>
+        </Slider>
+        <Slider name="Breasts_Huge" invert="false" default="0">
+            <Data name="VirtualHairCollision_1Breasts_Huge" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1Breasts_Huge</Data>
+        </Slider>
+        <Slider name="Breasts_NippleHoles" invert="false" default="0">
+            <Data name="VirtualHairCollision_1Breasts_NippleHoles" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1Breasts_NippleHoles</Data>
+        </Slider>
+        <Slider name="Breasts_NippleLarge" invert="false" default="0">
+            <Data name="VirtualHairCollision_1Breasts_NippleLarge" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1Breasts_NippleLarge</Data>
+        </Slider>
+        <Slider name="Breasts_NippleSmall" invert="false" default="0">
+            <Data name="VirtualHairCollision_1Breasts_NippleSmall" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1Breasts_NippleSmall</Data>
+        </Slider>
+        <Slider name="Breasts_NippleSmooth" invert="false" default="0">
+            <Data name="VirtualHairCollision_1Breasts_NippleSmooth" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1Breasts_NippleSmooth</Data>
+        </Slider>
+        <Slider name="Breasts_NippleWide" invert="false" default="0">
+            <Data name="VirtualHairCollision_1Breasts_NippleWide" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1Breasts_NippleWide</Data>
+        </Slider>
+        <Slider name="Breasts_Shape01" invert="false" default="0">
+            <Data name="VirtualHairCollision_1Breasts_Shape01" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1Breasts_Shape01</Data>
+        </Slider>
+        <Slider name="Breasts_Shape02" invert="false" default="0">
+            <Data name="VirtualHairCollision_1Breasts_Shape02" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1Breasts_Shape02</Data>
+        </Slider>
+        <Slider name="Breasts_Shape03" invert="false" default="0">
+            <Data name="VirtualHairCollision_1Breasts_Shape03" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1Breasts_Shape03</Data>
+        </Slider>
+        <Slider name="Breasts_Slope" invert="false" default="0">
+            <Data name="VirtualHairCollision_1Breasts_Slope" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1Breasts_Slope</Data>
+        </Slider>
+        <Slider name="Breasts_Small" invert="false" default="0">
+            <Data name="VirtualHairCollision_1Breasts_Small" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1Breasts_Small</Data>
+        </Slider>
+        <Slider name="Butt_Flat" invert="false" default="0">
+            <Data name="VirtualHairCollision_1Butt_Flat" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1Butt_Flat</Data>
+        </Slider>
+        <Slider name="Butt_Height" invert="false" default="0">
+            <Data name="VirtualHairCollision_1Butt_Height" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1Butt_Height</Data>
+        </Slider>
+        <Slider name="Butt_Huge" invert="false" default="0">
+            <Data name="VirtualHairCollision_1Butt_Huge" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1Butt_Huge</Data>
+        </Slider>
+        <Slider name="Butt_Narrow" invert="false" default="0">
+            <Data name="VirtualHairCollision_1Butt_Narrow" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1Butt_Narrow</Data>
+        </Slider>
+        <Slider name="Butt_Small" invert="false" default="0">
+            <Data name="VirtualHairCollision_1Butt_Small" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1Butt_Small</Data>
+        </Slider>
+        <Slider name="Butt_Stretch" invert="false" default="0">
+            <Data name="VirtualHairCollision_1Butt_Stretch" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1Butt_Stretch</Data>
+        </Slider>
+        <Slider name="Butt_Wide" invert="false" default="0">
+            <Data name="VirtualHairCollision_1Butt_Wide" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1Butt_Wide</Data>
+        </Slider>
+        <Slider name="Calves_Shape01" invert="false" default="0">
+            <Data name="VirtualHairCollision_1Calves_Shape01" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1Calves_Shape01</Data>
+        </Slider>
+        <Slider name="Calves_Shape02" invert="false" default="0">
+            <Data name="VirtualHairCollision_1Calves_Shape02" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1Calves_Shape02</Data>
+        </Slider>
+        <Slider name="Calves_Smooth" invert="false" default="0">
+            <Data name="VirtualHairCollision_1Calves_Smooth" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1Calves_Smooth</Data>
+        </Slider>
+        <Slider name="Crotch_Gap" invert="false" default="0">
+            <Data name="VirtualHairCollision_1Crotch_Gap" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1Crotch_Gap</Data>
+        </Slider>
+        <Slider name="Hips_Bones" invert="false" default="0">
+            <Data name="VirtualHairCollision_1Hips_Bones" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1Hips_Bones</Data>
+        </Slider>
+        <Slider name="Hips_Foward" invert="false" default="0">
+            <Data name="VirtualHairCollision_1Hips_Foward" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1Hips_Foward</Data>
+        </Slider>
+        <Slider name="Hips_Narrow" invert="false" default="0">
+            <Data name="VirtualHairCollision_1Hips_Narrow" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1Hips_Narrow</Data>
+        </Slider>
+        <Slider name="Hips_Wide" invert="false" default="0">
+            <Data name="VirtualHairCollision_1Hips_Wide" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1Hips_Wide</Data>
+        </Slider>
+        <Slider name="Thighs_AltShape_01" invert="false" default="0">
+            <Data name="VirtualHairCollision_1Thighs_AltShape_01" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1Thighs_AltShape_01</Data>
+        </Slider>
+        <Slider name="Thighs_Inner_Smooth" invert="false" default="0">
+            <Data name="VirtualHairCollision_1Thighs_Inner_Smooth" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1Thighs_Inner_Smooth</Data>
+        </Slider>
+        <Slider name="Thighs_KneeInner_Smooth" invert="false" default="0">
+            <Data name="VirtualHairCollision_1Thighs_KneeInner_Smooth" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1Thighs_KneeInner_Smooth</Data>
+        </Slider>
+        <Slider name="Thighs_KneeMuscles_Size" invert="false" default="0">
+            <Data name="VirtualHairCollision_1Thighs_KneeMuscles_Size" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1Thighs_KneeMuscles_Size</Data>
+        </Slider>
+        <Slider name="Thighs_Outer_Smooth" invert="false" default="0">
+            <Data name="VirtualHairCollision_1Thighs_Outer_Smooth" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1Thighs_Outer_Smooth</Data>
+        </Slider>
+        <Slider name="Thighs_Slim" invert="false" default="0">
+            <Data name="VirtualHairCollision_1Thighs_Slim" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1Thighs_Slim</Data>
+        </Slider>
+        <Slider name="Thighs_Smooth" invert="false" default="0">
+            <Data name="VirtualHairCollision_1Thighs_Smooth" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1Thighs_Smooth</Data>
+        </Slider>
+        <Slider name="Thighs_Thick" invert="false" default="0">
+            <Data name="VirtualHairCollision_1Thighs_Thick" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1Thighs_Thick</Data>
+        </Slider>
+        <Slider name="Torso_ChestDepth" invert="false" default="0">
+            <Data name="VirtualHairCollision_1Torso_ChestDepth" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1Torso_ChestDepth</Data>
+        </Slider>
+        <Slider name="Torso_Clavicule_Size" invert="false" default="0">
+            <Data name="VirtualHairCollision_1Torso_Clavicule_Size" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1Torso_Clavicule_Size</Data>
+        </Slider>
+        <Slider name="Torso_Large" invert="false" default="0">
+            <Data name="VirtualHairCollision_1Torso_Large" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1Torso_Large</Data>
+        </Slider>
+        <Slider name="Torso_ShouldersHeight" invert="false" default="0">
+            <Data name="VirtualHairCollision_1Torso_ShouldersHeight" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1Torso_ShouldersHeight</Data>
+        </Slider>
+        <Slider name="Torso_ShouldersNarrow" invert="false" default="0">
+            <Data name="VirtualHairCollision_1Torso_ShouldersNarrow" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1Torso_ShouldersNarrow</Data>
+        </Slider>
+        <Slider name="Torso_Small" invert="false" default="0">
+            <Data name="VirtualHairCollision_1Torso_Small" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1Torso_Small</Data>
+        </Slider>
+        <Slider name="Waist_Height" invert="false" default="0">
+            <Data name="VirtualHairCollision_1Waist_Height" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1Waist_Height</Data>
+        </Slider>
+        <Slider name="Waist_Narrow" invert="false" default="0">
+            <Data name="VirtualHairCollision_1Waist_Narrow" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1Waist_Narrow</Data>
+        </Slider>
+        <Slider name="Waist_Smooth" invert="false" default="0">
+            <Data name="VirtualHairCollision_1Waist_Smooth" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1Waist_Smooth</Data>
+        </Slider>
+        <Slider name="Waist_Wide" invert="false" default="0">
+            <Data name="VirtualHairCollision_1Waist_Wide" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1Waist_Wide</Data>
+        </Slider>
+        <Slider name="Breast_NippleWidth" invert="false" default="0">
+            <Data name="VirtualHairCollision_1Breast_NippleWidth" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1Breast_NippleWidth</Data>
+        </Slider>
+        <Slider name="Breast_NippleLength" invert="false" default="0">
+            <Data name="VirtualHairCollision_1Breast_NippleLength" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1Breast_NippleLength</Data>
+        </Slider>
+        <Slider name="Arm_BicepsSize" invert="false" default="0">
+            <Data name="VirtualHairCollision_1Arm_BicepsSize" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1Arm_BicepsSize</Data>
+        </Slider>
+        <Slider name="Arm_ForearmSize" invert="false" default="0">
+            <Data name="VirtualHairCollision_1Arm_ForearmSize" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1Arm_ForearmSize</Data>
+        </Slider>
+        <Slider name="Arm_Thick" invert="false" default="0">
+            <Data name="VirtualHairCollision_1Arm_Thick" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1Arm_Thick</Data>
+        </Slider>
+        <Slider name="Arm_TricepsSize" invert="false" default="0">
+            <Data name="VirtualHairCollision_1Arm_TricepsSize" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1Arm_TricepsSize</Data>
+        </Slider>
+        <Slider name="Body_DelicateAlt" invert="false" default="0">
+            <Data name="VirtualHairCollision_1Body_DelicateAlt" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1Body_DelicateAlt</Data>
+        </Slider>
+        <Slider name="Body_Chubby" invert="false" default="0">
+            <Data name="VirtualHairCollision_1Body_Chubby" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1Body_Chubby</Data>
+        </Slider>
+        <Slider name="Cameltoe" invert="false" default="0">
+            <Data name="VirtualHairCollision_1Cameltoe" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1Cameltoe</Data>
+        </Slider>
+        <Slider name="Torso_ShouldersSize" invert="false" default="0">
+            <Data name="VirtualHairCollision_1Torso_ShouldersSize" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1Torso_ShouldersSize</Data>
+        </Slider>
+        <Slider name="Muscular_Butt" invert="false" default="0">
+            <Data name="VirtualHairCollision_1Muscular_Butt" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1Muscular_Butt</Data>
+        </Slider>
+        <Slider name="Muscular_Torso" invert="false" default="0">
+            <Data name="VirtualHairCollision_1Muscular_Torso" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1Muscular_Torso</Data>
+        </Slider>
+        <Slider name="Muscular_Arms" invert="false" default="0">
+            <Data name="VirtualHairCollision_1Muscular_Arms" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1Muscular_Arms</Data>
+        </Slider>
+        <Slider name="Body_ChubbyTorso" invert="false" default="0">
+            <Data name="VirtualHairCollision_1Body_ChubbyTorso" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1Body_ChubbyTorso</Data>
+        </Slider>
+        <Slider name="PregnancyBelly" invert="false" default="0">
+            <Data name="VirtualHairCollision_1PregnancyBelly" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1PregnancyBelly</Data>
+        </Slider>
+        <Slider name="Body_ChubbyArms" invert="false" default="0">
+            <Data name="VirtualHairCollision_1Body_ChubbyArms" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1Body_ChubbyArms</Data>
+        </Slider>
+        <Slider name="Thighs_Spread" invert="false" default="0">
+            <Data name="VirtualHairCollision_1Thighs_Spread" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1Thighs_Spread</Data>
+        </Slider>
+        <Slider name="Butt_Crack" invert="false" default="0">
+            <Data name="VirtualHairCollision_1Butt_Crack" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1Butt_Crack</Data>
+        </Slider>
+        <Slider name="Back_DimplesofVenus" invert="false" default="0">
+            <Data name="VirtualHairCollision_1Back_DimplesofVenus" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1Back_DimplesofVenus</Data>
+        </Slider>
+        <Slider name="Hips_Carved" invert="false" default="0">
+            <Data name="VirtualHairCollision_1Hips_Carved" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1Hips_Carved</Data>
+        </Slider>
+        <Slider name="Arm_BicepsSize" invert="false" default="0">
+            <Data name="VirtualHairCollision_1Arm_BicepsSize" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1Arm_BicepsSize</Data>
+        </Slider>
+        <Slider name="Arm_ForearmSize" invert="false" default="0">
+            <Data name="VirtualHairCollision_1Arm_ForearmSize" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1Arm_ForearmSize</Data>
+        </Slider>
+        <Slider name="Arm_Thick" invert="false" default="0">
+            <Data name="VirtualHairCollision_1Arm_Thick" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1Arm_Thick</Data>
+        </Slider>
+        <Slider name="Arm_TricepsSize" invert="false" default="0">
+            <Data name="VirtualHairCollision_1Arm_TricepsSize" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1Arm_TricepsSize</Data>
+        </Slider>
+        <Slider name="Body_DelicateAlt" invert="false" default="0">
+            <Data name="VirtualHairCollision_1Body_DelicateAlt" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1Body_DelicateAlt</Data>
+        </Slider>
+        <Slider name="Body_Chubby" invert="false" default="0">
+            <Data name="VirtualHairCollision_1Body_Chubby" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1Body_Chubby</Data>
+        </Slider>
+        <Slider name="Cameltoe" invert="false" default="0">
+            <Data name="VirtualHairCollision_1Cameltoe" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1Cameltoe</Data>
+        </Slider>
+        <Slider name="Torso_ShouldersSize" invert="false" default="0">
+            <Data name="VirtualHairCollision_1Torso_ShouldersSize" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1Torso_ShouldersSize</Data>
+        </Slider>
+        <Slider name="Muscular_Butt" invert="false" default="0">
+            <Data name="VirtualHairCollision_1Muscular_Butt" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1Muscular_Butt</Data>
+        </Slider>
+        <Slider name="Muscular_Torso" invert="false" default="0">
+            <Data name="VirtualHairCollision_1Muscular_Torso" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1Muscular_Torso</Data>
+        </Slider>
+        <Slider name="Muscular_Arms" invert="false" default="0">
+            <Data name="VirtualHairCollision_1Muscular_Arms" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1Muscular_Arms</Data>
+        </Slider>
+        <Slider name="Body_ChubbyTorso" invert="false" default="0">
+            <Data name="VirtualHairCollision_1Body_ChubbyTorso" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1Body_ChubbyTorso</Data>
+        </Slider>
+        <Slider name="PregnancyBelly" invert="false" default="0">
+            <Data name="VirtualHairCollision_1PregnancyBelly" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1PregnancyBelly</Data>
+        </Slider>
+        <Slider name="Body_ChubbyArms" invert="false" default="0">
+            <Data name="VirtualHairCollision_1Body_ChubbyArms" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1Body_ChubbyArms</Data>
+        </Slider>
+        <Slider name="Thighs_Spread" invert="false" default="0">
+            <Data name="VirtualHairCollision_1Thighs_Spread" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1Thighs_Spread</Data>
+        </Slider>
+        <Slider name="Butt_Crack" invert="false" default="0">
+            <Data name="VirtualHairCollision_1Butt_Crack" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1Butt_Crack</Data>
+        </Slider>
+        <Slider name="Back_DimplesofVenus" invert="false" default="0">
+            <Data name="VirtualHairCollision_1Back_DimplesofVenus" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1Back_DimplesofVenus</Data>
+        </Slider>
+        <Slider name="Hips_Carved" invert="false" default="0">
+            <Data name="VirtualHairCollision_1Hips_Carved" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1Hips_Carved</Data>
+        </Slider>
+    </SliderSet>
+    <SliderSet name="SMP Hair Auto - Collision 2 (TBD)">
+        <DataFolder>SMP Hair Auto\TBD</DataFolder>
+        <SourceFile>VirtualHairCollision_2.nif</SourceFile>
+        <OutputPath>Meshes\SMP Hair Auto\Collision</OutputPath>
+        <OutputFile GenWeights="false">VirtualHairCollision_2</OutputFile>
+        <Shape target="VirtualHairCollision_2">VirtualHairCollision_2</Shape>
+        <Slider name="Body_Muscular" invert="false" default="0">
+            <Data name="VirtualHairCollision_2Body_Muscular" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2Body_Muscular</Data>
+        </Slider>
+        <Slider name="Body_Skinny" invert="false" default="0">
+            <Data name="VirtualHairCollision_2Body_Skinny" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2Body_Skinny</Data>
+        </Slider>
+        <Slider name="Body_Toned" invert="false" default="0">
+            <Data name="VirtualHairCollision_2Body_Toned" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2Body_Toned</Data>
+        </Slider>
+        <Slider name="Body_DMRA_Guts" invert="false" default="0">
+            <Data name="VirtualHairCollision_2Body_DMRA_Guts" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2Body_DMRA_Guts</Data>
+        </Slider>
+        <Slider name="Body_Vanilla_H" invert="false" default="0">
+            <Data name="VirtualHairCollision_2Body_Vanilla_H" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2Body_Vanilla_H</Data>
+        </Slider>
+        <Slider name="Body_Vanilla_L" invert="false" default="0">
+            <Data name="VirtualHairCollision_2Body_Vanilla_L" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2Body_Vanilla_L</Data>
+        </Slider>
+        <Slider name="Body_NeckFix" invert="false" default="0" hidden="true">
+            <Data name="VirtualHairCollision_2Body_NeckFix" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2Body_NeckFix</Data>
+        </Slider>
+        <Slider name="Arm_Smooth" invert="false" default="0">
+            <Data name="VirtualHairCollision_2Arm_Smooth" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2Arm_Smooth</Data>
+        </Slider>
+        <Slider name="Back_LowArch_Accentuate" invert="false" default="0">
+            <Data name="VirtualHairCollision_2Back_LowArch_Accentuate" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2Back_LowArch_Accentuate</Data>
+        </Slider>
+        <Slider name="Back_LowArch_Smooth" invert="false" default="0">
+            <Data name="VirtualHairCollision_2Back_LowArch_Smooth" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2Back_LowArch_Smooth</Data>
+        </Slider>
+        <Slider name="Back_Narrow" invert="false" default="0">
+            <Data name="VirtualHairCollision_2Back_Narrow" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2Back_Narrow</Data>
+        </Slider>
+        <Slider name="Back_Wide" invert="false" default="0">
+            <Data name="VirtualHairCollision_2Back_Wide" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2Back_Wide</Data>
+        </Slider>
+        <Slider name="Belly_In" invert="false" default="0">
+            <Data name="VirtualHairCollision_2Belly_In" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2Belly_In</Data>
+        </Slider>
+        <Slider name="Belly_Size" invert="false" default="0">
+            <Data name="VirtualHairCollision_2Belly_Size" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2Belly_Size</Data>
+        </Slider>
+        <Slider name="Belly_Smooth" invert="false" default="0">
+            <Data name="VirtualHairCollision_2Belly_Smooth" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2Belly_Smooth</Data>
+        </Slider>
+        <Slider name="Belly_Toned" invert="false" default="0">
+            <Data name="VirtualHairCollision_2Belly_Toned" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2Belly_Toned</Data>
+        </Slider>
+        <Slider name="Bombshell" invert="false" default="0">
+            <Data name="VirtualHairCollision_2Bombshell" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2Bombshell</Data>
+        </Slider>
+        <Slider name="Breast_Height" invert="false" default="0">
+            <Data name="VirtualHairCollision_2Breast_Height" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2Breast_Height</Data>
+        </Slider>
+        <Slider name="Breasts_Areola_Smooth" invert="false" default="0">
+            <Data name="VirtualHairCollision_2Breasts_Areola_Smooth" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2Breasts_Areola_Smooth</Data>
+        </Slider>
+        <Slider name="Breasts_Gravity" invert="false" default="0">
+            <Data name="VirtualHairCollision_2Breasts_Gravity" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2Breasts_Gravity</Data>
+        </Slider>
+        <Slider name="Breasts_Huge" invert="false" default="0">
+            <Data name="VirtualHairCollision_2Breasts_Huge" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2Breasts_Huge</Data>
+        </Slider>
+        <Slider name="Breasts_NippleHoles" invert="false" default="0">
+            <Data name="VirtualHairCollision_2Breasts_NippleHoles" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2Breasts_NippleHoles</Data>
+        </Slider>
+        <Slider name="Breasts_NippleLarge" invert="false" default="0">
+            <Data name="VirtualHairCollision_2Breasts_NippleLarge" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2Breasts_NippleLarge</Data>
+        </Slider>
+        <Slider name="Breasts_NippleSmall" invert="false" default="0">
+            <Data name="VirtualHairCollision_2Breasts_NippleSmall" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2Breasts_NippleSmall</Data>
+        </Slider>
+        <Slider name="Breasts_NippleSmooth" invert="false" default="0">
+            <Data name="VirtualHairCollision_2Breasts_NippleSmooth" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2Breasts_NippleSmooth</Data>
+        </Slider>
+        <Slider name="Breasts_NippleWide" invert="false" default="0">
+            <Data name="VirtualHairCollision_2Breasts_NippleWide" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2Breasts_NippleWide</Data>
+        </Slider>
+        <Slider name="Breasts_Shape01" invert="false" default="0">
+            <Data name="VirtualHairCollision_2Breasts_Shape01" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2Breasts_Shape01</Data>
+        </Slider>
+        <Slider name="Breasts_Shape02" invert="false" default="0">
+            <Data name="VirtualHairCollision_2Breasts_Shape02" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2Breasts_Shape02</Data>
+        </Slider>
+        <Slider name="Breasts_Shape03" invert="false" default="0">
+            <Data name="VirtualHairCollision_2Breasts_Shape03" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2Breasts_Shape03</Data>
+        </Slider>
+        <Slider name="Breasts_Slope" invert="false" default="0">
+            <Data name="VirtualHairCollision_2Breasts_Slope" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2Breasts_Slope</Data>
+        </Slider>
+        <Slider name="Breasts_Small" invert="false" default="0">
+            <Data name="VirtualHairCollision_2Breasts_Small" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2Breasts_Small</Data>
+        </Slider>
+        <Slider name="Butt_Flat" invert="false" default="0">
+            <Data name="VirtualHairCollision_2Butt_Flat" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2Butt_Flat</Data>
+        </Slider>
+        <Slider name="Butt_Height" invert="false" default="0">
+            <Data name="VirtualHairCollision_2Butt_Height" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2Butt_Height</Data>
+        </Slider>
+        <Slider name="Butt_Huge" invert="false" default="0">
+            <Data name="VirtualHairCollision_2Butt_Huge" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2Butt_Huge</Data>
+        </Slider>
+        <Slider name="Butt_Narrow" invert="false" default="0">
+            <Data name="VirtualHairCollision_2Butt_Narrow" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2Butt_Narrow</Data>
+        </Slider>
+        <Slider name="Butt_Small" invert="false" default="0">
+            <Data name="VirtualHairCollision_2Butt_Small" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2Butt_Small</Data>
+        </Slider>
+        <Slider name="Butt_Stretch" invert="false" default="0">
+            <Data name="VirtualHairCollision_2Butt_Stretch" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2Butt_Stretch</Data>
+        </Slider>
+        <Slider name="Butt_Wide" invert="false" default="0">
+            <Data name="VirtualHairCollision_2Butt_Wide" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2Butt_Wide</Data>
+        </Slider>
+        <Slider name="Calves_Shape01" invert="false" default="0">
+            <Data name="VirtualHairCollision_2Calves_Shape01" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2Calves_Shape01</Data>
+        </Slider>
+        <Slider name="Calves_Shape02" invert="false" default="0">
+            <Data name="VirtualHairCollision_2Calves_Shape02" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2Calves_Shape02</Data>
+        </Slider>
+        <Slider name="Calves_Smooth" invert="false" default="0">
+            <Data name="VirtualHairCollision_2Calves_Smooth" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2Calves_Smooth</Data>
+        </Slider>
+        <Slider name="Crotch_Gap" invert="false" default="0">
+            <Data name="VirtualHairCollision_2Crotch_Gap" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2Crotch_Gap</Data>
+        </Slider>
+        <Slider name="Hips_Bones" invert="false" default="0">
+            <Data name="VirtualHairCollision_2Hips_Bones" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2Hips_Bones</Data>
+        </Slider>
+        <Slider name="Hips_Foward" invert="false" default="0">
+            <Data name="VirtualHairCollision_2Hips_Foward" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2Hips_Foward</Data>
+        </Slider>
+        <Slider name="Hips_Narrow" invert="false" default="0">
+            <Data name="VirtualHairCollision_2Hips_Narrow" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2Hips_Narrow</Data>
+        </Slider>
+        <Slider name="Hips_Wide" invert="false" default="0">
+            <Data name="VirtualHairCollision_2Hips_Wide" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2Hips_Wide</Data>
+        </Slider>
+        <Slider name="Thighs_AltShape_01" invert="false" default="0">
+            <Data name="VirtualHairCollision_2Thighs_AltShape_01" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2Thighs_AltShape_01</Data>
+        </Slider>
+        <Slider name="Thighs_Inner_Smooth" invert="false" default="0">
+            <Data name="VirtualHairCollision_2Thighs_Inner_Smooth" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2Thighs_Inner_Smooth</Data>
+        </Slider>
+        <Slider name="Thighs_KneeInner_Smooth" invert="false" default="0">
+            <Data name="VirtualHairCollision_2Thighs_KneeInner_Smooth" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2Thighs_KneeInner_Smooth</Data>
+        </Slider>
+        <Slider name="Thighs_KneeMuscles_Size" invert="false" default="0">
+            <Data name="VirtualHairCollision_2Thighs_KneeMuscles_Size" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2Thighs_KneeMuscles_Size</Data>
+        </Slider>
+        <Slider name="Thighs_Outer_Smooth" invert="false" default="0">
+            <Data name="VirtualHairCollision_2Thighs_Outer_Smooth" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2Thighs_Outer_Smooth</Data>
+        </Slider>
+        <Slider name="Thighs_Slim" invert="false" default="0">
+            <Data name="VirtualHairCollision_2Thighs_Slim" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2Thighs_Slim</Data>
+        </Slider>
+        <Slider name="Thighs_Smooth" invert="false" default="0">
+            <Data name="VirtualHairCollision_2Thighs_Smooth" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2Thighs_Smooth</Data>
+        </Slider>
+        <Slider name="Thighs_Thick" invert="false" default="0">
+            <Data name="VirtualHairCollision_2Thighs_Thick" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2Thighs_Thick</Data>
+        </Slider>
+        <Slider name="Torso_ChestDepth" invert="false" default="0">
+            <Data name="VirtualHairCollision_2Torso_ChestDepth" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2Torso_ChestDepth</Data>
+        </Slider>
+        <Slider name="Torso_Clavicule_Size" invert="false" default="0">
+            <Data name="VirtualHairCollision_2Torso_Clavicule_Size" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2Torso_Clavicule_Size</Data>
+        </Slider>
+        <Slider name="Torso_Large" invert="false" default="0">
+            <Data name="VirtualHairCollision_2Torso_Large" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2Torso_Large</Data>
+        </Slider>
+        <Slider name="Torso_ShouldersHeight" invert="false" default="0">
+            <Data name="VirtualHairCollision_2Torso_ShouldersHeight" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2Torso_ShouldersHeight</Data>
+        </Slider>
+        <Slider name="Torso_ShouldersNarrow" invert="false" default="0">
+            <Data name="VirtualHairCollision_2Torso_ShouldersNarrow" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2Torso_ShouldersNarrow</Data>
+        </Slider>
+        <Slider name="Torso_Small" invert="false" default="0">
+            <Data name="VirtualHairCollision_2Torso_Small" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2Torso_Small</Data>
+        </Slider>
+        <Slider name="Waist_Height" invert="false" default="0">
+            <Data name="VirtualHairCollision_2Waist_Height" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2Waist_Height</Data>
+        </Slider>
+        <Slider name="Waist_Narrow" invert="false" default="0">
+            <Data name="VirtualHairCollision_2Waist_Narrow" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2Waist_Narrow</Data>
+        </Slider>
+        <Slider name="Waist_Smooth" invert="false" default="0">
+            <Data name="VirtualHairCollision_2Waist_Smooth" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2Waist_Smooth</Data>
+        </Slider>
+        <Slider name="Waist_Wide" invert="false" default="0">
+            <Data name="VirtualHairCollision_2Waist_Wide" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2Waist_Wide</Data>
+        </Slider>
+        <Slider name="Breast_NippleWidth" invert="false" default="0">
+            <Data name="VirtualHairCollision_2Breast_NippleWidth" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2Breast_NippleWidth</Data>
+        </Slider>
+        <Slider name="Breast_NippleLength" invert="false" default="0">
+            <Data name="VirtualHairCollision_2Breast_NippleLength" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2Breast_NippleLength</Data>
+        </Slider>
+        <Slider name="Arm_BicepsSize" invert="false" default="0">
+            <Data name="VirtualHairCollision_2Arm_BicepsSize" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2Arm_BicepsSize</Data>
+        </Slider>
+        <Slider name="Arm_ForearmSize" invert="false" default="0">
+            <Data name="VirtualHairCollision_2Arm_ForearmSize" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2Arm_ForearmSize</Data>
+        </Slider>
+        <Slider name="Arm_Thick" invert="false" default="0">
+            <Data name="VirtualHairCollision_2Arm_Thick" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2Arm_Thick</Data>
+        </Slider>
+        <Slider name="Arm_TricepsSize" invert="false" default="0">
+            <Data name="VirtualHairCollision_2Arm_TricepsSize" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2Arm_TricepsSize</Data>
+        </Slider>
+        <Slider name="Body_DelicateAlt" invert="false" default="0">
+            <Data name="VirtualHairCollision_2Body_DelicateAlt" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2Body_DelicateAlt</Data>
+        </Slider>
+        <Slider name="Body_Chubby" invert="false" default="0">
+            <Data name="VirtualHairCollision_2Body_Chubby" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2Body_Chubby</Data>
+        </Slider>
+        <Slider name="Cameltoe" invert="false" default="0">
+            <Data name="VirtualHairCollision_2Cameltoe" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2Cameltoe</Data>
+        </Slider>
+        <Slider name="Torso_ShouldersSize" invert="false" default="0">
+            <Data name="VirtualHairCollision_2Torso_ShouldersSize" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2Torso_ShouldersSize</Data>
+        </Slider>
+        <Slider name="Muscular_Legs" invert="false" default="0">
+            <Data name="VirtualHairCollision_2Muscular_Legs" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2Muscular_Legs</Data>
+        </Slider>
+        <Slider name="Muscular_Butt" invert="false" default="0">
+            <Data name="VirtualHairCollision_2Muscular_Butt" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2Muscular_Butt</Data>
+        </Slider>
+        <Slider name="Muscular_Torso" invert="false" default="0">
+            <Data name="VirtualHairCollision_2Muscular_Torso" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2Muscular_Torso</Data>
+        </Slider>
+        <Slider name="Muscular_Arms" invert="false" default="0">
+            <Data name="VirtualHairCollision_2Muscular_Arms" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2Muscular_Arms</Data>
+        </Slider>
+        <Slider name="Body_ChubbyLegs" invert="false" default="0">
+            <Data name="VirtualHairCollision_2Body_ChubbyLegs" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2Body_ChubbyLegs</Data>
+        </Slider>
+        <Slider name="Body_ChubbyTorso" invert="false" default="0">
+            <Data name="VirtualHairCollision_2Body_ChubbyTorso" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2Body_ChubbyTorso</Data>
+        </Slider>
+        <Slider name="PregnancyBelly" invert="false" default="0">
+            <Data name="VirtualHairCollision_2PregnancyBelly" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2PregnancyBelly</Data>
+        </Slider>
+        <Slider name="Body_ChubbyArms" invert="false" default="0">
+            <Data name="VirtualHairCollision_2Body_ChubbyArms" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2Body_ChubbyArms</Data>
+        </Slider>
+        <Slider name="Thighs_Spread" invert="false" default="0">
+            <Data name="VirtualHairCollision_2Thighs_Spread" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2Thighs_Spread</Data>
+        </Slider>
+        <Slider name="Butt_Crack" invert="false" default="0">
+            <Data name="VirtualHairCollision_2Butt_Crack" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2Butt_Crack</Data>
+        </Slider>
+        <Slider name="Back_DimplesofVenus" invert="false" default="0">
+            <Data name="VirtualHairCollision_2Back_DimplesofVenus" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2Back_DimplesofVenus</Data>
+        </Slider>
+        <Slider name="Hips_Carved" invert="false" default="0">
+            <Data name="VirtualHairCollision_2Hips_Carved" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2Hips_Carved</Data>
+        </Slider>
+        <Slider name="Arm_BicepsSize" invert="false" default="0">
+            <Data name="VirtualHairCollision_2Arm_BicepsSize" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2Arm_BicepsSize</Data>
+        </Slider>
+        <Slider name="Arm_ForearmSize" invert="false" default="0">
+            <Data name="VirtualHairCollision_2Arm_ForearmSize" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2Arm_ForearmSize</Data>
+        </Slider>
+        <Slider name="Arm_Thick" invert="false" default="0">
+            <Data name="VirtualHairCollision_2Arm_Thick" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2Arm_Thick</Data>
+        </Slider>
+        <Slider name="Arm_TricepsSize" invert="false" default="0">
+            <Data name="VirtualHairCollision_2Arm_TricepsSize" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2Arm_TricepsSize</Data>
+        </Slider>
+        <Slider name="Body_DelicateAlt" invert="false" default="0">
+            <Data name="VirtualHairCollision_2Body_DelicateAlt" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2Body_DelicateAlt</Data>
+        </Slider>
+        <Slider name="Body_Chubby" invert="false" default="0">
+            <Data name="VirtualHairCollision_2Body_Chubby" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2Body_Chubby</Data>
+        </Slider>
+        <Slider name="Cameltoe" invert="false" default="0">
+            <Data name="VirtualHairCollision_2Cameltoe" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2Cameltoe</Data>
+        </Slider>
+        <Slider name="Torso_ShouldersSize" invert="false" default="0">
+            <Data name="VirtualHairCollision_2Torso_ShouldersSize" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2Torso_ShouldersSize</Data>
+        </Slider>
+        <Slider name="Muscular_Legs" invert="false" default="0">
+            <Data name="VirtualHairCollision_2Muscular_Legs" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2Muscular_Legs</Data>
+        </Slider>
+        <Slider name="Muscular_Butt" invert="false" default="0">
+            <Data name="VirtualHairCollision_2Muscular_Butt" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2Muscular_Butt</Data>
+        </Slider>
+        <Slider name="Muscular_Torso" invert="false" default="0">
+            <Data name="VirtualHairCollision_2Muscular_Torso" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2Muscular_Torso</Data>
+        </Slider>
+        <Slider name="Muscular_Arms" invert="false" default="0">
+            <Data name="VirtualHairCollision_2Muscular_Arms" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2Muscular_Arms</Data>
+        </Slider>
+        <Slider name="Body_ChubbyLegs" invert="false" default="0">
+            <Data name="VirtualHairCollision_2Body_ChubbyLegs" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2Body_ChubbyLegs</Data>
+        </Slider>
+        <Slider name="Body_ChubbyTorso" invert="false" default="0">
+            <Data name="VirtualHairCollision_2Body_ChubbyTorso" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2Body_ChubbyTorso</Data>
+        </Slider>
+        <Slider name="PregnancyBelly" invert="false" default="0">
+            <Data name="VirtualHairCollision_2PregnancyBelly" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2PregnancyBelly</Data>
+        </Slider>
+        <Slider name="Body_ChubbyArms" invert="false" default="0">
+            <Data name="VirtualHairCollision_2Body_ChubbyArms" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2Body_ChubbyArms</Data>
+        </Slider>
+        <Slider name="Thighs_Spread" invert="false" default="0">
+            <Data name="VirtualHairCollision_2Thighs_Spread" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2Thighs_Spread</Data>
+        </Slider>
+        <Slider name="Butt_Crack" invert="false" default="0">
+            <Data name="VirtualHairCollision_2Butt_Crack" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2Butt_Crack</Data>
+        </Slider>
+        <Slider name="Back_DimplesofVenus" invert="false" default="0">
+            <Data name="VirtualHairCollision_2Back_DimplesofVenus" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2Back_DimplesofVenus</Data>
+        </Slider>
+        <Slider name="Hips_Carved" invert="false" default="0">
+            <Data name="VirtualHairCollision_2Hips_Carved" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2Hips_Carved</Data>
+        </Slider>
+    </SliderSet>
+    <SliderSet name="SMP Hair Auto - Collision 3 (TBD)">
+        <DataFolder>SMP Hair Auto\TBD</DataFolder>
+        <SourceFile>VirtualHairCollision_3.nif</SourceFile>
+        <OutputPath>Meshes\SMP Hair Auto\Collision</OutputPath>
+        <OutputFile GenWeights="false">VirtualHairCollision_3</OutputFile>
+        <Shape target="VirtualHairCollision_3">VirtualHairCollision_3</Shape>
+        <Slider name="Body_Muscular" invert="false" default="0">
+            <Data name="VirtualHairCollision_3Body_Muscular" target="VirtualHairCollision_3" local="true">Collision Shape 3.osd\VirtualHairCollision_3Body_Muscular</Data>
+        </Slider>
+        <Slider name="Body_Skinny" invert="false" default="0">
+            <Data name="VirtualHairCollision_3Body_Skinny" target="VirtualHairCollision_3" local="true">Collision Shape 3.osd\VirtualHairCollision_3Body_Skinny</Data>
+        </Slider>
+        <Slider name="Body_Toned" invert="false" default="0">
+            <Data name="VirtualHairCollision_3Body_Toned" target="VirtualHairCollision_3" local="true">Collision Shape 3.osd\VirtualHairCollision_3Body_Toned</Data>
+        </Slider>
+        <Slider name="Body_DMRA_Guts" invert="false" default="0">
+            <Data name="VirtualHairCollision_3Body_DMRA_Guts" target="VirtualHairCollision_3" local="true">Collision Shape 3.osd\VirtualHairCollision_3Body_DMRA_Guts</Data>
+        </Slider>
+        <Slider name="Body_Vanilla_H" invert="false" default="0">
+            <Data name="VirtualHairCollision_3Body_Vanilla_H" target="VirtualHairCollision_3" local="true">Collision Shape 3.osd\VirtualHairCollision_3Body_Vanilla_H</Data>
+        </Slider>
+        <Slider name="Body_Vanilla_L" invert="false" default="0">
+            <Data name="VirtualHairCollision_3Body_Vanilla_L" target="VirtualHairCollision_3" local="true">Collision Shape 3.osd\VirtualHairCollision_3Body_Vanilla_L</Data>
+        </Slider>
+        <Slider name="Body_NeckFix" invert="false" default="0" hidden="true">
+            <Data name="VirtualHairCollision_3Body_NeckFix" target="VirtualHairCollision_3" local="true">Collision Shape 3.osd\VirtualHairCollision_3Body_NeckFix</Data>
+        </Slider>
+        <Slider name="Arm_Smooth" invert="false" default="0">
+            <Data name="VirtualHairCollision_3Arm_Smooth" target="VirtualHairCollision_3" local="true">Collision Shape 3.osd\VirtualHairCollision_3Arm_Smooth</Data>
+        </Slider>
+        <Slider name="Back_Narrow" invert="false" default="0">
+            <Data name="VirtualHairCollision_3Back_Narrow" target="VirtualHairCollision_3" local="true">Collision Shape 3.osd\VirtualHairCollision_3Back_Narrow</Data>
+        </Slider>
+        <Slider name="Back_Wide" invert="false" default="0">
+            <Data name="VirtualHairCollision_3Back_Wide" target="VirtualHairCollision_3" local="true">Collision Shape 3.osd\VirtualHairCollision_3Back_Wide</Data>
+        </Slider>
+        <Slider name="Bombshell" invert="false" default="0">
+            <Data name="VirtualHairCollision_3Bombshell" target="VirtualHairCollision_3" local="true">Collision Shape 3.osd\VirtualHairCollision_3Bombshell</Data>
+        </Slider>
+        <Slider name="Breast_Height" invert="false" default="0">
+            <Data name="VirtualHairCollision_3Breast_Height" target="VirtualHairCollision_3" local="true">Collision Shape 3.osd\VirtualHairCollision_3Breast_Height</Data>
+        </Slider>
+        <Slider name="Breasts_Gravity" invert="false" default="0">
+            <Data name="VirtualHairCollision_3Breasts_Gravity" target="VirtualHairCollision_3" local="true">Collision Shape 3.osd\VirtualHairCollision_3Breasts_Gravity</Data>
+        </Slider>
+        <Slider name="Breasts_Huge" invert="false" default="0">
+            <Data name="VirtualHairCollision_3Breasts_Huge" target="VirtualHairCollision_3" local="true">Collision Shape 3.osd\VirtualHairCollision_3Breasts_Huge</Data>
+        </Slider>
+        <Slider name="Breasts_NippleLarge" invert="false" default="0">
+            <Data name="VirtualHairCollision_3Breasts_NippleLarge" target="VirtualHairCollision_3" local="true">Collision Shape 3.osd\VirtualHairCollision_3Breasts_NippleLarge</Data>
+        </Slider>
+        <Slider name="Breasts_Shape01" invert="false" default="0">
+            <Data name="VirtualHairCollision_3Breasts_Shape01" target="VirtualHairCollision_3" local="true">Collision Shape 3.osd\VirtualHairCollision_3Breasts_Shape01</Data>
+        </Slider>
+        <Slider name="Breasts_Shape02" invert="false" default="0">
+            <Data name="VirtualHairCollision_3Breasts_Shape02" target="VirtualHairCollision_3" local="true">Collision Shape 3.osd\VirtualHairCollision_3Breasts_Shape02</Data>
+        </Slider>
+        <Slider name="Breasts_Shape03" invert="false" default="0">
+            <Data name="VirtualHairCollision_3Breasts_Shape03" target="VirtualHairCollision_3" local="true">Collision Shape 3.osd\VirtualHairCollision_3Breasts_Shape03</Data>
+        </Slider>
+        <Slider name="Breasts_Slope" invert="false" default="0">
+            <Data name="VirtualHairCollision_3Breasts_Slope" target="VirtualHairCollision_3" local="true">Collision Shape 3.osd\VirtualHairCollision_3Breasts_Slope</Data>
+        </Slider>
+        <Slider name="Breasts_Small" invert="false" default="0">
+            <Data name="VirtualHairCollision_3Breasts_Small" target="VirtualHairCollision_3" local="true">Collision Shape 3.osd\VirtualHairCollision_3Breasts_Small</Data>
+        </Slider>
+        <Slider name="Torso_ChestDepth" invert="false" default="0">
+            <Data name="VirtualHairCollision_3Torso_ChestDepth" target="VirtualHairCollision_3" local="true">Collision Shape 3.osd\VirtualHairCollision_3Torso_ChestDepth</Data>
+        </Slider>
+        <Slider name="Torso_Clavicule_Size" invert="false" default="0">
+            <Data name="VirtualHairCollision_3Torso_Clavicule_Size" target="VirtualHairCollision_3" local="true">Collision Shape 3.osd\VirtualHairCollision_3Torso_Clavicule_Size</Data>
+        </Slider>
+        <Slider name="Torso_Large" invert="false" default="0">
+            <Data name="VirtualHairCollision_3Torso_Large" target="VirtualHairCollision_3" local="true">Collision Shape 3.osd\VirtualHairCollision_3Torso_Large</Data>
+        </Slider>
+        <Slider name="Torso_ShouldersHeight" invert="false" default="0">
+            <Data name="VirtualHairCollision_3Torso_ShouldersHeight" target="VirtualHairCollision_3" local="true">Collision Shape 3.osd\VirtualHairCollision_3Torso_ShouldersHeight</Data>
+        </Slider>
+        <Slider name="Torso_ShouldersNarrow" invert="false" default="0">
+            <Data name="VirtualHairCollision_3Torso_ShouldersNarrow" target="VirtualHairCollision_3" local="true">Collision Shape 3.osd\VirtualHairCollision_3Torso_ShouldersNarrow</Data>
+        </Slider>
+        <Slider name="Torso_Small" invert="false" default="0">
+            <Data name="VirtualHairCollision_3Torso_Small" target="VirtualHairCollision_3" local="true">Collision Shape 3.osd\VirtualHairCollision_3Torso_Small</Data>
+        </Slider>
+        <Slider name="Arm_BicepsSize" invert="false" default="0">
+            <Data name="VirtualHairCollision_3Arm_BicepsSize" target="VirtualHairCollision_3" local="true">Collision Shape 3.osd\VirtualHairCollision_3Arm_BicepsSize</Data>
+        </Slider>
+        <Slider name="Arm_Thick" invert="false" default="0">
+            <Data name="VirtualHairCollision_3Arm_Thick" target="VirtualHairCollision_3" local="true">Collision Shape 3.osd\VirtualHairCollision_3Arm_Thick</Data>
+        </Slider>
+        <Slider name="Arm_TricepsSize" invert="false" default="0">
+            <Data name="VirtualHairCollision_3Arm_TricepsSize" target="VirtualHairCollision_3" local="true">Collision Shape 3.osd\VirtualHairCollision_3Arm_TricepsSize</Data>
+        </Slider>
+        <Slider name="Body_DelicateAlt" invert="false" default="0">
+            <Data name="VirtualHairCollision_3Body_DelicateAlt" target="VirtualHairCollision_3" local="true">Collision Shape 3.osd\VirtualHairCollision_3Body_DelicateAlt</Data>
+        </Slider>
+        <Slider name="Body_Chubby" invert="false" default="0">
+            <Data name="VirtualHairCollision_3Body_Chubby" target="VirtualHairCollision_3" local="true">Collision Shape 3.osd\VirtualHairCollision_3Body_Chubby</Data>
+        </Slider>
+        <Slider name="Torso_ShouldersSize" invert="false" default="0">
+            <Data name="VirtualHairCollision_3Torso_ShouldersSize" target="VirtualHairCollision_3" local="true">Collision Shape 3.osd\VirtualHairCollision_3Torso_ShouldersSize</Data>
+        </Slider>
+        <Slider name="Muscular_Torso" invert="false" default="0">
+            <Data name="VirtualHairCollision_3Muscular_Torso" target="VirtualHairCollision_3" local="true">Collision Shape 3.osd\VirtualHairCollision_3Muscular_Torso</Data>
+        </Slider>
+        <Slider name="Muscular_Arms" invert="false" default="0">
+            <Data name="VirtualHairCollision_3Muscular_Arms" target="VirtualHairCollision_3" local="true">Collision Shape 3.osd\VirtualHairCollision_3Muscular_Arms</Data>
+        </Slider>
+        <Slider name="Body_ChubbyTorso" invert="false" default="0">
+            <Data name="VirtualHairCollision_3Body_ChubbyTorso" target="VirtualHairCollision_3" local="true">Collision Shape 3.osd\VirtualHairCollision_3Body_ChubbyTorso</Data>
+        </Slider>
+        <Slider name="Body_ChubbyArms" invert="false" default="0">
+            <Data name="VirtualHairCollision_3Body_ChubbyArms" target="VirtualHairCollision_3" local="true">Collision Shape 3.osd\VirtualHairCollision_3Body_ChubbyArms</Data>
+        </Slider>
+        <Slider name="Butt_Crack" invert="false" default="0">
+            <Data name="VirtualHairCollision_3Butt_Crack" target="VirtualHairCollision_3" local="true">Collision Shape 3.osd\VirtualHairCollision_3Butt_Crack</Data>
+        </Slider>
+        <Slider name="Arm_BicepsSize" invert="false" default="0">
+            <Data name="VirtualHairCollision_3Arm_BicepsSize" target="VirtualHairCollision_3" local="true">Collision Shape 3.osd\VirtualHairCollision_3Arm_BicepsSize</Data>
+        </Slider>
+        <Slider name="Arm_Thick" invert="false" default="0">
+            <Data name="VirtualHairCollision_3Arm_Thick" target="VirtualHairCollision_3" local="true">Collision Shape 3.osd\VirtualHairCollision_3Arm_Thick</Data>
+        </Slider>
+        <Slider name="Arm_TricepsSize" invert="false" default="0">
+            <Data name="VirtualHairCollision_3Arm_TricepsSize" target="VirtualHairCollision_3" local="true">Collision Shape 3.osd\VirtualHairCollision_3Arm_TricepsSize</Data>
+        </Slider>
+        <Slider name="Body_DelicateAlt" invert="false" default="0">
+            <Data name="VirtualHairCollision_3Body_DelicateAlt" target="VirtualHairCollision_3" local="true">Collision Shape 3.osd\VirtualHairCollision_3Body_DelicateAlt</Data>
+        </Slider>
+        <Slider name="Body_Chubby" invert="false" default="0">
+            <Data name="VirtualHairCollision_3Body_Chubby" target="VirtualHairCollision_3" local="true">Collision Shape 3.osd\VirtualHairCollision_3Body_Chubby</Data>
+        </Slider>
+        <Slider name="Torso_ShouldersSize" invert="false" default="0">
+            <Data name="VirtualHairCollision_3Torso_ShouldersSize" target="VirtualHairCollision_3" local="true">Collision Shape 3.osd\VirtualHairCollision_3Torso_ShouldersSize</Data>
+        </Slider>
+        <Slider name="Muscular_Torso" invert="false" default="0">
+            <Data name="VirtualHairCollision_3Muscular_Torso" target="VirtualHairCollision_3" local="true">Collision Shape 3.osd\VirtualHairCollision_3Muscular_Torso</Data>
+        </Slider>
+        <Slider name="Muscular_Arms" invert="false" default="0">
+            <Data name="VirtualHairCollision_3Muscular_Arms" target="VirtualHairCollision_3" local="true">Collision Shape 3.osd\VirtualHairCollision_3Muscular_Arms</Data>
+        </Slider>
+        <Slider name="Body_ChubbyTorso" invert="false" default="0">
+            <Data name="VirtualHairCollision_3Body_ChubbyTorso" target="VirtualHairCollision_3" local="true">Collision Shape 3.osd\VirtualHairCollision_3Body_ChubbyTorso</Data>
+        </Slider>
+        <Slider name="Body_ChubbyArms" invert="false" default="0">
+            <Data name="VirtualHairCollision_3Body_ChubbyArms" target="VirtualHairCollision_3" local="true">Collision Shape 3.osd\VirtualHairCollision_3Body_ChubbyArms</Data>
+        </Slider>
+        <Slider name="Butt_Crack" invert="false" default="0">
+            <Data name="VirtualHairCollision_3Butt_Crack" target="VirtualHairCollision_3" local="true">Collision Shape 3.osd\VirtualHairCollision_3Butt_Crack</Data>
+        </Slider>
+    </SliderSet>
+    <SliderSet name="SMP Hair Auto - Collision 4 (TBD)">
+        <DataFolder>SMP Hair Auto\TBD</DataFolder>
+        <SourceFile>VirtualHairCollision_4.nif</SourceFile>
+        <OutputPath>Meshes\SMP Hair Auto\Collision</OutputPath>
+        <OutputFile GenWeights="false">VirtualHairCollision_4</OutputFile>
+        <Shape target="TBDBody" DataFolder="TBD\Body">VirtualHairCollision_4</Shape>
+        <Slider name="Body_Muscular" invert="false" default="0">
+            <Data name="TBDBodyBody_Muscular" target="TBDBody">TouchedByDibella.osd\TBDBodyBody_Muscular</Data>
+        </Slider>
+        <Slider name="Body_Skinny" invert="false" default="0">
+            <Data name="TBDBodyBody_Skinny" target="TBDBody">TouchedByDibella.osd\TBDBodyBody_Skinny</Data>
+        </Slider>
+        <Slider name="Body_Toned" invert="false" default="0">
+            <Data name="TBDBodyBody_Toned" target="TBDBody">TouchedByDibella.osd\TBDBodyBody_Toned</Data>
+        </Slider>
+        <Slider name="Body_DMRA_Guts" invert="false" default="0">
+            <Data name="TBDBodyBody_DMRA_Guts" target="TBDBody">TouchedByDibella.osd\TBDBodyBody_DMRA_Guts</Data>
+        </Slider>
+        <Slider name="Body_Vanilla_H" invert="false" default="0">
+            <Data name="TBDBodyBody_Vanilla_H" target="TBDBody">TouchedByDibella.osd\TBDBodyBody_Vanilla_H</Data>
+        </Slider>
+        <Slider name="Body_Vanilla_L" invert="false" default="0">
+            <Data name="TBDBodyBody_Vanilla_L" target="TBDBody">TouchedByDibella.osd\TBDBodyBody_Vanilla_L</Data>
+        </Slider>
+        <Slider name="Body_NeckFix" invert="false" default="0" hidden="true">
+            <Data name="TBDBodyBody_NeckFix" target="TBDBody">TouchedByDibella.osd\TBDBodyBody_NeckFix</Data>
+        </Slider>
+        <Slider name="Arm_Smooth" invert="false" default="0">
+            <Data name="TBDBodyArm_Smooth" target="TBDBody">TouchedByDibella.osd\TBDBodyArm_Smooth</Data>
+        </Slider>
+        <Slider name="Back_LowArch_Accentuate" invert="false" default="0">
+            <Data name="TBDBodyBack_LowArch_Accentuate" target="TBDBody">TouchedByDibella.osd\TBDBodyBack_LowArch_Accentuate</Data>
+        </Slider>
+        <Slider name="Back_LowArch_Smooth" invert="false" default="0">
+            <Data name="TBDBodyBack_LowArch_Smooth" target="TBDBody">TouchedByDibella.osd\TBDBodyBack_LowArch_Smooth</Data>
+        </Slider>
+        <Slider name="Back_Narrow" invert="false" default="0">
+            <Data name="TBDBodyBack_Narrow" target="TBDBody">TouchedByDibella.osd\TBDBodyBack_Narrow</Data>
+        </Slider>
+        <Slider name="Back_Wide" invert="false" default="0">
+            <Data name="TBDBodyBack_Wide" target="TBDBody">TouchedByDibella.osd\TBDBodyBack_Wide</Data>
+        </Slider>
+        <Slider name="Belly_In" invert="false" default="0">
+            <Data name="TBDBodyBelly_In" target="TBDBody">TouchedByDibella.osd\TBDBodyBelly_In</Data>
+        </Slider>
+        <Slider name="Belly_Size" invert="false" default="0">
+            <Data name="TBDBodyBelly_Size" target="TBDBody">TouchedByDibella.osd\TBDBodyBelly_Size</Data>
+        </Slider>
+        <Slider name="Belly_Smooth" invert="false" default="0">
+            <Data name="TBDBodyBelly_Smooth" target="TBDBody">TouchedByDibella.osd\TBDBodyBelly_Smooth</Data>
+        </Slider>
+        <Slider name="Belly_Toned" invert="false" default="0">
+            <Data name="TBDBodyBelly_Toned" target="TBDBody">TouchedByDibella.osd\TBDBodyBelly_Toned</Data>
+        </Slider>
+        <Slider name="Bombshell" invert="false" default="0">
+            <Data name="TBDBodyBombshell" target="TBDBody">TouchedByDibella.osd\TBDBodyBombshell</Data>
+        </Slider>
+        <Slider name="Breast_Height" invert="false" default="0">
+            <Data name="TBDBodyBreast_Height" target="TBDBody">TouchedByDibella.osd\TBDBodyBreast_Height</Data>
+        </Slider>
+        <Slider name="Breasts_Areola_Smooth" invert="false" default="0">
+            <Data name="TBDBodyBreasts_Areola_Smooth" target="TBDBody">TouchedByDibella.osd\TBDBodyBreasts_Areola_Smooth</Data>
+        </Slider>
+        <Slider name="Breasts_Gravity" invert="false" default="0">
+            <Data name="TBDBodyBreasts_Gravity" target="TBDBody">TouchedByDibella.osd\TBDBodyBreasts_Gravity</Data>
+        </Slider>
+        <Slider name="Breasts_Huge" invert="false" default="0">
+            <Data name="TBDBodyBreasts_Huge" target="TBDBody">TouchedByDibella.osd\TBDBodyBreasts_Huge</Data>
+        </Slider>
+        <Slider name="Breasts_NippleHoles" invert="false" default="0">
+            <Data name="TBDBodyBreasts_NippleHoles" target="TBDBody">TouchedByDibella.osd\TBDBodyBreasts_NippleHoles</Data>
+        </Slider>
+        <Slider name="Breasts_NippleLarge" invert="false" default="0">
+            <Data name="TBDBodyBreasts_NippleLarge" target="TBDBody">TouchedByDibella.osd\TBDBodyBreasts_NippleLarge</Data>
+        </Slider>
+        <Slider name="Breasts_NippleSmall" invert="false" default="0">
+            <Data name="TBDBodyBreasts_NippleSmall" target="TBDBody">TouchedByDibella.osd\TBDBodyBreasts_NippleSmall</Data>
+        </Slider>
+        <Slider name="Breasts_NippleSmooth" invert="false" default="0">
+            <Data name="TBDBodyBreasts_NippleSmooth" target="TBDBody">TouchedByDibella.osd\TBDBodyBreasts_NippleSmooth</Data>
+        </Slider>
+        <Slider name="Breasts_NippleWide" invert="false" default="0">
+            <Data name="TBDBodyBreasts_NippleWide" target="TBDBody">TouchedByDibella.osd\TBDBodyBreasts_NippleWide</Data>
+        </Slider>
+        <Slider name="Breasts_Shape01" invert="false" default="0">
+            <Data name="TBDBodyBreasts_Shape01" target="TBDBody">TouchedByDibella.osd\TBDBodyBreasts_Shape01</Data>
+        </Slider>
+        <Slider name="Breasts_Shape02" invert="false" default="0">
+            <Data name="TBDBodyBreasts_Shape02" target="TBDBody">TouchedByDibella.osd\TBDBodyBreasts_Shape02</Data>
+        </Slider>
+        <Slider name="Breasts_Shape03" invert="false" default="0">
+            <Data name="TBDBodyBreasts_Shape03" target="TBDBody">TouchedByDibella.osd\TBDBodyBreasts_Shape03</Data>
+        </Slider>
+        <Slider name="Breasts_Slope" invert="false" default="0">
+            <Data name="TBDBodyBreasts_Slope" target="TBDBody">TouchedByDibella.osd\TBDBodyBreasts_Slope</Data>
+        </Slider>
+        <Slider name="Breasts_Small" invert="false" default="0">
+            <Data name="TBDBodyBreasts_Small" target="TBDBody">TouchedByDibella.osd\TBDBodyBreasts_Small</Data>
+        </Slider>
+        <Slider name="Butt_Flat" invert="false" default="0">
+            <Data name="TBDBodyButt_Flat" target="TBDBody">TouchedByDibella.osd\TBDBodyButt_Flat</Data>
+        </Slider>
+        <Slider name="Butt_Height" invert="false" default="0">
+            <Data name="TBDBodyButt_Height" target="TBDBody">TouchedByDibella.osd\TBDBodyButt_Height</Data>
+        </Slider>
+        <Slider name="Butt_Huge" invert="false" default="0">
+            <Data name="TBDBodyButt_Huge" target="TBDBody">TouchedByDibella.osd\TBDBodyButt_Huge</Data>
+        </Slider>
+        <Slider name="Butt_Narrow" invert="false" default="0">
+            <Data name="TBDBodyButt_Narrow" target="TBDBody">TouchedByDibella.osd\TBDBodyButt_Narrow</Data>
+        </Slider>
+        <Slider name="Butt_Small" invert="false" default="0">
+            <Data name="TBDBodyButt_Small" target="TBDBody">TouchedByDibella.osd\TBDBodyButt_Small</Data>
+        </Slider>
+        <Slider name="Butt_Stretch" invert="false" default="0">
+            <Data name="TBDBodyButt_Stretch" target="TBDBody">TouchedByDibella.osd\TBDBodyButt_Stretch</Data>
+        </Slider>
+        <Slider name="Butt_Wide" invert="false" default="0">
+            <Data name="TBDBodyButt_Wide" target="TBDBody">TouchedByDibella.osd\TBDBodyButt_Wide</Data>
+        </Slider>
+        <Slider name="Calves_Shape01" invert="false" default="0">
+            <Data name="TBDBodyCalves_Shape01" target="TBDBody">TouchedByDibella.osd\TBDBodyCalves_Shape01</Data>
+        </Slider>
+        <Slider name="Calves_Shape02" invert="false" default="0">
+            <Data name="TBDBodyCalves_Shape02" target="TBDBody">TouchedByDibella.osd\TBDBodyCalves_Shape02</Data>
+        </Slider>
+        <Slider name="Calves_Smooth" invert="false" default="0">
+            <Data name="TBDBodyCalves_Smooth" target="TBDBody">TouchedByDibella.osd\TBDBodyCalves_Smooth</Data>
+        </Slider>
+        <Slider name="Crotch_Gap" invert="false" default="0">
+            <Data name="TBDBodyCrotch_Gap" target="TBDBody">TouchedByDibella.osd\TBDBodyCrotch_Gap</Data>
+        </Slider>
+        <Slider name="Hips_Bones" invert="false" default="0">
+            <Data name="TBDBodyHips_Bones" target="TBDBody">TouchedByDibella.osd\TBDBodyHips_Bones</Data>
+        </Slider>
+        <Slider name="Hips_Foward" invert="false" default="0">
+            <Data name="TBDBodyHips_Foward" target="TBDBody">TouchedByDibella.osd\TBDBodyHips_Foward</Data>
+        </Slider>
+        <Slider name="Hips_Narrow" invert="false" default="0">
+            <Data name="TBDBodyHips_Narrow" target="TBDBody">TouchedByDibella.osd\TBDBodyHips_Narrow</Data>
+        </Slider>
+        <Slider name="Hips_Wide" invert="false" default="0">
+            <Data name="TBDBodyHips_Wide" target="TBDBody">TouchedByDibella.osd\TBDBodyHips_Wide</Data>
+        </Slider>
+        <Slider name="Thighs_AltShape_01" invert="false" default="0">
+            <Data name="TBDBodyThighs_AltShape_01" target="TBDBody">TouchedByDibella.osd\TBDBodyThighs_AltShape_01</Data>
+        </Slider>
+        <Slider name="Thighs_Inner_Smooth" invert="false" default="0">
+            <Data name="TBDBodyThighs_Inner_Smooth" target="TBDBody">TouchedByDibella.osd\TBDBodyThighs_Inner_Smooth</Data>
+        </Slider>
+        <Slider name="Thighs_KneeInner_Smooth" invert="false" default="0">
+            <Data name="TBDBodyThighs_KneeInner_Smooth" target="TBDBody">TouchedByDibella.osd\TBDBodyThighs_KneeInner_Smooth</Data>
+        </Slider>
+        <Slider name="Thighs_KneeMuscles_Size" invert="false" default="0">
+            <Data name="TBDBodyThighs_KneeMuscles_Size" target="TBDBody">TouchedByDibella.osd\TBDBodyThighs_KneeMuscles_Size</Data>
+        </Slider>
+        <Slider name="Thighs_Outer_Smooth" invert="false" default="0">
+            <Data name="TBDBodyThighs_Outer_Smooth" target="TBDBody">TouchedByDibella.osd\TBDBodyThighs_Outer_Smooth</Data>
+        </Slider>
+        <Slider name="Thighs_Slim" invert="false" default="0">
+            <Data name="TBDBodyThighs_Slim" target="TBDBody">TouchedByDibella.osd\TBDBodyThighs_Slim</Data>
+        </Slider>
+        <Slider name="Thighs_Smooth" invert="false" default="0">
+            <Data name="TBDBodyThighs_Smooth" target="TBDBody">TouchedByDibella.osd\TBDBodyThighs_Smooth</Data>
+        </Slider>
+        <Slider name="Thighs_Thick" invert="false" default="0">
+            <Data name="TBDBodyThighs_Thick" target="TBDBody">TouchedByDibella.osd\TBDBodyThighs_Thick</Data>
+        </Slider>
+        <Slider name="Torso_ChestDepth" invert="false" default="0">
+            <Data name="TBDBodyTorso_ChestDepth" target="TBDBody">TouchedByDibella.osd\TBDBodyTorso_ChestDepth</Data>
+        </Slider>
+        <Slider name="Torso_Clavicule_Size" invert="false" default="0">
+            <Data name="TBDBodyTorso_Clavicule_Size" target="TBDBody">TouchedByDibella.osd\TBDBodyTorso_Clavicule_Size</Data>
+        </Slider>
+        <Slider name="Torso_Large" invert="false" default="0">
+            <Data name="TBDBodyTorso_Large" target="TBDBody">TouchedByDibella.osd\TBDBodyTorso_Large</Data>
+        </Slider>
+        <Slider name="Torso_ShouldersHeight" invert="false" default="0">
+            <Data name="TBDBodyTorso_ShouldersHeight" target="TBDBody">TouchedByDibella.osd\TBDBodyTorso_ShouldersHeight</Data>
+        </Slider>
+        <Slider name="Torso_ShouldersNarrow" invert="false" default="0">
+            <Data name="TBDBodyTorso_ShouldersNarrow" target="TBDBody">TouchedByDibella.osd\TBDBodyTorso_ShouldersNarrow</Data>
+        </Slider>
+        <Slider name="Torso_Small" invert="false" default="0">
+            <Data name="TBDBodyTorso_Small" target="TBDBody">TouchedByDibella.osd\TBDBodyTorso_Small</Data>
+        </Slider>
+        <Slider name="Waist_Height" invert="false" default="0">
+            <Data name="TBDBodyWaist_Height" target="TBDBody">TouchedByDibella.osd\TBDBodyWaist_Height</Data>
+        </Slider>
+        <Slider name="Waist_Narrow" invert="false" default="0">
+            <Data name="TBDBodyWaist_Narrow" target="TBDBody">TouchedByDibella.osd\TBDBodyWaist_Narrow</Data>
+        </Slider>
+        <Slider name="Waist_Smooth" invert="false" default="0">
+            <Data name="TBDBodyWaist_Smooth" target="TBDBody">TouchedByDibella.osd\TBDBodyWaist_Smooth</Data>
+        </Slider>
+        <Slider name="Waist_Wide" invert="false" default="0">
+            <Data name="TBDBodyWaist_Wide" target="TBDBody">TouchedByDibella.osd\TBDBodyWaist_Wide</Data>
+        </Slider>
+        <Slider name="Breast_NippleWidth" invert="false" default="0">
+            <Data name="TBDBodyBreast_NippleWidth" target="TBDBody">TouchedByDibella.osd\TBDBodyBreast_NippleWidth</Data>
+        </Slider>
+        <Slider name="Breast_NippleLength" invert="false" default="0">
+            <Data name="TBDBodyBreast_NippleLength" target="TBDBody">TouchedByDibella.osd\TBDBodyBreast_NippleLength</Data>
+        </Slider>
+        <Slider name="Arm_BicepsSize" invert="false" default="0">
+            <Data name="TBDBodyArm_BicepsSize" target="TBDBody">TouchedByDibella.osd\TBDBodyArm_BicepsSize</Data>
+        </Slider>
+        <Slider name="Arm_ForearmSize" invert="false" default="0">
+            <Data name="TBDBodyArm_ForearmSize" target="TBDBody">TouchedByDibella.osd\TBDBodyArm_ForearmSize</Data>
+        </Slider>
+        <Slider name="Arm_Thick" invert="false" default="0">
+            <Data name="TBDBodyArm_Thick" target="TBDBody">TouchedByDibella.osd\TBDBodyArm_Thick</Data>
+        </Slider>
+        <Slider name="Arm_TricepsSize" invert="false" default="0">
+            <Data name="TBDBodyArm_TricepsSize" target="TBDBody">TouchedByDibella.osd\TBDBodyArm_TricepsSize</Data>
+        </Slider>
+        <Slider name="Body_DelicateAlt" invert="false" default="0">
+            <Data name="TBDBodyBody_DelicateAlt" target="TBDBody">TouchedByDibella.osd\TBDBodyBody_DelicateAlt</Data>
+        </Slider>
+        <Slider name="Body_Chubby" invert="false" default="0">
+            <Data name="TBDBodyBody_Chubby" target="TBDBody">TouchedByDibella.osd\TBDBodyBody_Chubby</Data>
+        </Slider>
+        <Slider name="Cameltoe" invert="false" default="0">
+            <Data name="TBDBodyCameltoe" target="TBDBody">TouchedByDibella.osd\TBDBodyCameltoe</Data>
+        </Slider>
+        <Slider name="Torso_ShouldersSize" invert="false" default="0">
+            <Data name="TBDBodyTorso_ShouldersSize" target="TBDBody">TouchedByDibella.osd\TBDBodyTorso_ShouldersSize</Data>
+        </Slider>
+        <Slider name="Muscular_Legs" invert="false" default="0">
+            <Data name="TBDBodyMuscular_Legs" target="TBDBody">TouchedByDibella.osd\TBDBodyMuscular_Legs</Data>
+        </Slider>
+        <Slider name="Muscular_Butt" invert="false" default="0">
+            <Data name="TBDBodyMuscular_Butt" target="TBDBody">TouchedByDibella.osd\TBDBodyMuscular_Butt</Data>
+        </Slider>
+        <Slider name="Muscular_Torso" invert="false" default="0">
+            <Data name="TBDBodyMuscular_Torso" target="TBDBody">TouchedByDibella.osd\TBDBodyMuscular_Torso</Data>
+        </Slider>
+        <Slider name="Muscular_Arms" invert="false" default="0">
+            <Data name="TBDBodyMuscular_Arms" target="TBDBody">TouchedByDibella.osd\TBDBodyMuscular_Arms</Data>
+        </Slider>
+        <Slider name="Body_ChubbyLegs" invert="false" default="0">
+            <Data name="TBDBodyBody_ChubbyLegs" target="TBDBody">TouchedByDibella.osd\TBDBodyBody_ChubbyLegs</Data>
+        </Slider>
+        <Slider name="Body_ChubbyTorso" invert="false" default="0">
+            <Data name="TBDBodyBody_ChubbyTorso" target="TBDBody">TouchedByDibella.osd\TBDBodyBody_ChubbyTorso</Data>
+        </Slider>
+        <Slider name="Calves_Size" invert="false" default="0">
+            <Data name="TBDBodyCalves_Size" target="TBDBody">TouchedByDibella.osd\TBDBodyCalves_Size</Data>
+        </Slider>
+        <Slider name="PregnancyBelly" invert="false" default="0">
+            <Data name="TBDBodyPregnancyBelly" target="TBDBody">TouchedByDibella.osd\TBDBodyPregnancyBelly</Data>
+        </Slider>
+        <Slider name="Body_ChubbyArms" invert="false" default="0">
+            <Data name="TBDBodyBody_ChubbyArms" target="TBDBody">TouchedByDibella.osd\TBDBodyBody_ChubbyArms</Data>
+        </Slider>
+        <Slider name="Thighs_Spread" invert="false" default="0">
+            <Data name="TBDBodyThighs_Spread" target="TBDBody">TouchedByDibella.osd\TBDBodyThighs_Spread</Data>
+        </Slider>
+        <Slider name="Butt_Crack" invert="false" default="0">
+            <Data name="TBDBodyButt_Crack" target="TBDBody">TouchedByDibella.osd\TBDBodyButt_Crack</Data>
+        </Slider>
+        <Slider name="Back_DimplesofVenus" invert="false" default="0">
+            <Data name="TBDBodyBack_DimplesofVenus" target="TBDBody">TouchedByDibella.osd\TBDBodyBack_DimplesofVenus</Data>
+        </Slider>
+        <Slider name="Hips_Carved" invert="false" default="0">
+            <Data name="TBDBodyHips_Carved" target="TBDBody">TouchedByDibella.osd\TBDBodyHips_Carved</Data>
+        </Slider>
+        <Slider name="Arm_BicepsSize" invert="false" default="0">
+            <Data name="TBDBodyArm_BicepsSize" target="TBDBody">TouchedByDibella.osd\TBDBodyArm_BicepsSize</Data>
+        </Slider>
+        <Slider name="Arm_ForearmSize" invert="false" default="0">
+            <Data name="TBDBodyArm_ForearmSize" target="TBDBody">TouchedByDibella.osd\TBDBodyArm_ForearmSize</Data>
+        </Slider>
+        <Slider name="Arm_Thick" invert="false" default="0">
+            <Data name="TBDBodyArm_Thick" target="TBDBody">TouchedByDibella.osd\TBDBodyArm_Thick</Data>
+        </Slider>
+        <Slider name="Arm_TricepsSize" invert="false" default="0">
+            <Data name="TBDBodyArm_TricepsSize" target="TBDBody">TouchedByDibella.osd\TBDBodyArm_TricepsSize</Data>
+        </Slider>
+        <Slider name="Body_DelicateAlt" invert="false" default="0">
+            <Data name="TBDBodyBody_DelicateAlt" target="TBDBody">TouchedByDibella.osd\TBDBodyBody_DelicateAlt</Data>
+        </Slider>
+        <Slider name="Body_Chubby" invert="false" default="0">
+            <Data name="TBDBodyBody_Chubby" target="TBDBody">TouchedByDibella.osd\TBDBodyBody_Chubby</Data>
+        </Slider>
+        <Slider name="Cameltoe" invert="false" default="0">
+            <Data name="TBDBodyCameltoe" target="TBDBody">TouchedByDibella.osd\TBDBodyCameltoe</Data>
+        </Slider>
+        <Slider name="Torso_ShouldersSize" invert="false" default="0">
+            <Data name="TBDBodyTorso_ShouldersSize" target="TBDBody">TouchedByDibella.osd\TBDBodyTorso_ShouldersSize</Data>
+        </Slider>
+        <Slider name="Muscular_Legs" invert="false" default="0">
+            <Data name="TBDBodyMuscular_Legs" target="TBDBody">TouchedByDibella.osd\TBDBodyMuscular_Legs</Data>
+        </Slider>
+        <Slider name="Muscular_Butt" invert="false" default="0">
+            <Data name="TBDBodyMuscular_Butt" target="TBDBody">TouchedByDibella.osd\TBDBodyMuscular_Butt</Data>
+        </Slider>
+        <Slider name="Muscular_Torso" invert="false" default="0">
+            <Data name="TBDBodyMuscular_Torso" target="TBDBody">TouchedByDibella.osd\TBDBodyMuscular_Torso</Data>
+        </Slider>
+        <Slider name="Muscular_Arms" invert="false" default="0">
+            <Data name="TBDBodyMuscular_Arms" target="TBDBody">TouchedByDibella.osd\TBDBodyMuscular_Arms</Data>
+        </Slider>
+        <Slider name="Body_ChubbyLegs" invert="false" default="0">
+            <Data name="TBDBodyBody_ChubbyLegs" target="TBDBody">TouchedByDibella.osd\TBDBodyBody_ChubbyLegs</Data>
+        </Slider>
+        <Slider name="Body_ChubbyTorso" invert="false" default="0">
+            <Data name="TBDBodyBody_ChubbyTorso" target="TBDBody">TouchedByDibella.osd\TBDBodyBody_ChubbyTorso</Data>
+        </Slider>
+        <Slider name="Calves_Size" invert="false" default="0">
+            <Data name="TBDBodyCalves_Size" target="TBDBody">TouchedByDibella.osd\TBDBodyCalves_Size</Data>
+        </Slider>
+        <Slider name="PregnancyBelly" invert="false" default="0">
+            <Data name="TBDBodyPregnancyBelly" target="TBDBody">TouchedByDibella.osd\TBDBodyPregnancyBelly</Data>
+        </Slider>
+        <Slider name="Body_ChubbyArms" invert="false" default="0">
+            <Data name="TBDBodyBody_ChubbyArms" target="TBDBody">TouchedByDibella.osd\TBDBodyBody_ChubbyArms</Data>
+        </Slider>
+        <Slider name="Thighs_Spread" invert="false" default="0">
+            <Data name="TBDBodyThighs_Spread" target="TBDBody">TouchedByDibella.osd\TBDBodyThighs_Spread</Data>
+        </Slider>
+        <Slider name="Butt_Crack" invert="false" default="0">
+            <Data name="TBDBodyButt_Crack" target="TBDBody">TouchedByDibella.osd\TBDBodyButt_Crack</Data>
+        </Slider>
+        <Slider name="Back_DimplesofVenus" invert="false" default="0">
+            <Data name="TBDBodyBack_DimplesofVenus" target="TBDBody">TouchedByDibella.osd\TBDBodyBack_DimplesofVenus</Data>
+        </Slider>
+        <Slider name="Hips_Carved" invert="false" default="0">
+            <Data name="TBDBodyHips_Carved" target="TBDBody">TouchedByDibella.osd\TBDBodyHips_Carved</Data>
+        </Slider>
+    </SliderSet>
+</SliderSetInfo>

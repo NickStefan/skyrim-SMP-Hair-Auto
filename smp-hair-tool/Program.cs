@@ -1,0 +1,681 @@
+using System.Diagnostics;
+using System.Text.Json;
+using SmpHairTool;
+
+return Cli.Run(args);
+
+namespace SmpHairTool
+{
+    internal static class Cli
+    {
+        /// <summary>Default home of reports and debug output: next to the executable.</summary>
+        private static string ToolRoot => AppContext.BaseDirectory;
+        private static string ReportsDir = Path.Combine(ToolRoot, "reports");
+
+        private const string Usage = """
+            smp-hair-tool <command> [options]          (SMP Hair Auto; "smp-hair-tool version" prints the version)
+
+            Commands
+              scan [modsDir]               Report SMP / non-SMP hair NIFs (default command).
+              convert <nif|Mod|meshes\path>...
+                                           Write SMP versions of non-SMP hair into the output mod.
+              convert --all                Convert every candidate the scan finds.
+              diff <a.nif> <b.nif>         Structural diff of two NIFs and their SMP XMLs.
+              restpose <nif>               Rest-pose check: skinned vertices vs authored positions.
+              validate-xml <xml>           Validate an SMP XML against FSMP's hdtSMP64.xsd.
+              inspect <nif>                SMP status of one NIF as JSON.
+              inspect --out-mod <folder>   Read-only check of every converted hair in the output mod: what can make it fly
+                                           off, tear or sag in game (Problem / Warning / Info), as a JSON report.
+              explain <nif>...             Read-only: map pieces, cards, wisps, folded strips and centerlines; write
+                                           debug NIFs, JSON and an HTML legend to <tool>\debug\<name> (or --out <dir>).
+              dump <nif>                   Blocks, nodes, shapes, bones of one NIF.
+
+            Common options
+              --mods <dir>          MO2 'mods' folder, Vortex staging folder, or one mod folder.
+                                    Default: the 'mods' folder of the MO2 instance this runs under.
+              --data <dir>          Read the game's Data folder instead (Vortex deploys there; under MO2 it is the
+                                    virtual Data folder with every enabled mod).
+              --game-data <dir>     The game's real Data folder, for base game plugins and BSAs
+                                    (default: from ModOrganizer.ini, else the Steam/GOG registry).
+              --no-bsa              Do not read hair meshes from BSA archives.
+              --reports <dir>       Reports folder (default: <tool>\reports).
+              --profile <name>      MO2 profile (default: ModOrganizer.ini selected_profile, else the only one).
+              --enabled-only        Only mods enabled in the MO2 profile's modlist.txt.
+              --hair-folder <s>     Extra path fragment that marks a hair NIF (repeatable).
+              --out <file>          scan: JSON report path. Default: <reports>\smp-scan.json
+              --verbose             scan: list every NIF.
+
+            Convert options
+              --out-mod <dir>       Output mod folder (required). It may sit directly in the MO2 mods folder.
+              --list <file>         Convert the hairs listed in a file, one "Mod|meshes\path" per line.
+              --progress            Also print one JSON line per event to stdout, prefixed "@@" (for the GUI).
+              --stdin-cancel        Stop after the current hair when a line "cancel" arrives on stdin; the plugin
+                                    is still written for the hairs already converted.
+              --use-templates       Old comparison mode: borrow the rig of the most similar SMP hair.
+              --template <nif>      Borrow the rig of this SMP NIF (implies template mode).
+
+            By default hair is rigged procedurally from its own mesh (no SMP hairs needed); its KS-style
+            hairline companion (<name>Hl.nif) gets the same rig.
+              --xml-style meshes|skse
+                                    XML location: meshes\<dir>\XML\<name>.xml (default) or
+                                    SKSE\Plugins\hdtSkinnedMeshConfigs\SMPHairAuto\...
+              --no-colliders        Do not generate the body/head collider head parts or the plugin.
+              --stress-test         Run the offline stress test on strand-rigged (short) hair: bends every chain, checks
+                                    stretching, wisps, body penetration and roots trapped by the arms. Off by default.
+            Hair hanging 30 units or more below the scalp is rigged by regions (front-left, front-right, back: one
+            sheet each on one or two chains); shorter hair keeps one chain per strand.
+              --length-cap          Short hair: keep the old length-based cap on physics weight instead of using where
+                                    each strand lifts off the head.
+              --no-skull-roots      Short hair: measure strands from the scalp line (height 4) instead of from where they
+                                    lie on the skull (the default rigs hair volume above the ears too).
+              --overwrite           Replace existing output files.
+              --limit <n>           With --all, stop after n conversions.
+              --parallel            Convert several hairs at once, one per CPU core (the PC may be sluggish until it
+                                    finishes). The output is the same as without it.
+              --workers <n>         With --parallel: use n hairs at once instead of one per core.
+              --no-short-hair       Leave short hair (under 30 units, the per-strand rig) unconverted: its results may need
+                                    the weights fine-tuned in Outfit Studio. Default: short hair is converted.
+              --always-convert <f>  With --no-short-hair: hairs listed in file f ("Mod|meshes\path", one per line) are
+                                    converted anyway.
+
+            Mod folders are only read. Output goes to the output mod and reports folder.
+            """;
+
+        public static int Run(string[] args)
+        {
+            var a = args.ToList();
+            string cmd = a.Count > 0 && !a[0].StartsWith("--") ? a[0].ToLowerInvariant() : "scan";
+            if (a.Count > 0 && !a[0].StartsWith("--")) a.RemoveAt(0);
+            if (cmd is "-h" or "help" || a.Contains("--help") || a.Contains("-h")) { Console.WriteLine(Usage); return 0; }
+
+            var o = new Opts();
+            for (int i = 0; i < a.Count; i++)
+            {
+                string s = a[i];
+                string Next() => i + 1 < a.Count ? a[++i] : throw new ArgumentException($"{s} needs a value");
+                switch (s)
+                {
+                    case "--mods": o.ModsDir = Next(); break;
+                    case "--data": o.DataDir = Next(); break;
+                    case "--game-data": o.GameData = Next(); break;
+                    case "--no-bsa": o.NoBsa = true; break;
+                    case "--reports": ReportsDir = Path.GetFullPath(Next()); break;
+                    case "--list": o.Positional.AddRange(File.ReadAllLines(Next()).Select(l => l.Trim()).Where(l => l.Length > 0)); break;
+                    case "--progress": o.Progress = true; break;
+                    case "--stdin-cancel": o.StdinCancel = true; break;
+                    case "--profile": o.Profile = Next(); break;
+                    case "--enabled-only": o.EnabledOnly = true; break;
+                    case "--hair-folder": o.HairFolders.Add(Next()); break;
+                    case "--out": o.Out = Next(); break;
+                    case "--verbose": o.Verbose = true; break;
+                    case "--out-mod": o.Convert.OutModDir = Path.GetFullPath(Next()); break;
+                    case "--template": o.Template = Next(); break;
+                    case "--use-templates": o.UseTemplates = true; break;
+                    case "--no-colliders": o.NoColliders = true; break;
+                    case "--skip-stress-test": o.Convert.SkipStressTest = true; break;
+                    case "--stress-test": o.Convert.SkipStressTest = false; break;
+                    case "--length-cap": o.Convert.HeadAwareShortHair = false; break;
+                    case "--skull-roots": o.Convert.SkullRoots = true; break;
+                    case "--no-skull-roots": o.Convert.SkullRoots = false; break;
+                    case "--xml-style": o.Convert.XmlStyle = Next().ToLowerInvariant(); break;
+                    case "--overwrite": o.Convert.Overwrite = true; break;
+                    case "--all": o.All = true; break;
+                    case "--limit": o.Limit = int.Parse(Next()); break;
+                    case "--parallel": o.Parallel = true; break;
+                    case "--no-short-hair": o.Convert.SkipShortHair = true; break;
+                    case "--always-convert": foreach (var l in File.ReadAllLines(Next()).Select(l => l.Trim()).Where(l => l.Length > 0)) o.Convert.AlwaysConvert.Add(l); break;
+                    case "--workers": o.Parallel = true; o.Workers = Math.Max(1, int.Parse(Next())); break;
+                    default:
+                        if (s.StartsWith("--")) { Console.Error.WriteLine($"Unknown option {s}\n\n{Usage}"); return 2; }
+                        o.Positional.Add(s);
+                        break;
+                }
+            }
+
+            try
+            {
+                return cmd switch
+                {
+                    "scan" => Scan(o),
+                    "version" => PrintVersion(),
+                    "convert" => Convert(o),
+                    "diff" when o.Positional.Count == 2 => Validator.Diff(o.Positional[0], o.Positional[1]) == 0 ? 0 : 1,
+                    "inspect" when o.Positional.Count == 0 && o.Convert.OutModDir != null => InspectOutput(o),
+                    "inspect" when o.Positional.Count == 1 => Inspect(o.Positional[0]),
+                    "explain" when o.Positional.Count >= 1 => Explainer.Run(o.Positional, Path.GetFullPath(o.Out ?? Path.Combine(ToolRoot, "debug")), Source(o, withBsa: false)),
+                    "dump" when o.Positional.Count == 1 => Dump(o.Positional[0]),
+                    "restpose" when o.Positional.Count == 1 => RestPose(o.Positional[0]),
+                    "rigstats" when o.Positional.Count >= 1 => RigStats(o.Positional),
+                    "esp-dump" when o.Positional.Count >= 2 => EspDump(o.Positional[0], o.Positional[1], o.Positional.ElementAtOrDefault(2)),
+                    "validate-xml" when o.Positional.Count == 1 => ValidateXml(o, o.Positional[0]),
+                    _ => Bad(),
+                };
+            }
+            catch (Exception ex) when (ex is ArgumentException or InvalidOperationException or DirectoryNotFoundException)
+            {
+                Console.Error.WriteLine(ex.Message);
+                return 2;
+            }
+
+            int Bad() { Console.Error.WriteLine(Usage); return 2; }
+        }
+
+        private sealed class Opts
+        {
+            public string? ModsDir;
+            public string? Profile;
+            public bool EnabledOnly;
+            public List<string> HairFolders = [];
+            public string? Out;
+            public bool Verbose;
+            public string? Template;
+            public bool UseTemplates;
+            public bool NoColliders;
+            public bool All;
+            public int? Limit;
+            public bool Parallel;
+            public int? Workers;
+            public List<string> Positional = [];
+            public ConvertOptions Convert = new();
+            public string? DataDir;
+            public string? GameData;
+            public bool NoBsa;
+            public bool Progress;
+            public bool StdinCancel;
+        }
+
+        /// <summary>
+        /// Where hair is read from: --data (a Data folder: Vortex, or MO2's virtual Data), else --mods, else the mods folder
+        /// of the MO2 instance this process runs under. BSA archives (game Data and enabled mods) add their hair meshes at the
+        /// lowest priority.
+        /// </summary>
+        private static ModSource Source(Opts o, bool withBsa = true)
+        {
+            string? mo2 = ModSource.DetectMo2();
+            string? dir = o.DataDir ?? o.ModsDir ?? (o.Positional.Count == 1 && Directory.Exists(o.Positional[0]) ? o.Positional[0] : null)
+                ?? (mo2 != null ? Path.Combine(mo2, "mods") : null);
+            if (dir == null) throw new ArgumentException("No hair source: pass --mods <MO2 mods folder> or --data <Data folder> (or run under MO2).");
+            dir = Path.GetFullPath(dir);
+            if (!Directory.Exists(dir)) throw new DirectoryNotFoundException($"Folder not found: {dir}");
+            var src = ModSource.Open(dir, o.Profile, o.EnabledOnly, skipModNamed: o.Convert.OutModDir == null ? null : Path.GetFileName(o.Convert.OutModDir));
+            string? instance = o.DataDir == null && File.Exists(Path.Combine(Path.GetDirectoryName(dir)!, "ModOrganizer.ini")) ? Path.GetDirectoryName(dir) : mo2;
+            src.GameData = o.GameData != null ? Path.GetFullPath(o.GameData) : o.DataDir != null ? dir : ModSource.DetectGameData(instance);
+            if (withBsa && !o.NoBsa)
+                BsaSources.Add(src, new HairMatcher(o.HairFolders), src.GameData != null && !src.GameData.Equals(dir, StringComparison.OrdinalIgnoreCase) || o.DataDir != null ? src.GameData : null, progress: true);
+            return src;
+        }
+
+        /// <summary>Scan flags for the GUI: head part or hair-like object, converted by this tool, overridden by another copy.</summary>
+        internal static void Flag(ScanReport report, ModSource src, string? outMod)
+        {
+            var parts = HeadPartIndex.Build(src);
+            var priority = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+            foreach (var m in src.Mods) priority[m.Name] = Math.Max(priority.GetValueOrDefault(m.Name, int.MinValue), m.Priority ?? -1);
+            foreach (var n in report.Nifs)
+            {
+                n.IsHeadPart = parts.ContainsKey(HeadPartIndex.Norm(n.MeshPath)) || parts.Values.Any(p => p.ExtraParts.Contains(HeadPartIndex.Norm(n.MeshPath)));
+                if (outMod != null && File.Exists(Path.Combine(outMod, n.MeshPath))) n.ConvertedByTool = true;
+            }
+            int dupes = 0;
+            foreach (var g in report.Nifs.Where(n => n.ModEnabled != false).GroupBy(n => n.MeshPath, StringComparer.OrdinalIgnoreCase))
+            {
+                var win = g.MaxBy(n => priority.GetValueOrDefault(n.Mod, -1));
+                foreach (var n in g) { n.Overridden = !ReferenceEquals(n, win); if (n.Overridden) dupes++; }
+            }
+            if (dupes > 0) Console.Error.WriteLine($"{dupes} mesh(es) also found in a lower-priority mod or BSA: the winning copy is used, the others are marked overridden.");
+        }
+
+        /// <summary>The plugin (and the list of converted hairs) is saved after this many converted hairs, not only at the end.</summary>
+        private const int CheckpointEvery = 25;
+
+        /// <summary>The tool's version (1.0.0), as in the exe's file properties.</summary>
+        public static string ToolVersion =>
+            (System.Reflection.Assembly.GetExecutingAssembly().GetCustomAttributes(typeof(System.Reflection.AssemblyInformationalVersionAttribute), false)
+                .OfType<System.Reflection.AssemblyInformationalVersionAttribute>().FirstOrDefault()?.InformationalVersion ?? "?").Split('+')[0];
+
+        /// <summary>A report file: the tool and its version, then the results.</summary>
+        private static object Report<T>(IEnumerable<T> results) => new { Tool = "SMP Hair Auto", Version = ToolVersion, Results = results };
+
+        private static readonly JsonSerializerOptions ProgressJson = new(ReportJson.Options) { WriteIndented = false };
+
+        private static void Emit(Opts o, object e)
+        {
+            if (o.Progress) Console.WriteLine("@@" + JsonSerializer.Serialize(e, ProgressJson));
+        }
+
+        private static ScanReport RunScan(Opts o, ModSource src, bool progress)
+        {
+            var sw = Stopwatch.StartNew();
+            var report = new HairScanner(new HairMatcher(o.HairFolders)).Scan(src, progress);
+            report.ElapsedSeconds = Math.Round(sw.Elapsed.TotalSeconds, 1);
+            return report;
+        }
+
+        private static int Scan(Opts o)
+        {
+            var src = Source(o);
+            string outPath = Path.GetFullPath(o.Out ?? Path.Combine(ReportsDir, "smp-scan.json"));
+            GuardOutside(outPath, src.Root);
+            var report = RunScan(o, src, progress: true);
+            Flag(report, src, o.Convert.OutModDir);
+            ReportPrinter.Print(report, o.Verbose);
+            Directory.CreateDirectory(Path.GetDirectoryName(outPath)!);
+            File.WriteAllText(outPath, JsonSerializer.Serialize(report, ReportJson.Options));
+            Console.WriteLine($"\nJSON report: {outPath}");
+            return 0;
+        }
+
+        private static int Convert(Opts o)
+        {
+            if (o.Convert.OutModDir == null) throw new ArgumentException("convert needs --out-mod <folder> (the output mod).");
+            var src = Source(o);
+            GuardOutside(o.Convert.OutModDir, src.Root, allowOwnMod: true);
+            Console.Error.WriteLine($"Scanning {src.Mods.Count} mods for hair...");
+            var report = RunScan(o, src, progress: false);
+
+            List<HairNif> targets;
+            if (o.All)
+            {
+                targets = report.Nifs.Where(n => n.IsCandidate && n.ModEnabled != false).ToList();
+                if (o.Limit is int l) targets = targets.Take(l).ToList();
+            }
+            else
+            {
+                if (o.Positional.Count == 0) throw new ArgumentException("convert needs NIF paths or --all");
+                targets = o.Positional.Select(p => Resolve(report, p)).ToList();
+            }
+
+            var picker = new TemplatePicker(report, src);
+            RigTemplate? forced = null;
+            if (o.Template != null)
+            {
+                var t = Resolve(report, o.Template);
+                if (!t.IsSmp || t.SmpXml == null) throw new ArgumentException($"--template is not an SMP NIF: {t.FullPath}");
+                var xml = SmpXmlResolver.Anywhere(src, t.Mod, t.SmpXml) ?? throw new ArgumentException($"template XML not found: {t.SmpXml}");
+                forced = new RigTemplate(t, xml, "forced (--template)", 0);
+            }
+
+            bool templates = o.UseTemplates || o.Template != null;
+            var conv = new Converter(o.Convert);
+            var headParts = templates ? null : HeadPartIndex.Build(src);
+            if (headParts != null) Console.Error.WriteLine($"Read {headParts.Count} head part records from active plugins.");
+            using var colliders = templates || o.NoColliders ? null : new ColliderBuilder(src);
+            var collision = colliders == null ? null : CollisionSetup.Create(src, o.Convert.OutModDir, colliders);
+            if (collision != null)
+            {
+                Console.Error.WriteLine($"Collider head parts: {string.Join(", ", collision.Colliders.Select(c => c.MeshRel))}");
+                foreach (var n in collision.Notes) Console.Error.WriteLine("  note: " + n);
+            }
+            if (colliders != null) Console.Error.WriteLine($"Colliders from body: {colliders.BodySource ?? "(none, default ellipsoid)"} ({colliders.BodyColliderVertices} verts); head: {colliders.HeadSource ?? "(none, default ellipsoid)"}");
+            var proc = new ProceduralConverter(o.Convert, new RigSettings(), src, headParts, collision);
+            string? xsd = FindXsd(src);
+            WriteMarker(o.Convert.OutModDir);
+            // Files a killed run left half-written (only this tool's own ".partial" files) are removed; their hairs convert again.
+            foreach (var f in Directory.EnumerateFiles(o.Convert.OutModDir, "*" + ProceduralConverter.Partial, SearchOption.AllDirectories))
+                try { File.Delete(f); } catch (IOException) { }
+            var results = new List<ConvertResult>();
+            bool cancel = false;
+            if (o.StdinCancel)
+                new Thread(() =>
+                {
+                    try { for (string? line; (line = Console.In.ReadLine()) != null;) if (line.Trim().Equals("cancel", StringComparison.OrdinalIgnoreCase)) { cancel = true; break; } }
+                    catch (IOException) { }
+                }) { IsBackground = true }.Start();
+            Emit(o, new { Event = "start", Total = targets.Count });
+
+            // Results by target index; null = not converted (cancelled before it started).
+            var slots = new ConvertResult?[targets.Count];
+            // The plugin covers every hair converted into the output mod (this run and earlier ones, from the hair list kept
+            // next to it), so a run that crashed or was cancelled loses no hair's colliders.
+            HairPlugin.Result? WritePlugin(IEnumerable<int> doneIdx)
+            {
+                if (collision == null) return null;
+                var hairs = HairManifest.Load(o.Convert.OutModDir!);
+                foreach (var key in hairs.Keys.ToList())
+                    if (!File.Exists(OutputPaths.For(o.Convert, key).Nif)) hairs.Remove(key);
+                foreach (var i in doneIdx)
+                    if (slots[i] is { Error: null, Skipped: null, Output: not null } r)
+                        hairs[targets[i].MeshPath] = r.ColliderParts.Select(c => c.MeshRel).ToList();
+                var byMesh = collision.Colliders.GroupBy(c => c.MeshRel, StringComparer.OrdinalIgnoreCase).ToDictionary(g => g.Key, g => g.First(), StringComparer.OrdinalIgnoreCase);
+                var converted = hairs.ToDictionary(kv => kv.Key, kv => kv.Value.Where(byMesh.ContainsKey).Select(m => byMesh[m]).ToList(), StringComparer.OrdinalIgnoreCase);
+                HairManifest.Save(o.Convert.OutModDir!, hairs);
+                return converted.Count == 0 ? null : HairPlugin.Build(src, converted, o.Convert.OutModDir!, collision.Colliders);
+            }
+            // Saved along the way too (every CheckpointEvery hairs), not only at the end.
+            int convertedSoFar = 0;
+            void Checkpoint(ConvertResult r)
+            {
+                if (r.Error != null || r.Skipped != null || r.Output == null) return;
+                if (++convertedSoFar % CheckpointEvery == 0) WritePlugin(Enumerable.Range(0, targets.Count).Where(i => slots[i] != null));
+            }
+
+            // One hair: convert, then validate its XMLs.
+            ConvertResult ConvertOne(HairNif t)
+            {
+                ConvertResult r;
+                try
+                {
+                    if (t.IsSmp) { r = new ConvertResult { Source = t.FullPath, Skipped = "already SMP" }; }
+                    else if (!templates) r = proc.Convert(t);
+                    else
+                    {
+                        var rig = picker.Rig(t) ?? throw new InvalidOperationException("could not read target mesh");
+                        var tpl = forced ?? picker.Pick(t, rig) ?? throw new InvalidOperationException("no usable SMP template found");
+                        r = conv.Convert(t, tpl);
+                    }
+                }
+                catch (Exception ex)
+                {
+                    r = new ConvertResult { Source = t.FullPath, Error = $"{ex.GetType().Name}: {ex.Message}" };
+                }
+                if (r.Xml != null && xsd != null && r.Error == null && r.Skipped == null)
+                    r.XsdErrors = new[] { r.Xml }.Concat(r.PartXmls).SelectMany(x => Validator.ValidateXsd(x, xsd).Select(e => $"{Path.GetFileName(x)}: {e}")).ToList();
+                return r;
+            }
+
+            // Stress report of one hair (reports folder).
+            string? StressFile(HairNif t, ConvertResult r)
+            {
+                if (r.Stress.Count == 0) return null;
+                string sp = Path.Combine(ReportsDir, $"stress-{Path.GetFileNameWithoutExtension(t.MeshPath)}.json");
+                Directory.CreateDirectory(Path.GetDirectoryName(sp)!);
+                File.WriteAllText(sp, JsonSerializer.Serialize(r.Stress, ReportJson.Options));
+                return sp;
+            }
+
+            // Progress event and console lines of one finished hair.
+            void Print(HairNif t, ConvertResult r, int index, string? sp)
+            {
+                Emit(o, new { Event = "result", Index = index, Hair = $"{t.Mod}|{t.MeshPath}",
+                    Status = r.Error != null ? "error" : r.Skipped != null ? "skipped" : "converted", Detail = r.Error ?? r.Skipped ?? r.Output,
+                    Chains = r.Chains?.Count, Bones = r.AddedBones.Count, XsdValid = r.XsdErrors == null ? (bool?)null : r.XsdErrors.Count == 0, r.RestPoseMaxError });
+                foreach (var st in r.Stress)
+                    Console.WriteLine($"    stress {st.Nif} / {st.Shape}: {st.Status} ({st.Chains} chains, {st.Bones} bones, {st.Rounds} round(s)" +
+                                      (st.Fallbacks > 0 ? $", {st.Fallbacks} local fallback(s)" : "") + $", {st.RigidSharePct}% rigid)" + (sp != null ? $" -> {sp}" : ""));
+                string status = r.Error != null ? $"ERROR {r.Error}" : r.Skipped != null ? $"skipped: {r.Skipped}" : $"-> {r.Output}";
+                Console.WriteLine($"{t.Mod} | {t.MeshPath}  {status}");
+                if (r.Template != null && r.Error == null && r.Skipped == null)
+                    Console.WriteLine($"    template: {r.Template} ({r.TemplateReason}, mean dist {r.TemplateScore})\n    xml: {r.XmlRef}\n    added bones: {string.Join(", ", r.AddedBones)}");
+                if (r.Chains != null && r.Error == null && r.Skipped == null)
+                    Console.WriteLine($"    {r.Chains.Count} chains / {r.AddedBones.Count} bones (lengths {string.Join(", ", r.Chains.Select(c => c.LengthUnits))})" +
+                                      (r.Parts is { Count: > 0 } ? $"\n    parts: {string.Join("\n           ", r.Parts)}" : "") +
+                                      (r.Colliders is { Count: > 0 } ? $"\n    colliders: {string.Join(", ", r.Colliders)}" : "") +
+                                      $"\n    xml: {r.XmlRef}\n    rest-pose max error: {r.RestPoseMaxError}" +
+                                      (r.XsdErrors != null ? $"\n    XSD: {(r.XsdErrors.Count == 0 ? "valid" : string.Join(" | ", r.XsdErrors.Take(5)))}" : ""));
+            }
+
+            int workers = o.Parallel && !templates ? Math.Max(1, o.Workers ?? Environment.ProcessorCount) : 1;
+            if (workers == 1)
+            {
+                int index = 0;
+                foreach (var t in targets)
+                {
+                    if (Volatile.Read(ref cancel)) { Emit(o, new { Event = "cancelled", Done = index }); Console.WriteLine("Cancelled: stopping before the next hair."); break; }
+                    index++;
+                    Emit(o, new { Event = "hair", Index = index, Total = targets.Count, Hair = $"{t.Mod}|{t.MeshPath}" });
+                    var r = ConvertOne(t);
+                    slots[index - 1] = r;
+                    Print(t, r, index, StressFile(t, r));
+                    Checkpoint(r);
+                }
+            }
+            else
+            {
+                // Several hairs at once. Everything shared is loaded before the workers start and only read after that; each
+                // hair opens its own NIFs. Hairs that write the same output file (a shared hairline, the same mesh from two
+                // mods) form one work item and run in list order, so the file ends up as a serial run leaves it.
+                collision?.Warm();
+                var existed = Directory.Exists(o.Convert.OutModDir)
+                    ? Directory.EnumerateDirectories(o.Convert.OutModDir, "*", SearchOption.AllDirectories).Select(Path.GetFullPath).ToHashSet(StringComparer.OrdinalIgnoreCase)
+                    : new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                var groups = OutputGroups(targets, t => t.IsSmp ? [] : proc.OutputKeys(t));
+                Console.Error.WriteLine($"Converting {targets.Count} hairs on {workers} workers ({groups.Count} work items).");
+                var io = new object();
+                int started = 0, finished = 0;
+                Parallel.ForEach(groups, new ParallelOptions { MaxDegreeOfParallelism = workers }, g =>
+                {
+                    foreach (int i in g)
+                    {
+                        if (Volatile.Read(ref cancel)) return;
+                        var t = targets[i];
+                        lock (io) Emit(o, new { Event = "hair", Index = ++started, Total = targets.Count, Hair = $"{t.Mod}|{t.MeshPath}" });
+                        var r = ConvertOne(t);
+                        slots[i] = r;
+                        lock (io) { Print(t, r, ++finished, null); Checkpoint(r); }
+                    }
+                });
+                if (Volatile.Read(ref cancel)) { Emit(o, new { Event = "cancelled", Done = finished }); Console.WriteLine("Cancelled: the hairs already started were finished."); }
+                // A new folder is named the way the first hair to create it spells it; in a serial run that is the first hair in
+                // list order, so give every folder this run created that spelling (Windows ignores case, but the output stays
+                // the same as a serial run's).
+                FolderCasing(o.Convert.OutModDir, existed, Enumerable.Range(0, targets.Count).Where(i => slots[i] != null).SelectMany(i => slots[i]!.Written));
+                // Stress reports are named by file name only: write them in list order, as a serial run does.
+                for (int i = 0; i < targets.Count; i++)
+                    if (slots[i] is { } r) StressFile(targets[i], r);
+            }
+            var done = Enumerable.Range(0, targets.Count).Where(i => slots[i] != null).ToList();
+            results.AddRange(done.Select(i => slots[i]!));
+
+            // Plugin: collider head parts + overrides adding them to every converted hair's HDPT record.
+            if (collision != null)
+            {
+                var plugin = WritePlugin(done);
+                if (plugin != null)
+                {
+                    Console.WriteLine($"\nPlugin: {plugin.Path} (ESL-flagged), {plugin.Overridden.Count} head part override(s):");
+                    foreach (var line in plugin.Overridden) Console.WriteLine("    " + line);
+                    foreach (var n in plugin.Notes) Console.WriteLine("    note: " + n);
+                    if (!HairPlugin.LoadOrder(src).Contains(HairPlugin.PluginName, StringComparer.OrdinalIgnoreCase))
+                        Console.WriteLine($"    WARNING: {HairPlugin.PluginName} is not enabled in the MO2 profile; tick it in the Plugins tab or the colliders will not load.");
+                }
+            }
+
+            string reportPath = Path.Combine(ReportsDir, $"convert-{DateTime.Now:yyyyMMdd-HHmmss}.json");
+            Directory.CreateDirectory(Path.GetDirectoryName(reportPath)!);
+            File.WriteAllText(reportPath, JsonSerializer.Serialize(Report(results), ReportJson.Options));
+            Console.WriteLine($"\nConverted {results.Count(r => r.Output != null && r.Skipped == null && r.Error == null)}, " +
+                              $"skipped {results.Count(r => r.Skipped != null)}, errors {results.Count(r => r.Error != null)}. Report: {reportPath}");
+            Emit(o, new { Event = "done", Converted = results.Count(r => r.Output != null && r.Skipped == null && r.Error == null),
+                Skipped = results.Count(r => r.Skipped != null), Errors = results.Count(r => r.Error != null), Report = reportPath });
+            return results.Any(r => r.Error != null) ? 1 : 0;
+        }
+
+        /// <summary>
+        /// Renames each folder under <paramref name="root"/> created by this run (not in <paramref name="existed"/>) to the
+        /// spelling of the first written path that contains it.
+        /// </summary>
+        internal static void FolderCasing(string root, HashSet<string> existed, IEnumerable<string> written)
+        {
+            root = Path.GetFullPath(root);
+            var first = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var w in written)
+            {
+                var dir = Path.GetDirectoryName(Path.GetFullPath(w));
+                var chain = new List<string>();
+                for (var d = dir; d != null && d.Length > root.Length && d.StartsWith(root, StringComparison.OrdinalIgnoreCase); d = Path.GetDirectoryName(d))
+                    chain.Add(d);
+                foreach (var d in chain) first.TryAdd(d, d);
+            }
+            // Parents first, so each child's path below is already spelt right.
+            foreach (var want in first.Values.OrderBy(d => d.Length))
+            {
+                if (existed.Contains(want) || !Directory.Exists(want)) continue;
+                var parent = Path.GetDirectoryName(want)!;
+                var actual = Directory.EnumerateDirectories(parent).FirstOrDefault(d => Path.GetFileName(d).Equals(Path.GetFileName(want), StringComparison.OrdinalIgnoreCase));
+                if (actual == null || Path.GetFileName(actual) == Path.GetFileName(want)) continue;
+                string tmp = actual + ".casing-" + Guid.NewGuid().ToString("N");
+                Directory.Move(actual, tmp);
+                Directory.Move(tmp, Path.Combine(parent, Path.GetFileName(want)));
+            }
+        }
+
+        /// <summary>
+        /// Target indices grouped so that hairs writing a common output file (by key) share a group; each group lists its hairs
+        /// in target order, and the groups are ordered by their first hair.
+        /// </summary>
+        internal static List<List<int>> OutputGroups(List<HairNif> targets, Func<HairNif, IEnumerable<string>> keys)
+        {
+            var parent = Enumerable.Range(0, targets.Count).ToArray();
+            int Root(int x) { while (parent[x] != x) x = parent[x] = parent[parent[x]]; return x; }
+            var owner = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+            for (int i = 0; i < targets.Count; i++)
+                foreach (var k in keys(targets[i]))
+                {
+                    if (owner.TryGetValue(k, out int j)) { int a = Root(i), b = Root(j); if (a != b) parent[Math.Max(a, b)] = Math.Min(a, b); }
+                    else owner[k] = i;
+                }
+            return Enumerable.Range(0, targets.Count).GroupBy(Root).OrderBy(g => g.Key).Select(g => g.ToList()).ToList();
+        }
+
+        /// <summary>Accepts a full NIF path or "Mod|meshes\path" as printed in reports.</summary>
+        private static HairNif Resolve(ScanReport report, string spec)
+        {
+            HairNif? hit;
+            if (spec.Contains('|'))
+            {
+                var parts = spec.Split('|', 2);
+                hit = report.Nifs.FirstOrDefault(n => n.Mod.Equals(parts[0], StringComparison.OrdinalIgnoreCase)
+                                                      && n.MeshPath.Equals(parts[1], StringComparison.OrdinalIgnoreCase));
+            }
+            else
+            {
+                string full = Path.GetFullPath(spec);
+                hit = report.Nifs.FirstOrDefault(n => n.FullPath.Equals(full, StringComparison.OrdinalIgnoreCase));
+            }
+            return hit ?? throw new ArgumentException($"Not a hair NIF found by the scan: {spec}");
+        }
+
+        /// <param name="allowOwnMod">The output mod may be its own folder directly inside the mods folder (it is marked and
+        /// never read as a source), but nothing may be written inside another mod.</param>
+        private static void GuardOutside(string path, string modsRoot, bool allowOwnMod = false)
+        {
+            string full = Path.TrimEndingDirectorySeparator(Path.GetFullPath(path));
+            string d = Path.TrimEndingDirectorySeparator(modsRoot) + Path.DirectorySeparatorChar;
+            if (!full.StartsWith(d, StringComparison.OrdinalIgnoreCase)) return;
+            if (allowOwnMod && Path.GetDirectoryName(full)!.Equals(Path.TrimEndingDirectorySeparator(modsRoot), StringComparison.OrdinalIgnoreCase)
+                && (!Directory.Exists(full) || !Directory.EnumerateFileSystemEntries(full).Any() || File.Exists(Path.Combine(full, ModSource.OutputMarker))))
+                return;
+            throw new ArgumentException($"Refusing to write inside another mod or the mods folder (read-only): {path}");
+        }
+
+        /// <summary>Inspects every converted hair in the output mod (read-only), on all cores.</summary>
+        private static int InspectOutput(Opts o)
+        {
+            string outMod = Path.GetFullPath(o.Convert.OutModDir!);
+            int workers = Math.Max(1, o.Workers ?? Environment.ProcessorCount);
+            var sw = Stopwatch.StartNew();
+            Emit(o, new { Event = "start", Total = 0 });
+            var results = HairCheck.Run(outMod, workers, (r, i, n) =>
+            {
+                Emit(o, new { Event = "inspected", Index = i, Total = n, Hair = r.Nif, r.Severity });
+                if (r.Severity is "Problem" or "Warning")
+                    Console.WriteLine($"{r.Severity,-8} {r.Nif}: {string.Join("; ", r.Findings.Where(f => f.Severity != "Info").Select(f => f.Detail))}");
+            });
+            string reportPath = Path.Combine(ReportsDir, $"inspect-{DateTime.Now:yyyyMMdd-HHmmss}.json");
+            Directory.CreateDirectory(ReportsDir);
+            File.WriteAllText(reportPath, JsonSerializer.Serialize(Report(results), ReportJson.Options));
+            int p = results.Count(r => r.Severity == "Problem"), w = results.Count(r => r.Severity == "Warning");
+            Console.WriteLine();
+            Console.WriteLine($"Inspected {results.Count} converted NIFs in {sw.Elapsed.TotalSeconds:0}s: {p} with problems, {w} with warnings. Report: {reportPath}");
+            foreach (var g in results.SelectMany(r => r.Findings.Select(f => (f.Check, f.Severity))).GroupBy(x => x).OrderBy(g => g.Key.Check))
+                Console.WriteLine($"    {g.Key.Check} ({g.Key.Severity}): {g.Count()}");
+            Emit(o, new { Event = "done", Converted = results.Count, Skipped = w, Errors = p, Report = reportPath });
+            return 0;
+        }
+
+        private static int Inspect(string nif)
+        {
+            var r = NifInspector.Inspect(nif);
+            Console.WriteLine(JsonSerializer.Serialize(r, ReportJson.Options));
+            return r.Error == null ? 0 : 1;
+        }
+
+        private static int PrintVersion() { Console.WriteLine($"SMP Hair Auto (smp-hair-tool) {ToolVersion}"); return 0; }
+
+        private static int Dump(string nif) { Nif.Dump(nif); return 0; }
+
+        /// <summary>Prints records of one type (optionally filtered by EDID/model substring) with their subrecords.</summary>
+        private static int EspDump(string plugin, string type, string? filter)
+        {
+            var f = EspFile.Read(plugin, type);
+            Console.WriteLine($"{f.Name}: masters [{string.Join(", ", f.Masters)}], {f.Records.Count} {type} records");
+            foreach (var r in f.Records)
+            {
+                if (filter != null && !(r.EditorId ?? "").Contains(filter, StringComparison.OrdinalIgnoreCase)
+                    && !(r.Model ?? "").Contains(filter, StringComparison.OrdinalIgnoreCase)) continue;
+                Console.WriteLine($"{r.Type} {r.FormId:X8} flags={r.Flags:X} {r.EditorId}");
+                foreach (var s in r.Subs)
+                {
+                    bool text = s.Data.Length > 1 && s.Data[^1] == 0 && s.Data[..^1].All(b => b >= 32 && b < 127);
+                    string val = text ? $"'{s.Text}'" : s.Data.Length == 4 ? $"{s.U32:X8} (owner {f.Owner(s.U32)})" : System.Convert.ToHexString(s.Data);
+                    Console.WriteLine($"   {s.Type} [{s.Data.Length}] {val}");
+                }
+            }
+            return 0;
+        }
+
+        /// <summary>Physics-rig statistics of SMP hair NIFs (head space): chains, spacing, how much of the mesh moves.</summary>
+        private static int RigStats(List<string> nifs)
+        {
+            Console.WriteLine($"{"nif",-26} {"verts",6} {"hang",5} {"bones",5} {"chains",6} {"spacing",7} {"phys>5%",7} {"meanPhys",8} {"tipPhys",7} {"maxInfl",7}");
+            foreach (var path in nifs)
+            {
+                using var nif = Nif.Load(path);
+                using var shapes = nif.GetShapes();
+                var s = shapes.OrderByDescending(x => x.GetNumVertices()).First();
+                var names = Nif.BoneNames(nif, s);
+                var hv = Nif.HeadSpaceVerts(nif, s);
+                var w = Nif.Weights(nif, s);
+                var phys = Enumerable.Range(0, names.Count).Where(b => !names[b].StartsWith("NPC ")).ToHashSet();
+                var pw = w.Select(v => v.Where(x => phys.Contains(x.Bone)).Sum(x => x.W)).ToArray();
+                float zmin = hv.Min(v => v.Z), zmax = hv.Max(v => v.Z);
+                var tips = Enumerable.Range(0, hv.Length).Where(i => hv[i].Z < zmin + (zmax - zmin) * 0.15f).ToArray();
+                // Bone positions (head space) from skin-to-bone, chains = bones whose parent is not another physics bone.
+                using var head = Nif.HeadXf(nif, s);
+                var nodes = Nif.Nodes(nif).ToDictionary(n => n.Name, n => n.Parent);
+                var physNames = phys.Select(b => names[b]).ToList();
+                var allPhysNodes = nodes.Keys.Where(n => !n.StartsWith("NPC ") && n != "Scene Root" && nodes[n] != null && (physNames.Contains(n) || nodes.Values.Contains(n) && !n.Contains("Root"))).ToHashSet();
+                int chains = physNames.Count(n => nodes.TryGetValue(n, out var par) && (par == null || !physNames.Contains(par)));
+                var pos = new Dictionary<string, System.Numerics.Vector3>();
+                foreach (int b in phys)
+                {
+                    using var x = new nifly.MatTransform(); nif.GetShapeTransformSkinToBone(s, (uint)b, x);
+                    using var inv = x.InverseTransform();
+                    pos[names[b]] = Nif.Apply(head, Nif.Apply(inv, System.Numerics.Vector3.Zero));
+                }
+                var gaps = physNames.Where(n => nodes.TryGetValue(n, out var par) && par != null && pos.ContainsKey(par)).Select(n => System.Numerics.Vector3.Distance(pos[n], pos[nodes[n]!])).ToList();
+                Console.WriteLine($"{Path.GetFileName(path),-26} {hv.Length,6} {zmax - zmin,5:0} {physNames.Count,5} {chains,6} {(gaps.Count > 0 ? gaps.Average() : 0),7:0.0} {pw.Count(x => x > 0.05) / (double)pw.Length,7:P0} {pw.Average(),8:0.00} {(tips.Length > 0 ? tips.Average(i => pw[i]) : 0),7:0.00} {w.Max(v => v.Count),7}");
+                foreach (var x in shapes) x.Dispose();
+            }
+            return 0;
+        }
+
+        private static int RestPose(string nif)
+        {
+            var (max, mean) = Validator.RestPose(nif);
+            Console.WriteLine($"rest-pose deviation: max {max:0.#####} units, mean {mean:0.#####}");
+            return max < 1e-3 ? 0 : 1;
+        }
+
+        private static int ValidateXml(Opts o, string xml)
+        {
+            string xsd = FindXsd(Source(o)) ?? throw new InvalidOperationException("hdtSMP64.xsd not found in any mod");
+            var errs = Validator.ValidateXsd(xml, xsd);
+            Console.WriteLine(errs.Count == 0 ? $"valid against {xsd}" : string.Join("\n", errs));
+            return errs.Count == 0 ? 0 : 1;
+        }
+
+        /// <summary>FSMP ships its schema as SKSE\Plugins\hdtSkinnedMeshConfigs\hdtSMP64.xsd.</summary>
+        private static string? FindXsd(ModSource src) =>
+            (src.Layout == "single-mod" ? [src.Root] : Directory.EnumerateDirectories(src.Root))
+            .Select(d => Path.Combine(d, @"SKSE\Plugins\hdtSkinnedMeshConfigs\hdtSMP64.xsd"))
+            .FirstOrDefault(File.Exists);
+
+        /// <summary>Marks the output mod so scans skip it even if it is copied into the mods folder.</summary>
+        private static void WriteMarker(string outMod)
+        {
+            Directory.CreateDirectory(outMod);
+            File.WriteAllText(Path.Combine(outMod, ModSource.OutputMarker), "{ \"generator\": \"smp-hair-tool\" }");
+        }
+    }
+}

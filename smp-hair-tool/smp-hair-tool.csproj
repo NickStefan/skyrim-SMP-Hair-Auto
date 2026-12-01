@@ -1,0 +1,26 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <Version>1.0.0</Version>
+    <Product>SMP Hair Auto</Product>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>smp_hair_tool</RootNamespace>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="niflysharp" Version="2.0.4" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The collider BodySlide project ships next to the executable. -->
+    <None Include="..\BodySlide\**\*" LinkBase="BodySlide" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="smp-hair-tool.Tests" />
+  </ItemGroup>
+
+</Project>

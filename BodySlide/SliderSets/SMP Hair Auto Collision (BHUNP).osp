@@ -1,0 +1,1504 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<SliderSetInfo version="1">
+    <SliderSet name="SMP Hair Auto - Collision 1 (BHUNP)">
+        <DataFolder>SMP Hair Auto\BHUNP</DataFolder>
+        <SourceFile>VirtualHairCollision_1.nif</SourceFile>
+        <OutputPath>Meshes\SMP Hair Auto\Collision</OutputPath>
+        <OutputFile GenWeights="false">VirtualHairCollision_1</OutputFile>
+        <Shape target="VirtualHairCollision_1">VirtualHairCollision_1</Shape>
+        <Slider name="7B High" invert="false" default="0">
+            <Data name="VirtualHairCollision_17B High" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_17B High</Data>
+        </Slider>
+        <Slider name="7B Bombshell Low" invert="false" default="0">
+            <Data name="VirtualHairCollision_17B Bombshell Low" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_17B Bombshell Low</Data>
+        </Slider>
+        <Slider name="7B Bombshell High" invert="false" default="0">
+            <Data name="VirtualHairCollision_17B Bombshell High" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_17B Bombshell High</Data>
+        </Slider>
+        <Slider name="7B Natural Low" invert="false" default="0">
+            <Data name="VirtualHairCollision_17B Natural Low" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_17B Natural Low</Data>
+        </Slider>
+        <Slider name="7B Natural High" invert="false" default="0">
+            <Data name="VirtualHairCollision_17B Natural High" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_17B Natural High</Data>
+        </Slider>
+        <Slider name="7B Cleavage Low" invert="false" default="0">
+            <Data name="VirtualHairCollision_17B Cleavage Low" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_17B Cleavage Low</Data>
+        </Slider>
+        <Slider name="7B Cleavage High" invert="false" default="0">
+            <Data name="VirtualHairCollision_17B Cleavage High" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_17B Cleavage High</Data>
+        </Slider>
+        <Slider name="7B BCup Low" invert="false" default="0">
+            <Data name="VirtualHairCollision_17B BCup Low" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_17B BCup Low</Data>
+        </Slider>
+        <Slider name="7B BCup High" invert="false" default="0">
+            <Data name="VirtualHairCollision_17B BCup High" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_17B BCup High</Data>
+        </Slider>
+        <Slider name="7B Oppai Low" invert="false" default="0">
+            <Data name="VirtualHairCollision_17B Oppai Low" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_17B Oppai Low</Data>
+        </Slider>
+        <Slider name="7B Oppai High" invert="false" default="0">
+            <Data name="VirtualHairCollision_17B Oppai High" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_17B Oppai High</Data>
+        </Slider>
+        <Slider name="7B CH Low" invert="false" default="0">
+            <Data name="VirtualHairCollision_17B CH Low" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_17B CH Low</Data>
+        </Slider>
+        <Slider name="7B CH High" invert="false" default="0">
+            <Data name="VirtualHairCollision_17B CH High" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_17B CH High</Data>
+        </Slider>
+        <Slider name="UNP Low" invert="false" default="0">
+            <Data name="VirtualHairCollision_1UNP Low" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1UNP Low</Data>
+        </Slider>
+        <Slider name="UNP High" invert="false" default="0">
+            <Data name="VirtualHairCollision_1UNP High" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1UNP High</Data>
+        </Slider>
+        <Slider name="UNP Pushup Low" invert="false" default="0">
+            <Data name="VirtualHairCollision_1UNP Pushup Low" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1UNP Pushup Low</Data>
+        </Slider>
+        <Slider name="UNP Pushup High" invert="false" default="0">
+            <Data name="VirtualHairCollision_1UNP Pushup High" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1UNP Pushup High</Data>
+        </Slider>
+        <Slider name="UNP Skinny Low" invert="false" default="0">
+            <Data name="VirtualHairCollision_1UNP Skinny Low" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1UNP Skinny Low</Data>
+        </Slider>
+        <Slider name="UNP Skinny High" invert="false" default="0">
+            <Data name="VirtualHairCollision_1UNP Skinny High" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1UNP Skinny High</Data>
+        </Slider>
+        <Slider name="UNP Perky Low" invert="false" default="0">
+            <Data name="VirtualHairCollision_1UNP Perky Low" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1UNP Perky Low</Data>
+        </Slider>
+        <Slider name="UNP Perky High" invert="false" default="0">
+            <Data name="VirtualHairCollision_1UNP Perky High" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1UNP Perky High</Data>
+        </Slider>
+        <Slider name="UNPB Low" invert="false" default="0">
+            <Data name="VirtualHairCollision_1UNPB Low" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1UNPB Low</Data>
+        </Slider>
+        <Slider name="UNPB High" invert="false" default="0">
+            <Data name="VirtualHairCollision_1UNPB High" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1UNPB High</Data>
+        </Slider>
+        <Slider name="UNPB Chapi" invert="false" default="0">
+            <Data name="VirtualHairCollision_1UNPB Chapi" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1UNPB Chapi</Data>
+        </Slider>
+        <Slider name="UNPB Oppai v1" invert="false" default="0">
+            <Data name="VirtualHairCollision_1UNPB Oppai v1" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1UNPB Oppai v1</Data>
+        </Slider>
+        <Slider name="UNPB Oppai v3.2 Low" invert="false" default="0">
+            <Data name="VirtualHairCollision_1UNPB Oppai v3.2 Low" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1UNPB Oppai v3.2 Low</Data>
+        </Slider>
+        <Slider name="UNPB Oppai v3.2 High" invert="false" default="0">
+            <Data name="VirtualHairCollision_1UNPB Oppai v3.2 High" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1UNPB Oppai v3.2 High</Data>
+        </Slider>
+        <Slider name="UNPetite Low" invert="false" default="0">
+            <Data name="VirtualHairCollision_1UNPetite Low" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1UNPetite Low</Data>
+        </Slider>
+        <Slider name="UNPetite High" invert="false" default="0">
+            <Data name="VirtualHairCollision_1UNPetite High" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1UNPetite High</Data>
+        </Slider>
+        <Slider name="UNPC Low" invert="false" default="0">
+            <Data name="VirtualHairCollision_1UNPC Low" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1UNPC Low</Data>
+        </Slider>
+        <Slider name="UNPC High" invert="false" default="0">
+            <Data name="VirtualHairCollision_1UNPC High" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1UNPC High</Data>
+        </Slider>
+        <Slider name="UNPCM Low" invert="false" default="0">
+            <Data name="VirtualHairCollision_1UNPCM Low" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1UNPCM Low</Data>
+        </Slider>
+        <Slider name="UNPCM High" invert="false" default="0">
+            <Data name="VirtualHairCollision_1UNPCM High" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1UNPCM High</Data>
+        </Slider>
+        <Slider name="UNPSH Low" invert="false" default="0">
+            <Data name="VirtualHairCollision_1UNPSH Low" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1UNPSH Low</Data>
+        </Slider>
+        <Slider name="UNPSH High" invert="false" default="0">
+            <Data name="VirtualHairCollision_1UNPSH High" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1UNPSH High</Data>
+        </Slider>
+        <Slider name="UNPK Low" invert="false" default="0">
+            <Data name="VirtualHairCollision_1UNPK Low" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1UNPK Low</Data>
+        </Slider>
+        <Slider name="UNPK High" invert="false" default="0">
+            <Data name="VirtualHairCollision_1UNPK High" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1UNPK High</Data>
+        </Slider>
+        <Slider name="UNPK Bonus Low" invert="false" default="0">
+            <Data name="VirtualHairCollision_1UNPK Bonus Low" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1UNPK Bonus Low</Data>
+        </Slider>
+        <Slider name="UNPK Bonus High" invert="false" default="0">
+            <Data name="VirtualHairCollision_1UNPK Bonus High" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1UNPK Bonus High</Data>
+        </Slider>
+        <Slider name="UN7B Low" invert="false" default="0">
+            <Data name="VirtualHairCollision_1UN7B Low" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1UN7B Low</Data>
+        </Slider>
+        <Slider name="UN7B High" invert="false" default="0">
+            <Data name="VirtualHairCollision_1UN7B High" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1UN7B High</Data>
+        </Slider>
+        <Slider name="UNPBB Low" invert="false" default="0">
+            <Data name="VirtualHairCollision_1UNPBB Low" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1UNPBB Low</Data>
+        </Slider>
+        <Slider name="UNPBB High" invert="false" default="0">
+            <Data name="VirtualHairCollision_1UNPBB High" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1UNPBB High</Data>
+        </Slider>
+        <Slider name="Seraphim Low" invert="false" default="0">
+            <Data name="VirtualHairCollision_1Seraphim Low" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1Seraphim Low</Data>
+        </Slider>
+        <Slider name="Seraphim High" invert="false" default="0">
+            <Data name="VirtualHairCollision_1Seraphim High" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1Seraphim High</Data>
+        </Slider>
+        <Slider name="Demonfet Low" invert="false" default="0">
+            <Data name="VirtualHairCollision_1Demonfet Low" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1Demonfet Low</Data>
+        </Slider>
+        <Slider name="Demonfet High" invert="false" default="0">
+            <Data name="VirtualHairCollision_1Demonfet High" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1Demonfet High</Data>
+        </Slider>
+        <Slider name="Dream Girl Low" invert="false" default="0">
+            <Data name="VirtualHairCollision_1Dream Girl Low" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1Dream Girl Low</Data>
+        </Slider>
+        <Slider name="Dream Girl High" invert="false" default="0">
+            <Data name="VirtualHairCollision_1Dream Girl High" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1Dream Girl High</Data>
+        </Slider>
+        <Slider name="Top Model Low" invert="false" default="0">
+            <Data name="VirtualHairCollision_1Top Model Low" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1Top Model Low</Data>
+        </Slider>
+        <Slider name="Top Model High" invert="false" default="0">
+            <Data name="VirtualHairCollision_1Top Model High" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1Top Model High</Data>
+        </Slider>
+        <Slider name="Leito Low" invert="false" default="0">
+            <Data name="VirtualHairCollision_1Leito Low" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1Leito Low</Data>
+        </Slider>
+        <Slider name="Leito High" invert="false" default="0">
+            <Data name="VirtualHairCollision_1Leito High" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1Leito High</Data>
+        </Slider>
+        <Slider name="UNPF Low" invert="false" default="0">
+            <Data name="VirtualHairCollision_1UNPF Low" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1UNPF Low</Data>
+        </Slider>
+        <Slider name="UNPF High" invert="false" default="0">
+            <Data name="VirtualHairCollision_1UNPF High" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1UNPF High</Data>
+        </Slider>
+        <Slider name="UNPFx Low" invert="false" default="0">
+            <Data name="VirtualHairCollision_1UNPFx Low" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1UNPFx Low</Data>
+        </Slider>
+        <Slider name="UNPFx High" invert="false" default="0">
+            <Data name="VirtualHairCollision_1UNPFx High" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1UNPFx High</Data>
+        </Slider>
+        <Slider name="MCBM Low" invert="false" default="0">
+            <Data name="VirtualHairCollision_1MCBM Low" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1MCBM Low</Data>
+        </Slider>
+        <Slider name="MCBM High" invert="false" default="0">
+            <Data name="VirtualHairCollision_1MCBM High" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1MCBM High</Data>
+        </Slider>
+        <Slider name="Venus Low" invert="false" default="0">
+            <Data name="VirtualHairCollision_1Venus Low" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1Venus Low</Data>
+        </Slider>
+        <Slider name="Venus High" invert="false" default="0">
+            <Data name="VirtualHairCollision_1Venus High" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1Venus High</Data>
+        </Slider>
+        <Slider name="Manga Low" invert="false" default="0">
+            <Data name="VirtualHairCollision_1Manga Low" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1Manga Low</Data>
+        </Slider>
+        <Slider name="Manga High" invert="false" default="0">
+            <Data name="VirtualHairCollision_1Manga High" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1Manga High</Data>
+        </Slider>
+        <Slider name="CHSBHC Low" invert="false" default="0">
+            <Data name="VirtualHairCollision_1CHSBHC Low" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1CHSBHC Low</Data>
+        </Slider>
+        <Slider name="CHSBHC High" invert="false" default="0">
+            <Data name="VirtualHairCollision_1CHSBHC High" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1CHSBHC High</Data>
+        </Slider>
+        <Slider name="Aruru6Duck Low" invert="false" default="0">
+            <Data name="VirtualHairCollision_1Aruru6Duck Low" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1Aruru6Duck Low</Data>
+        </Slider>
+        <Slider name="Aruru6Duck High" invert="false" default="0">
+            <Data name="VirtualHairCollision_1Aruru6Duck High" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1Aruru6Duck High</Data>
+        </Slider>
+        <Slider name="Breasts" invert="true" default="100">
+            <Data name="VirtualHairCollision_1Breasts" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1Breasts</Data>
+        </Slider>
+        <Slider name="BreastsSmall" invert="true" default="100">
+            <Data name="VirtualHairCollision_1BreastsSmall" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1BreastsSmall</Data>
+        </Slider>
+        <Slider name="BreastsSH" invert="false" default="0">
+            <Data name="VirtualHairCollision_1BreastsSH" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1BreastsSH</Data>
+        </Slider>
+        <Slider name="BreastsSSH" invert="false" default="0">
+            <Data name="VirtualHairCollision_1BreastsSSH" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1BreastsSSH</Data>
+        </Slider>
+        <Slider name="BreastsFantasy" invert="false" default="0">
+            <Data name="VirtualHairCollision_1BreastsFantasy" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1BreastsFantasy</Data>
+        </Slider>
+        <Slider name="DoubleMelon" invert="false" default="0">
+            <Data name="VirtualHairCollision_1DoubleMelon" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1DoubleMelon</Data>
+        </Slider>
+        <Slider name="BreastCleavage" invert="false" default="0">
+            <Data name="VirtualHairCollision_1BreastCleavage" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1BreastCleavage</Data>
+        </Slider>
+        <Slider name="BreastFlatness" invert="false" default="0">
+            <Data name="VirtualHairCollision_1BreastFlatness" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1BreastFlatness</Data>
+        </Slider>
+        <Slider name="BreastGravity" invert="false" default="0">
+            <Data name="VirtualHairCollision_1BreastGravity" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1BreastGravity</Data>
+        </Slider>
+        <Slider name="PushUp" invert="false" default="0">
+            <Data name="VirtualHairCollision_1PushUp" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1PushUp</Data>
+        </Slider>
+        <Slider name="BreastHeight" invert="false" default="0">
+            <Data name="VirtualHairCollision_1BreastHeight" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1BreastHeight</Data>
+        </Slider>
+        <Slider name="BreastPerkiness" invert="false" default="0">
+            <Data name="VirtualHairCollision_1BreastPerkiness" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1BreastPerkiness</Data>
+        </Slider>
+        <Slider name="BreastWidth" invert="false" default="0">
+            <Data name="VirtualHairCollision_1BreastWidth" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1BreastWidth</Data>
+        </Slider>
+        <Slider name="NippleDistance" invert="true" default="100">
+            <Data name="VirtualHairCollision_1NippleDistance" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1NippleDistance</Data>
+        </Slider>
+        <Slider name="NipplePerkiness" invert="false" default="0">
+            <Data name="VirtualHairCollision_1NipplePerkiness" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1NipplePerkiness</Data>
+        </Slider>
+        <Slider name="NippleLength" invert="false" default="0">
+            <Data name="VirtualHairCollision_1NippleLength" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1NippleLength</Data>
+        </Slider>
+        <Slider name="NippleSize" invert="true" default="100">
+            <Data name="VirtualHairCollision_1NippleSize" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1NippleSize</Data>
+        </Slider>
+        <Slider name="NippleAreola" invert="false" default="0">
+            <Data name="VirtualHairCollision_1NippleAreola" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1NippleAreola</Data>
+        </Slider>
+        <Slider name="NippleUp" invert="false" default="0">
+            <Data name="VirtualHairCollision_1NippleUp" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1NippleUp</Data>
+        </Slider>
+        <Slider name="NippleDown" invert="false" default="0">
+            <Data name="VirtualHairCollision_1NippleDown" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1NippleDown</Data>
+        </Slider>
+        <Slider name="NippleTip" invert="false" default="0">
+            <Data name="VirtualHairCollision_1NippleTip" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1NippleTip</Data>
+        </Slider>
+        <Slider name="Arms" invert="true" default="100">
+            <Data name="VirtualHairCollision_1Arms" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1Arms</Data>
+        </Slider>
+        <Slider name="ChubbyArms" invert="false" default="0">
+            <Data name="VirtualHairCollision_1ChubbyArms" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1ChubbyArms</Data>
+        </Slider>
+        <Slider name="ShoulderSmooth" invert="false" default="0">
+            <Data name="VirtualHairCollision_1ShoulderSmooth" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1ShoulderSmooth</Data>
+        </Slider>
+        <Slider name="ShoulderWidth" invert="true" default="100">
+            <Data name="VirtualHairCollision_1ShoulderWidth" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1ShoulderWidth</Data>
+        </Slider>
+        <Slider name="BigTorso" invert="false" default="0">
+            <Data name="VirtualHairCollision_1BigTorso" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1BigTorso</Data>
+        </Slider>
+        <Slider name="Waist" invert="false" default="0">
+            <Data name="VirtualHairCollision_1Waist" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1Waist</Data>
+        </Slider>
+        <Slider name="WideWaistLine" invert="false" default="0">
+            <Data name="VirtualHairCollision_1WideWaistLine" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1WideWaistLine</Data>
+        </Slider>
+        <Slider name="ChubbyWaist" invert="false" default="0">
+            <Data name="VirtualHairCollision_1ChubbyWaist" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1ChubbyWaist</Data>
+        </Slider>
+        <Slider name="Belly" invert="false" default="0">
+            <Data name="VirtualHairCollision_1Belly" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1Belly</Data>
+        </Slider>
+        <Slider name="BigBelly" invert="false" default="0">
+            <Data name="VirtualHairCollision_1BigBelly" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1BigBelly</Data>
+        </Slider>
+        <Slider name="PregnancyBelly" invert="false" default="0">
+            <Data name="VirtualHairCollision_1PregnancyBelly" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1PregnancyBelly</Data>
+        </Slider>
+        <Slider name="TummyTuck" invert="false" default="0">
+            <Data name="VirtualHairCollision_1TummyTuck" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1TummyTuck</Data>
+        </Slider>
+        <Slider name="Back" invert="false" default="0">
+            <Data name="VirtualHairCollision_1Back" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1Back</Data>
+        </Slider>
+        <Slider name="ButtShape2" invert="false" default="0">
+            <Data name="VirtualHairCollision_1ButtShape2" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1ButtShape2</Data>
+        </Slider>
+        <Slider name="BigButt" invert="false" default="0">
+            <Data name="VirtualHairCollision_1BigButt" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1BigButt</Data>
+        </Slider>
+        <Slider name="ChubbyButt" invert="false" default="0">
+            <Data name="VirtualHairCollision_1ChubbyButt" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1ChubbyButt</Data>
+        </Slider>
+        <Slider name="AppleCheeks" invert="false" default="0">
+            <Data name="VirtualHairCollision_1AppleCheeks" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1AppleCheeks</Data>
+        </Slider>
+        <Slider name="NippleErection" invert="false" default="0">
+            <Data name="VirtualHairCollision_1NippleErection" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1NippleErection</Data>
+        </Slider>
+        <Slider name="BreastConverge" invert="false" default="0">
+            <Data name="VirtualHairCollision_1BreastConverge" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1BreastConverge</Data>
+        </Slider>
+        <Slider name="7B Low" invert="false" default="0">
+            <Data name="VirtualHairCollision_17B Low" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_17B Low</Data>
+        </Slider>
+        <Slider name="Neck" invert="false" default="0" hidden="true">
+            <Data name="VirtualHairCollision_1Neck" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1Neck</Data>
+        </Slider>
+        <Slider name="7BUNP Low" invert="false" default="0">
+            <Data name="VirtualHairCollision_17BUNP Low" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_17BUNP Low</Data>
+        </Slider>
+        <Slider name="7BUNP High" invert="false" default="0">
+            <Data name="VirtualHairCollision_17BUNP High" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_17BUNP High</Data>
+        </Slider>
+        <Slider name="CNHF Low" invert="false" default="0">
+            <Data name="VirtualHairCollision_1CNHF Low" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1CNHF Low</Data>
+        </Slider>
+        <Slider name="CNHF High" invert="false" default="0">
+            <Data name="VirtualHairCollision_1CNHF High" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1CNHF High</Data>
+        </Slider>
+        <Slider name="CNHF Bonus Low" invert="false" default="0">
+            <Data name="VirtualHairCollision_1CNHF Bonus Low" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1CNHF Bonus Low</Data>
+        </Slider>
+        <Slider name="CNHF Bonus High" invert="false" default="0">
+            <Data name="VirtualHairCollision_1CNHF Bonus High" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1CNHF Bonus High</Data>
+        </Slider>
+        <Slider name="ZGGB-R2 Low" invert="false" default="0">
+            <Data name="VirtualHairCollision_1ZGGB-R2 Low" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1ZGGB-R2 Low</Data>
+        </Slider>
+        <Slider name="ZGGB-R2 High" invert="false" default="0">
+            <Data name="VirtualHairCollision_1ZGGB-R2 High" target="VirtualHairCollision_1" local="true">Collision Shape 1.osd\VirtualHairCollision_1ZGGB-R2 High</Data>
+        </Slider>
+    </SliderSet>
+    <SliderSet name="SMP Hair Auto - Collision 2 (BHUNP)">
+        <DataFolder>SMP Hair Auto\BHUNP</DataFolder>
+        <SourceFile>VirtualHairCollision_2.nif</SourceFile>
+        <OutputPath>Meshes\SMP Hair Auto\Collision</OutputPath>
+        <OutputFile GenWeights="false">VirtualHairCollision_2</OutputFile>
+        <Shape target="VirtualHairCollision_2">VirtualHairCollision_2</Shape>
+        <Slider name="7B High" invert="false" default="0">
+            <Data name="VirtualHairCollision_27B High" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_27B High</Data>
+        </Slider>
+        <Slider name="7B Bombshell Low" invert="false" default="0">
+            <Data name="VirtualHairCollision_27B Bombshell Low" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_27B Bombshell Low</Data>
+        </Slider>
+        <Slider name="7B Bombshell High" invert="false" default="0">
+            <Data name="VirtualHairCollision_27B Bombshell High" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_27B Bombshell High</Data>
+        </Slider>
+        <Slider name="7B Natural Low" invert="false" default="0">
+            <Data name="VirtualHairCollision_27B Natural Low" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_27B Natural Low</Data>
+        </Slider>
+        <Slider name="7B Natural High" invert="false" default="0">
+            <Data name="VirtualHairCollision_27B Natural High" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_27B Natural High</Data>
+        </Slider>
+        <Slider name="7B Cleavage Low" invert="false" default="0">
+            <Data name="VirtualHairCollision_27B Cleavage Low" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_27B Cleavage Low</Data>
+        </Slider>
+        <Slider name="7B Cleavage High" invert="false" default="0">
+            <Data name="VirtualHairCollision_27B Cleavage High" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_27B Cleavage High</Data>
+        </Slider>
+        <Slider name="7B BCup Low" invert="false" default="0">
+            <Data name="VirtualHairCollision_27B BCup Low" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_27B BCup Low</Data>
+        </Slider>
+        <Slider name="7B BCup High" invert="false" default="0">
+            <Data name="VirtualHairCollision_27B BCup High" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_27B BCup High</Data>
+        </Slider>
+        <Slider name="7B Oppai Low" invert="false" default="0">
+            <Data name="VirtualHairCollision_27B Oppai Low" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_27B Oppai Low</Data>
+        </Slider>
+        <Slider name="7B Oppai High" invert="false" default="0">
+            <Data name="VirtualHairCollision_27B Oppai High" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_27B Oppai High</Data>
+        </Slider>
+        <Slider name="7B CH Low" invert="false" default="0">
+            <Data name="VirtualHairCollision_27B CH Low" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_27B CH Low</Data>
+        </Slider>
+        <Slider name="7B CH High" invert="false" default="0">
+            <Data name="VirtualHairCollision_27B CH High" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_27B CH High</Data>
+        </Slider>
+        <Slider name="UNP Low" invert="false" default="0">
+            <Data name="VirtualHairCollision_2UNP Low" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2UNP Low</Data>
+        </Slider>
+        <Slider name="UNP High" invert="false" default="0">
+            <Data name="VirtualHairCollision_2UNP High" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2UNP High</Data>
+        </Slider>
+        <Slider name="UNP Pushup Low" invert="false" default="0">
+            <Data name="VirtualHairCollision_2UNP Pushup Low" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2UNP Pushup Low</Data>
+        </Slider>
+        <Slider name="UNP Pushup High" invert="false" default="0">
+            <Data name="VirtualHairCollision_2UNP Pushup High" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2UNP Pushup High</Data>
+        </Slider>
+        <Slider name="UNP Skinny Low" invert="false" default="0">
+            <Data name="VirtualHairCollision_2UNP Skinny Low" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2UNP Skinny Low</Data>
+        </Slider>
+        <Slider name="UNP Skinny High" invert="false" default="0">
+            <Data name="VirtualHairCollision_2UNP Skinny High" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2UNP Skinny High</Data>
+        </Slider>
+        <Slider name="UNP Perky Low" invert="false" default="0">
+            <Data name="VirtualHairCollision_2UNP Perky Low" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2UNP Perky Low</Data>
+        </Slider>
+        <Slider name="UNP Perky High" invert="false" default="0">
+            <Data name="VirtualHairCollision_2UNP Perky High" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2UNP Perky High</Data>
+        </Slider>
+        <Slider name="UNPB Low" invert="false" default="0">
+            <Data name="VirtualHairCollision_2UNPB Low" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2UNPB Low</Data>
+        </Slider>
+        <Slider name="UNPB High" invert="false" default="0">
+            <Data name="VirtualHairCollision_2UNPB High" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2UNPB High</Data>
+        </Slider>
+        <Slider name="UNPB Chapi" invert="false" default="0">
+            <Data name="VirtualHairCollision_2UNPB Chapi" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2UNPB Chapi</Data>
+        </Slider>
+        <Slider name="UNPB Oppai v1" invert="false" default="0">
+            <Data name="VirtualHairCollision_2UNPB Oppai v1" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2UNPB Oppai v1</Data>
+        </Slider>
+        <Slider name="UNPB Oppai v3.2 Low" invert="false" default="0">
+            <Data name="VirtualHairCollision_2UNPB Oppai v3.2 Low" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2UNPB Oppai v3.2 Low</Data>
+        </Slider>
+        <Slider name="UNPB Oppai v3.2 High" invert="false" default="0">
+            <Data name="VirtualHairCollision_2UNPB Oppai v3.2 High" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2UNPB Oppai v3.2 High</Data>
+        </Slider>
+        <Slider name="UNPetite Low" invert="false" default="0">
+            <Data name="VirtualHairCollision_2UNPetite Low" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2UNPetite Low</Data>
+        </Slider>
+        <Slider name="UNPetite High" invert="false" default="0">
+            <Data name="VirtualHairCollision_2UNPetite High" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2UNPetite High</Data>
+        </Slider>
+        <Slider name="UNPC Low" invert="false" default="0">
+            <Data name="VirtualHairCollision_2UNPC Low" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2UNPC Low</Data>
+        </Slider>
+        <Slider name="UNPC High" invert="false" default="0">
+            <Data name="VirtualHairCollision_2UNPC High" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2UNPC High</Data>
+        </Slider>
+        <Slider name="UNPCM Low" invert="false" default="0">
+            <Data name="VirtualHairCollision_2UNPCM Low" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2UNPCM Low</Data>
+        </Slider>
+        <Slider name="UNPCM High" invert="false" default="0">
+            <Data name="VirtualHairCollision_2UNPCM High" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2UNPCM High</Data>
+        </Slider>
+        <Slider name="UNPSH Low" invert="false" default="0">
+            <Data name="VirtualHairCollision_2UNPSH Low" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2UNPSH Low</Data>
+        </Slider>
+        <Slider name="UNPSH High" invert="false" default="0">
+            <Data name="VirtualHairCollision_2UNPSH High" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2UNPSH High</Data>
+        </Slider>
+        <Slider name="UNPK Low" invert="false" default="0">
+            <Data name="VirtualHairCollision_2UNPK Low" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2UNPK Low</Data>
+        </Slider>
+        <Slider name="UNPK High" invert="false" default="0">
+            <Data name="VirtualHairCollision_2UNPK High" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2UNPK High</Data>
+        </Slider>
+        <Slider name="UNPK Bonus Low" invert="false" default="0">
+            <Data name="VirtualHairCollision_2UNPK Bonus Low" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2UNPK Bonus Low</Data>
+        </Slider>
+        <Slider name="UNPK Bonus High" invert="false" default="0">
+            <Data name="VirtualHairCollision_2UNPK Bonus High" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2UNPK Bonus High</Data>
+        </Slider>
+        <Slider name="UN7B Low" invert="false" default="0">
+            <Data name="VirtualHairCollision_2UN7B Low" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2UN7B Low</Data>
+        </Slider>
+        <Slider name="UN7B High" invert="false" default="0">
+            <Data name="VirtualHairCollision_2UN7B High" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2UN7B High</Data>
+        </Slider>
+        <Slider name="UNPBB Low" invert="false" default="0">
+            <Data name="VirtualHairCollision_2UNPBB Low" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2UNPBB Low</Data>
+        </Slider>
+        <Slider name="UNPBB High" invert="false" default="0">
+            <Data name="VirtualHairCollision_2UNPBB High" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2UNPBB High</Data>
+        </Slider>
+        <Slider name="Seraphim Low" invert="false" default="0">
+            <Data name="VirtualHairCollision_2Seraphim Low" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2Seraphim Low</Data>
+        </Slider>
+        <Slider name="Seraphim High" invert="false" default="0">
+            <Data name="VirtualHairCollision_2Seraphim High" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2Seraphim High</Data>
+        </Slider>
+        <Slider name="Demonfet Low" invert="false" default="0">
+            <Data name="VirtualHairCollision_2Demonfet Low" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2Demonfet Low</Data>
+        </Slider>
+        <Slider name="Demonfet High" invert="false" default="0">
+            <Data name="VirtualHairCollision_2Demonfet High" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2Demonfet High</Data>
+        </Slider>
+        <Slider name="Dream Girl Low" invert="false" default="0">
+            <Data name="VirtualHairCollision_2Dream Girl Low" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2Dream Girl Low</Data>
+        </Slider>
+        <Slider name="Dream Girl High" invert="false" default="0">
+            <Data name="VirtualHairCollision_2Dream Girl High" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2Dream Girl High</Data>
+        </Slider>
+        <Slider name="Top Model Low" invert="false" default="0">
+            <Data name="VirtualHairCollision_2Top Model Low" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2Top Model Low</Data>
+        </Slider>
+        <Slider name="Top Model High" invert="false" default="0">
+            <Data name="VirtualHairCollision_2Top Model High" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2Top Model High</Data>
+        </Slider>
+        <Slider name="Leito Low" invert="false" default="0">
+            <Data name="VirtualHairCollision_2Leito Low" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2Leito Low</Data>
+        </Slider>
+        <Slider name="Leito High" invert="false" default="0">
+            <Data name="VirtualHairCollision_2Leito High" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2Leito High</Data>
+        </Slider>
+        <Slider name="UNPF Low" invert="false" default="0">
+            <Data name="VirtualHairCollision_2UNPF Low" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2UNPF Low</Data>
+        </Slider>
+        <Slider name="UNPF High" invert="false" default="0">
+            <Data name="VirtualHairCollision_2UNPF High" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2UNPF High</Data>
+        </Slider>
+        <Slider name="UNPFx Low" invert="false" default="0">
+            <Data name="VirtualHairCollision_2UNPFx Low" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2UNPFx Low</Data>
+        </Slider>
+        <Slider name="UNPFx High" invert="false" default="0">
+            <Data name="VirtualHairCollision_2UNPFx High" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2UNPFx High</Data>
+        </Slider>
+        <Slider name="MCBM Low" invert="false" default="0">
+            <Data name="VirtualHairCollision_2MCBM Low" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2MCBM Low</Data>
+        </Slider>
+        <Slider name="MCBM High" invert="false" default="0">
+            <Data name="VirtualHairCollision_2MCBM High" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2MCBM High</Data>
+        </Slider>
+        <Slider name="Venus Low" invert="false" default="0">
+            <Data name="VirtualHairCollision_2Venus Low" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2Venus Low</Data>
+        </Slider>
+        <Slider name="Venus High" invert="false" default="0">
+            <Data name="VirtualHairCollision_2Venus High" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2Venus High</Data>
+        </Slider>
+        <Slider name="Manga Low" invert="false" default="0">
+            <Data name="VirtualHairCollision_2Manga Low" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2Manga Low</Data>
+        </Slider>
+        <Slider name="Manga High" invert="false" default="0">
+            <Data name="VirtualHairCollision_2Manga High" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2Manga High</Data>
+        </Slider>
+        <Slider name="CHSBHC Low" invert="false" default="0">
+            <Data name="VirtualHairCollision_2CHSBHC Low" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2CHSBHC Low</Data>
+        </Slider>
+        <Slider name="CHSBHC High" invert="false" default="0">
+            <Data name="VirtualHairCollision_2CHSBHC High" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2CHSBHC High</Data>
+        </Slider>
+        <Slider name="Aruru6Duck Low" invert="false" default="0">
+            <Data name="VirtualHairCollision_2Aruru6Duck Low" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2Aruru6Duck Low</Data>
+        </Slider>
+        <Slider name="Aruru6Duck High" invert="false" default="0">
+            <Data name="VirtualHairCollision_2Aruru6Duck High" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2Aruru6Duck High</Data>
+        </Slider>
+        <Slider name="Breasts" invert="true" default="100">
+            <Data name="VirtualHairCollision_2Breasts" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2Breasts</Data>
+        </Slider>
+        <Slider name="BreastsSmall" invert="true" default="100">
+            <Data name="VirtualHairCollision_2BreastsSmall" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2BreastsSmall</Data>
+        </Slider>
+        <Slider name="BreastsSH" invert="false" default="0">
+            <Data name="VirtualHairCollision_2BreastsSH" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2BreastsSH</Data>
+        </Slider>
+        <Slider name="BreastsSSH" invert="false" default="0">
+            <Data name="VirtualHairCollision_2BreastsSSH" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2BreastsSSH</Data>
+        </Slider>
+        <Slider name="BreastsFantasy" invert="false" default="0">
+            <Data name="VirtualHairCollision_2BreastsFantasy" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2BreastsFantasy</Data>
+        </Slider>
+        <Slider name="DoubleMelon" invert="false" default="0">
+            <Data name="VirtualHairCollision_2DoubleMelon" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2DoubleMelon</Data>
+        </Slider>
+        <Slider name="BreastCleavage" invert="false" default="0">
+            <Data name="VirtualHairCollision_2BreastCleavage" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2BreastCleavage</Data>
+        </Slider>
+        <Slider name="BreastFlatness" invert="false" default="0">
+            <Data name="VirtualHairCollision_2BreastFlatness" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2BreastFlatness</Data>
+        </Slider>
+        <Slider name="BreastGravity" invert="false" default="0">
+            <Data name="VirtualHairCollision_2BreastGravity" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2BreastGravity</Data>
+        </Slider>
+        <Slider name="PushUp" invert="false" default="0">
+            <Data name="VirtualHairCollision_2PushUp" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2PushUp</Data>
+        </Slider>
+        <Slider name="BreastHeight" invert="false" default="0">
+            <Data name="VirtualHairCollision_2BreastHeight" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2BreastHeight</Data>
+        </Slider>
+        <Slider name="BreastPerkiness" invert="false" default="0">
+            <Data name="VirtualHairCollision_2BreastPerkiness" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2BreastPerkiness</Data>
+        </Slider>
+        <Slider name="BreastWidth" invert="false" default="0">
+            <Data name="VirtualHairCollision_2BreastWidth" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2BreastWidth</Data>
+        </Slider>
+        <Slider name="NippleDistance" invert="true" default="100">
+            <Data name="VirtualHairCollision_2NippleDistance" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2NippleDistance</Data>
+        </Slider>
+        <Slider name="NipplePerkiness" invert="false" default="0">
+            <Data name="VirtualHairCollision_2NipplePerkiness" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2NipplePerkiness</Data>
+        </Slider>
+        <Slider name="NippleLength" invert="false" default="0">
+            <Data name="VirtualHairCollision_2NippleLength" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2NippleLength</Data>
+        </Slider>
+        <Slider name="NippleSize" invert="true" default="100">
+            <Data name="VirtualHairCollision_2NippleSize" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2NippleSize</Data>
+        </Slider>
+        <Slider name="NippleAreola" invert="false" default="0">
+            <Data name="VirtualHairCollision_2NippleAreola" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2NippleAreola</Data>
+        </Slider>
+        <Slider name="NippleUp" invert="false" default="0">
+            <Data name="VirtualHairCollision_2NippleUp" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2NippleUp</Data>
+        </Slider>
+        <Slider name="NippleDown" invert="false" default="0">
+            <Data name="VirtualHairCollision_2NippleDown" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2NippleDown</Data>
+        </Slider>
+        <Slider name="NippleTip" invert="false" default="0">
+            <Data name="VirtualHairCollision_2NippleTip" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2NippleTip</Data>
+        </Slider>
+        <Slider name="Arms" invert="true" default="100">
+            <Data name="VirtualHairCollision_2Arms" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2Arms</Data>
+        </Slider>
+        <Slider name="ChubbyArms" invert="false" default="0">
+            <Data name="VirtualHairCollision_2ChubbyArms" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2ChubbyArms</Data>
+        </Slider>
+        <Slider name="ShoulderSmooth" invert="false" default="0">
+            <Data name="VirtualHairCollision_2ShoulderSmooth" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2ShoulderSmooth</Data>
+        </Slider>
+        <Slider name="ShoulderWidth" invert="true" default="100">
+            <Data name="VirtualHairCollision_2ShoulderWidth" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2ShoulderWidth</Data>
+        </Slider>
+        <Slider name="BigTorso" invert="false" default="0">
+            <Data name="VirtualHairCollision_2BigTorso" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2BigTorso</Data>
+        </Slider>
+        <Slider name="Waist" invert="false" default="0">
+            <Data name="VirtualHairCollision_2Waist" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2Waist</Data>
+        </Slider>
+        <Slider name="WideWaistLine" invert="false" default="0">
+            <Data name="VirtualHairCollision_2WideWaistLine" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2WideWaistLine</Data>
+        </Slider>
+        <Slider name="ChubbyWaist" invert="false" default="0">
+            <Data name="VirtualHairCollision_2ChubbyWaist" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2ChubbyWaist</Data>
+        </Slider>
+        <Slider name="Belly" invert="false" default="0">
+            <Data name="VirtualHairCollision_2Belly" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2Belly</Data>
+        </Slider>
+        <Slider name="BigBelly" invert="false" default="0">
+            <Data name="VirtualHairCollision_2BigBelly" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2BigBelly</Data>
+        </Slider>
+        <Slider name="PregnancyBelly" invert="false" default="0">
+            <Data name="VirtualHairCollision_2PregnancyBelly" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2PregnancyBelly</Data>
+        </Slider>
+        <Slider name="TummyTuck" invert="false" default="0">
+            <Data name="VirtualHairCollision_2TummyTuck" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2TummyTuck</Data>
+        </Slider>
+        <Slider name="Back" invert="false" default="0">
+            <Data name="VirtualHairCollision_2Back" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2Back</Data>
+        </Slider>
+        <Slider name="Hipbone" invert="false" default="0">
+            <Data name="VirtualHairCollision_2Hipbone" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2Hipbone</Data>
+        </Slider>
+        <Slider name="Hips" invert="false" default="0">
+            <Data name="VirtualHairCollision_2Hips" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2Hips</Data>
+        </Slider>
+        <Slider name="ButtCrack" invert="true" default="100">
+            <Data name="VirtualHairCollision_2ButtCrack" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2ButtCrack</Data>
+        </Slider>
+        <Slider name="Butt" invert="true" default="100">
+            <Data name="VirtualHairCollision_2Butt" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2Butt</Data>
+        </Slider>
+        <Slider name="ButtSmall" invert="true" default="100">
+            <Data name="VirtualHairCollision_2ButtSmall" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2ButtSmall</Data>
+        </Slider>
+        <Slider name="ButtShape2" invert="false" default="0">
+            <Data name="VirtualHairCollision_2ButtShape2" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2ButtShape2</Data>
+        </Slider>
+        <Slider name="BigButt" invert="false" default="0">
+            <Data name="VirtualHairCollision_2BigButt" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2BigButt</Data>
+        </Slider>
+        <Slider name="ChubbyButt" invert="false" default="0">
+            <Data name="VirtualHairCollision_2ChubbyButt" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2ChubbyButt</Data>
+        </Slider>
+        <Slider name="AppleCheeks" invert="false" default="0">
+            <Data name="VirtualHairCollision_2AppleCheeks" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2AppleCheeks</Data>
+        </Slider>
+        <Slider name="RoundAss" invert="false" default="0">
+            <Data name="VirtualHairCollision_2RoundAss" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2RoundAss</Data>
+        </Slider>
+        <Slider name="SlimThighs" invert="false" default="0">
+            <Data name="VirtualHairCollision_2SlimThighs" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2SlimThighs</Data>
+        </Slider>
+        <Slider name="Thighs" invert="false" default="0">
+            <Data name="VirtualHairCollision_2Thighs" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2Thighs</Data>
+        </Slider>
+        <Slider name="ChubbyLegs" invert="false" default="0">
+            <Data name="VirtualHairCollision_2ChubbyLegs" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2ChubbyLegs</Data>
+        </Slider>
+        <Slider name="Legs" invert="true" default="100">
+            <Data name="VirtualHairCollision_2Legs" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2Legs</Data>
+        </Slider>
+        <Slider name="KneeHeight" invert="false" default="0">
+            <Data name="VirtualHairCollision_2KneeHeight" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2KneeHeight</Data>
+        </Slider>
+        <Slider name="NippleErection" invert="false" default="0">
+            <Data name="VirtualHairCollision_2NippleErection" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2NippleErection</Data>
+        </Slider>
+        <Slider name="BreastConverge" invert="false" default="0">
+            <Data name="VirtualHairCollision_2BreastConverge" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2BreastConverge</Data>
+        </Slider>
+        <Slider name="PussyCute" invert="false" default="0">
+            <Data name="VirtualHairCollision_2PussyCute" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2PussyCute</Data>
+        </Slider>
+        <Slider name="PussyHilly" invert="false" default="0">
+            <Data name="VirtualHairCollision_2PussyHilly" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2PussyHilly</Data>
+        </Slider>
+        <Slider name="7B Low" invert="false" default="0">
+            <Data name="VirtualHairCollision_27B Low" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_27B Low</Data>
+        </Slider>
+        <Slider name="Neck" invert="false" default="0" hidden="true">
+            <Data name="VirtualHairCollision_2Neck" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2Neck</Data>
+        </Slider>
+        <Slider name="ClitorisErection" invert="false" default="0">
+            <Data name="VirtualHairCollision_2ClitorisErection" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2ClitorisErection</Data>
+        </Slider>
+        <Slider name="PussyMajora" invert="false" default="0">
+            <Data name="VirtualHairCollision_2PussyMajora" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2PussyMajora</Data>
+        </Slider>
+        <Slider name="7BUNP Low" invert="false" default="0">
+            <Data name="VirtualHairCollision_27BUNP Low" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_27BUNP Low</Data>
+        </Slider>
+        <Slider name="7BUNP High" invert="false" default="0">
+            <Data name="VirtualHairCollision_27BUNP High" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_27BUNP High</Data>
+        </Slider>
+        <Slider name="CNHF Low" invert="false" default="0">
+            <Data name="VirtualHairCollision_2CNHF Low" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2CNHF Low</Data>
+        </Slider>
+        <Slider name="CNHF High" invert="false" default="0">
+            <Data name="VirtualHairCollision_2CNHF High" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2CNHF High</Data>
+        </Slider>
+        <Slider name="CNHF Bonus Low" invert="false" default="0">
+            <Data name="VirtualHairCollision_2CNHF Bonus Low" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2CNHF Bonus Low</Data>
+        </Slider>
+        <Slider name="CNHF Bonus High" invert="false" default="0">
+            <Data name="VirtualHairCollision_2CNHF Bonus High" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2CNHF Bonus High</Data>
+        </Slider>
+        <Slider name="ZGGB-R2 Low" invert="false" default="0">
+            <Data name="VirtualHairCollision_2ZGGB-R2 Low" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2ZGGB-R2 Low</Data>
+        </Slider>
+        <Slider name="ZGGB-R2 High" invert="false" default="0">
+            <Data name="VirtualHairCollision_2ZGGB-R2 High" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2ZGGB-R2 High</Data>
+        </Slider>
+        <Slider name="PussyMinora" invert="false" default="0">
+            <Data name="VirtualHairCollision_2PussyMinora" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2PussyMinora</Data>
+        </Slider>
+        <Slider name="PussyMajoraBig" invert="false" default="0">
+            <Data name="VirtualHairCollision_2PussyMajoraBig" target="VirtualHairCollision_2" local="true">Collision Shape 2.osd\VirtualHairCollision_2PussyMajoraBig</Data>
+        </Slider>
+    </SliderSet>
+    <SliderSet name="SMP Hair Auto - Collision 3 (BHUNP)">
+        <DataFolder>SMP Hair Auto\BHUNP</DataFolder>
+        <SourceFile>VirtualHairCollision_3.nif</SourceFile>
+        <OutputPath>Meshes\SMP Hair Auto\Collision</OutputPath>
+        <OutputFile GenWeights="false">VirtualHairCollision_3</OutputFile>
+        <Shape target="VirtualHairCollision_3">VirtualHairCollision_3</Shape>
+        <Slider name="7B High" invert="false" default="0">
+            <Data name="VirtualHairCollision_37B High" target="VirtualHairCollision_3" local="true">Collision Shape 3.osd\VirtualHairCollision_37B High</Data>
+        </Slider>
+        <Slider name="7B Bombshell Low" invert="false" default="0">
+            <Data name="VirtualHairCollision_37B Bombshell Low" target="VirtualHairCollision_3" local="true">Collision Shape 3.osd\VirtualHairCollision_37B Bombshell Low</Data>
+        </Slider>
+        <Slider name="7B Bombshell High" invert="false" default="0">
+            <Data name="VirtualHairCollision_37B Bombshell High" target="VirtualHairCollision_3" local="true">Collision Shape 3.osd\VirtualHairCollision_37B Bombshell High</Data>
+        </Slider>
+        <Slider name="7B Natural Low" invert="false" default="0">
+            <Data name="VirtualHairCollision_37B Natural Low" target="VirtualHairCollision_3" local="true">Collision Shape 3.osd\VirtualHairCollision_37B Natural Low</Data>
+        </Slider>
+        <Slider name="7B Natural High" invert="false" default="0">
+            <Data name="VirtualHairCollision_37B Natural High" target="VirtualHairCollision_3" local="true">Collision Shape 3.osd\VirtualHairCollision_37B Natural High</Data>
+        </Slider>
+        <Slider name="7B Cleavage Low" invert="false" default="0">
+            <Data name="VirtualHairCollision_37B Cleavage Low" target="VirtualHairCollision_3" local="true">Collision Shape 3.osd\VirtualHairCollision_37B Cleavage Low</Data>
+        </Slider>
+        <Slider name="7B Cleavage High" invert="false" default="0">
+            <Data name="VirtualHairCollision_37B Cleavage High" target="VirtualHairCollision_3" local="true">Collision Shape 3.osd\VirtualHairCollision_37B Cleavage High</Data>
+        </Slider>
+        <Slider name="7B BCup Low" invert="false" default="0">
+            <Data name="VirtualHairCollision_37B BCup Low" target="VirtualHairCollision_3" local="true">Collision Shape 3.osd\VirtualHairCollision_37B BCup Low</Data>
+        </Slider>
+        <Slider name="7B BCup High" invert="false" default="0">
+            <Data name="VirtualHairCollision_37B BCup High" target="VirtualHairCollision_3" local="true">Collision Shape 3.osd\VirtualHairCollision_37B BCup High</Data>
+        </Slider>
+        <Slider name="7B Oppai Low" invert="false" default="0">
+            <Data name="VirtualHairCollision_37B Oppai Low" target="VirtualHairCollision_3" local="true">Collision Shape 3.osd\VirtualHairCollision_37B Oppai Low</Data>
+        </Slider>
+        <Slider name="7B Oppai High" invert="false" default="0">
+            <Data name="VirtualHairCollision_37B Oppai High" target="VirtualHairCollision_3" local="true">Collision Shape 3.osd\VirtualHairCollision_37B Oppai High</Data>
+        </Slider>
+        <Slider name="7B CH Low" invert="false" default="0">
+            <Data name="VirtualHairCollision_37B CH Low" target="VirtualHairCollision_3" local="true">Collision Shape 3.osd\VirtualHairCollision_37B CH Low</Data>
+        </Slider>
+        <Slider name="7B CH High" invert="false" default="0">
+            <Data name="VirtualHairCollision_37B CH High" target="VirtualHairCollision_3" local="true">Collision Shape 3.osd\VirtualHairCollision_37B CH High</Data>
+        </Slider>
+        <Slider name="UNP Low" invert="false" default="0">
+            <Data name="VirtualHairCollision_3UNP Low" target="VirtualHairCollision_3" local="true">Collision Shape 3.osd\VirtualHairCollision_3UNP Low</Data>
+        </Slider>
+        <Slider name="UNP High" invert="false" default="0">
+            <Data name="VirtualHairCollision_3UNP High" target="VirtualHairCollision_3" local="true">Collision Shape 3.osd\VirtualHairCollision_3UNP High</Data>
+        </Slider>
+        <Slider name="UNP Pushup Low" invert="false" default="0">
+            <Data name="VirtualHairCollision_3UNP Pushup Low" target="VirtualHairCollision_3" local="true">Collision Shape 3.osd\VirtualHairCollision_3UNP Pushup Low</Data>
+        </Slider>
+        <Slider name="UNP Pushup High" invert="false" default="0">
+            <Data name="VirtualHairCollision_3UNP Pushup High" target="VirtualHairCollision_3" local="true">Collision Shape 3.osd\VirtualHairCollision_3UNP Pushup High</Data>
+        </Slider>
+        <Slider name="UNP Skinny Low" invert="false" default="0">
+            <Data name="VirtualHairCollision_3UNP Skinny Low" target="VirtualHairCollision_3" local="true">Collision Shape 3.osd\VirtualHairCollision_3UNP Skinny Low</Data>
+        </Slider>
+        <Slider name="UNP Skinny High" invert="false" default="0">
+            <Data name="VirtualHairCollision_3UNP Skinny High" target="VirtualHairCollision_3" local="true">Collision Shape 3.osd\VirtualHairCollision_3UNP Skinny High</Data>
+        </Slider>
+        <Slider name="UNP Perky Low" invert="false" default="0">
+            <Data name="VirtualHairCollision_3UNP Perky Low" target="VirtualHairCollision_3" local="true">Collision Shape 3.osd\VirtualHairCollision_3UNP Perky Low</Data>
+        </Slider>
+        <Slider name="UNP Perky High" invert="false" default="0">
+            <Data name="VirtualHairCollision_3UNP Perky High" target="VirtualHairCollision_3" local="true">Collision Shape 3.osd\VirtualHairCollision_3UNP Perky High</Data>
+        </Slider>
+        <Slider name="UNPB Low" invert="false" default="0">
+            <Data name="VirtualHairCollision_3UNPB Low" target="VirtualHairCollision_3" local="true">Collision Shape 3.osd\VirtualHairCollision_3UNPB Low</Data>
+        </Slider>
+        <Slider name="UNPB High" invert="false" default="0">
+            <Data name="VirtualHairCollision_3UNPB High" target="VirtualHairCollision_3" local="true">Collision Shape 3.osd\VirtualHairCollision_3UNPB High</Data>
+        </Slider>
+        <Slider name="UNPB Chapi" invert="false" default="0">
+            <Data name="VirtualHairCollision_3UNPB Chapi" target="VirtualHairCollision_3" local="true">Collision Shape 3.osd\VirtualHairCollision_3UNPB Chapi</Data>
+        </Slider>
+        <Slider name="UNPB Oppai v1" invert="false" default="0">
+            <Data name="VirtualHairCollision_3UNPB Oppai v1" target="VirtualHairCollision_3" local="true">Collision Shape 3.osd\VirtualHairCollision_3UNPB Oppai v1</Data>
+        </Slider>
+        <Slider name="UNPB Oppai v3.2 Low" invert="false" default="0">
+            <Data name="VirtualHairCollision_3UNPB Oppai v3.2 Low" target="VirtualHairCollision_3" local="true">Collision Shape 3.osd\VirtualHairCollision_3UNPB Oppai v3.2 Low</Data>
+        </Slider>
+        <Slider name="UNPB Oppai v3.2 High" invert="false" default="0">
+            <Data name="VirtualHairCollision_3UNPB Oppai v3.2 High" target="VirtualHairCollision_3" local="true">Collision Shape 3.osd\VirtualHairCollision_3UNPB Oppai v3.2 High</Data>
+        </Slider>
+        <Slider name="UNPetite Low" invert="false" default="0">
+            <Data name="VirtualHairCollision_3UNPetite Low" target="VirtualHairCollision_3" local="true">Collision Shape 3.osd\VirtualHairCollision_3UNPetite Low</Data>
+        </Slider>
+        <Slider name="UNPetite High" invert="false" default="0">
+            <Data name="VirtualHairCollision_3UNPetite High" target="VirtualHairCollision_3" local="true">Collision Shape 3.osd\VirtualHairCollision_3UNPetite High</Data>
+        </Slider>
+        <Slider name="UNPC Low" invert="false" default="0">
+            <Data name="VirtualHairCollision_3UNPC Low" target="VirtualHairCollision_3" local="true">Collision Shape 3.osd\VirtualHairCollision_3UNPC Low</Data>
+        </Slider>
+        <Slider name="UNPC High" invert="false" default="0">
+            <Data name="VirtualHairCollision_3UNPC High" target="VirtualHairCollision_3" local="true">Collision Shape 3.osd\VirtualHairCollision_3UNPC High</Data>
+        </Slider>
+        <Slider name="UNPCM Low" invert="false" default="0">
+            <Data name="VirtualHairCollision_3UNPCM Low" target="VirtualHairCollision_3" local="true">Collision Shape 3.osd\VirtualHairCollision_3UNPCM Low</Data>
+        </Slider>
+        <Slider name="UNPCM High" invert="false" default="0">
+            <Data name="VirtualHairCollision_3UNPCM High" target="VirtualHairCollision_3" local="true">Collision Shape 3.osd\VirtualHairCollision_3UNPCM High</Data>
+        </Slider>
+        <Slider name="UNPSH Low" invert="false" default="0">
+            <Data name="VirtualHairCollision_3UNPSH Low" target="VirtualHairCollision_3" local="true">Collision Shape 3.osd\VirtualHairCollision_3UNPSH Low</Data>
+        </Slider>
+        <Slider name="UNPSH High" invert="false" default="0">
+            <Data name="VirtualHairCollision_3UNPSH High" target="VirtualHairCollision_3" local="true">Collision Shape 3.osd\VirtualHairCollision_3UNPSH High</Data>
+        </Slider>
+        <Slider name="UNPK Low" invert="false" default="0">
+            <Data name="VirtualHairCollision_3UNPK Low" target="VirtualHairCollision_3" local="true">Collision Shape 3.osd\VirtualHairCollision_3UNPK Low</Data>
+        </Slider>
+        <Slider name="UNPK High" invert="false" default="0">
+            <Data name="VirtualHairCollision_3UNPK High" target="VirtualHairCollision_3" local="true">Collision Shape 3.osd\VirtualHairCollision_3UNPK High</Data>
+        </Slider>
+        <Slider name="UNPK Bonus Low" invert="false" default="0">
+            <Data name="VirtualHairCollision_3UNPK Bonus Low" target="VirtualHairCollision_3" local="true">Collision Shape 3.osd\VirtualHairCollision_3UNPK Bonus Low</Data>
+        </Slider>
+        <Slider name="UNPK Bonus High" invert="false" default="0">
+            <Data name="VirtualHairCollision_3UNPK Bonus High" target="VirtualHairCollision_3" local="true">Collision Shape 3.osd\VirtualHairCollision_3UNPK Bonus High</Data>
+        </Slider>
+        <Slider name="UN7B Low" invert="false" default="0">
+            <Data name="VirtualHairCollision_3UN7B Low" target="VirtualHairCollision_3" local="true">Collision Shape 3.osd\VirtualHairCollision_3UN7B Low</Data>
+        </Slider>
+        <Slider name="UN7B High" invert="false" default="0">
+            <Data name="VirtualHairCollision_3UN7B High" target="VirtualHairCollision_3" local="true">Collision Shape 3.osd\VirtualHairCollision_3UN7B High</Data>
+        </Slider>
+        <Slider name="UNPBB Low" invert="false" default="0">
+            <Data name="VirtualHairCollision_3UNPBB Low" target="VirtualHairCollision_3" local="true">Collision Shape 3.osd\VirtualHairCollision_3UNPBB Low</Data>
+        </Slider>
+        <Slider name="UNPBB High" invert="false" default="0">
+            <Data name="VirtualHairCollision_3UNPBB High" target="VirtualHairCollision_3" local="true">Collision Shape 3.osd\VirtualHairCollision_3UNPBB High</Data>
+        </Slider>
+        <Slider name="Seraphim Low" invert="false" default="0">
+            <Data name="VirtualHairCollision_3Seraphim Low" target="VirtualHairCollision_3" local="true">Collision Shape 3.osd\VirtualHairCollision_3Seraphim Low</Data>
+        </Slider>
+        <Slider name="Seraphim High" invert="false" default="0">
+            <Data name="VirtualHairCollision_3Seraphim High" target="VirtualHairCollision_3" local="true">Collision Shape 3.osd\VirtualHairCollision_3Seraphim High</Data>
+        </Slider>
+        <Slider name="Demonfet Low" invert="false" default="0">
+            <Data name="VirtualHairCollision_3Demonfet Low" target="VirtualHairCollision_3" local="true">Collision Shape 3.osd\VirtualHairCollision_3Demonfet Low</Data>
+        </Slider>
+        <Slider name="Demonfet High" invert="false" default="0">
+            <Data name="VirtualHairCollision_3Demonfet High" target="VirtualHairCollision_3" local="true">Collision Shape 3.osd\VirtualHairCollision_3Demonfet High</Data>
+        </Slider>
+        <Slider name="Dream Girl Low" invert="false" default="0">
+            <Data name="VirtualHairCollision_3Dream Girl Low" target="VirtualHairCollision_3" local="true">Collision Shape 3.osd\VirtualHairCollision_3Dream Girl Low</Data>
+        </Slider>
+        <Slider name="Dream Girl High" invert="false" default="0">
+            <Data name="VirtualHairCollision_3Dream Girl High" target="VirtualHairCollision_3" local="true">Collision Shape 3.osd\VirtualHairCollision_3Dream Girl High</Data>
+        </Slider>
+        <Slider name="Top Model Low" invert="false" default="0">
+            <Data name="VirtualHairCollision_3Top Model Low" target="VirtualHairCollision_3" local="true">Collision Shape 3.osd\VirtualHairCollision_3Top Model Low</Data>
+        </Slider>
+        <Slider name="Top Model High" invert="false" default="0">
+            <Data name="VirtualHairCollision_3Top Model High" target="VirtualHairCollision_3" local="true">Collision Shape 3.osd\VirtualHairCollision_3Top Model High</Data>
+        </Slider>
+        <Slider name="Leito Low" invert="false" default="0">
+            <Data name="VirtualHairCollision_3Leito Low" target="VirtualHairCollision_3" local="true">Collision Shape 3.osd\VirtualHairCollision_3Leito Low</Data>
+        </Slider>
+        <Slider name="Leito High" invert="false" default="0">
+            <Data name="VirtualHairCollision_3Leito High" target="VirtualHairCollision_3" local="true">Collision Shape 3.osd\VirtualHairCollision_3Leito High</Data>
+        </Slider>
+        <Slider name="UNPF Low" invert="false" default="0">
+            <Data name="VirtualHairCollision_3UNPF Low" target="VirtualHairCollision_3" local="true">Collision Shape 3.osd\VirtualHairCollision_3UNPF Low</Data>
+        </Slider>
+        <Slider name="UNPF High" invert="false" default="0">
+            <Data name="VirtualHairCollision_3UNPF High" target="VirtualHairCollision_3" local="true">Collision Shape 3.osd\VirtualHairCollision_3UNPF High</Data>
+        </Slider>
+        <Slider name="UNPFx Low" invert="false" default="0">
+            <Data name="VirtualHairCollision_3UNPFx Low" target="VirtualHairCollision_3" local="true">Collision Shape 3.osd\VirtualHairCollision_3UNPFx Low</Data>
+        </Slider>
+        <Slider name="UNPFx High" invert="false" default="0">
+            <Data name="VirtualHairCollision_3UNPFx High" target="VirtualHairCollision_3" local="true">Collision Shape 3.osd\VirtualHairCollision_3UNPFx High</Data>
+        </Slider>
+        <Slider name="MCBM Low" invert="false" default="0">
+            <Data name="VirtualHairCollision_3MCBM Low" target="VirtualHairCollision_3" local="true">Collision Shape 3.osd\VirtualHairCollision_3MCBM Low</Data>
+        </Slider>
+        <Slider name="MCBM High" invert="false" default="0">
+            <Data name="VirtualHairCollision_3MCBM High" target="VirtualHairCollision_3" local="true">Collision Shape 3.osd\VirtualHairCollision_3MCBM High</Data>
+        </Slider>
+        <Slider name="Venus Low" invert="false" default="0">
+            <Data name="VirtualHairCollision_3Venus Low" target="VirtualHairCollision_3" local="true">Collision Shape 3.osd\VirtualHairCollision_3Venus Low</Data>
+        </Slider>
+        <Slider name="Venus High" invert="false" default="0">
+            <Data name="VirtualHairCollision_3Venus High" target="VirtualHairCollision_3" local="true">Collision Shape 3.osd\VirtualHairCollision_3Venus High</Data>
+        </Slider>
+        <Slider name="Manga Low" invert="false" default="0">
+            <Data name="VirtualHairCollision_3Manga Low" target="VirtualHairCollision_3" local="true">Collision Shape 3.osd\VirtualHairCollision_3Manga Low</Data>
+        </Slider>
+        <Slider name="Manga High" invert="false" default="0">
+            <Data name="VirtualHairCollision_3Manga High" target="VirtualHairCollision_3" local="true">Collision Shape 3.osd\VirtualHairCollision_3Manga High</Data>
+        </Slider>
+        <Slider name="CHSBHC Low" invert="false" default="0">
+            <Data name="VirtualHairCollision_3CHSBHC Low" target="VirtualHairCollision_3" local="true">Collision Shape 3.osd\VirtualHairCollision_3CHSBHC Low</Data>
+        </Slider>
+        <Slider name="CHSBHC High" invert="false" default="0">
+            <Data name="VirtualHairCollision_3CHSBHC High" target="VirtualHairCollision_3" local="true">Collision Shape 3.osd\VirtualHairCollision_3CHSBHC High</Data>
+        </Slider>
+        <Slider name="Aruru6Duck Low" invert="false" default="0">
+            <Data name="VirtualHairCollision_3Aruru6Duck Low" target="VirtualHairCollision_3" local="true">Collision Shape 3.osd\VirtualHairCollision_3Aruru6Duck Low</Data>
+        </Slider>
+        <Slider name="Aruru6Duck High" invert="false" default="0">
+            <Data name="VirtualHairCollision_3Aruru6Duck High" target="VirtualHairCollision_3" local="true">Collision Shape 3.osd\VirtualHairCollision_3Aruru6Duck High</Data>
+        </Slider>
+        <Slider name="Breasts" invert="true" default="100">
+            <Data name="VirtualHairCollision_3Breasts" target="VirtualHairCollision_3" local="true">Collision Shape 3.osd\VirtualHairCollision_3Breasts</Data>
+        </Slider>
+        <Slider name="BreastsSmall" invert="true" default="100">
+            <Data name="VirtualHairCollision_3BreastsSmall" target="VirtualHairCollision_3" local="true">Collision Shape 3.osd\VirtualHairCollision_3BreastsSmall</Data>
+        </Slider>
+        <Slider name="BreastsSH" invert="false" default="0">
+            <Data name="VirtualHairCollision_3BreastsSH" target="VirtualHairCollision_3" local="true">Collision Shape 3.osd\VirtualHairCollision_3BreastsSH</Data>
+        </Slider>
+        <Slider name="BreastsSSH" invert="false" default="0">
+            <Data name="VirtualHairCollision_3BreastsSSH" target="VirtualHairCollision_3" local="true">Collision Shape 3.osd\VirtualHairCollision_3BreastsSSH</Data>
+        </Slider>
+        <Slider name="BreastsFantasy" invert="false" default="0">
+            <Data name="VirtualHairCollision_3BreastsFantasy" target="VirtualHairCollision_3" local="true">Collision Shape 3.osd\VirtualHairCollision_3BreastsFantasy</Data>
+        </Slider>
+        <Slider name="DoubleMelon" invert="false" default="0">
+            <Data name="VirtualHairCollision_3DoubleMelon" target="VirtualHairCollision_3" local="true">Collision Shape 3.osd\VirtualHairCollision_3DoubleMelon</Data>
+        </Slider>
+        <Slider name="BreastCleavage" invert="false" default="0">
+            <Data name="VirtualHairCollision_3BreastCleavage" target="VirtualHairCollision_3" local="true">Collision Shape 3.osd\VirtualHairCollision_3BreastCleavage</Data>
+        </Slider>
+        <Slider name="BreastFlatness" invert="false" default="0">
+            <Data name="VirtualHairCollision_3BreastFlatness" target="VirtualHairCollision_3" local="true">Collision Shape 3.osd\VirtualHairCollision_3BreastFlatness</Data>
+        </Slider>
+        <Slider name="BreastGravity" invert="false" default="0">
+            <Data name="VirtualHairCollision_3BreastGravity" target="VirtualHairCollision_3" local="true">Collision Shape 3.osd\VirtualHairCollision_3BreastGravity</Data>
+        </Slider>
+        <Slider name="PushUp" invert="false" default="0">
+            <Data name="VirtualHairCollision_3PushUp" target="VirtualHairCollision_3" local="true">Collision Shape 3.osd\VirtualHairCollision_3PushUp</Data>
+        </Slider>
+        <Slider name="BreastHeight" invert="false" default="0">
+            <Data name="VirtualHairCollision_3BreastHeight" target="VirtualHairCollision_3" local="true">Collision Shape 3.osd\VirtualHairCollision_3BreastHeight</Data>
+        </Slider>
+        <Slider name="BreastPerkiness" invert="false" default="0">
+            <Data name="VirtualHairCollision_3BreastPerkiness" target="VirtualHairCollision_3" local="true">Collision Shape 3.osd\VirtualHairCollision_3BreastPerkiness</Data>
+        </Slider>
+        <Slider name="BreastWidth" invert="false" default="0">
+            <Data name="VirtualHairCollision_3BreastWidth" target="VirtualHairCollision_3" local="true">Collision Shape 3.osd\VirtualHairCollision_3BreastWidth</Data>
+        </Slider>
+        <Slider name="NippleAreola" invert="false" default="0">
+            <Data name="VirtualHairCollision_3NippleAreola" target="VirtualHairCollision_3" local="true">Collision Shape 3.osd\VirtualHairCollision_3NippleAreola</Data>
+        </Slider>
+        <Slider name="NippleUp" invert="false" default="0">
+            <Data name="VirtualHairCollision_3NippleUp" target="VirtualHairCollision_3" local="true">Collision Shape 3.osd\VirtualHairCollision_3NippleUp</Data>
+        </Slider>
+        <Slider name="NippleDown" invert="false" default="0">
+            <Data name="VirtualHairCollision_3NippleDown" target="VirtualHairCollision_3" local="true">Collision Shape 3.osd\VirtualHairCollision_3NippleDown</Data>
+        </Slider>
+        <Slider name="Arms" invert="true" default="100">
+            <Data name="VirtualHairCollision_3Arms" target="VirtualHairCollision_3" local="true">Collision Shape 3.osd\VirtualHairCollision_3Arms</Data>
+        </Slider>
+        <Slider name="ChubbyArms" invert="false" default="0">
+            <Data name="VirtualHairCollision_3ChubbyArms" target="VirtualHairCollision_3" local="true">Collision Shape 3.osd\VirtualHairCollision_3ChubbyArms</Data>
+        </Slider>
+        <Slider name="ShoulderSmooth" invert="false" default="0">
+            <Data name="VirtualHairCollision_3ShoulderSmooth" target="VirtualHairCollision_3" local="true">Collision Shape 3.osd\VirtualHairCollision_3ShoulderSmooth</Data>
+        </Slider>
+        <Slider name="ShoulderWidth" invert="true" default="100">
+            <Data name="VirtualHairCollision_3ShoulderWidth" target="VirtualHairCollision_3" local="true">Collision Shape 3.osd\VirtualHairCollision_3ShoulderWidth</Data>
+        </Slider>
+        <Slider name="BigTorso" invert="false" default="0">
+            <Data name="VirtualHairCollision_3BigTorso" target="VirtualHairCollision_3" local="true">Collision Shape 3.osd\VirtualHairCollision_3BigTorso</Data>
+        </Slider>
+        <Slider name="Waist" invert="false" default="0">
+            <Data name="VirtualHairCollision_3Waist" target="VirtualHairCollision_3" local="true">Collision Shape 3.osd\VirtualHairCollision_3Waist</Data>
+        </Slider>
+        <Slider name="ChubbyWaist" invert="false" default="0">
+            <Data name="VirtualHairCollision_3ChubbyWaist" target="VirtualHairCollision_3" local="true">Collision Shape 3.osd\VirtualHairCollision_3ChubbyWaist</Data>
+        </Slider>
+        <Slider name="PregnancyBelly" invert="false" default="0">
+            <Data name="VirtualHairCollision_3PregnancyBelly" target="VirtualHairCollision_3" local="true">Collision Shape 3.osd\VirtualHairCollision_3PregnancyBelly</Data>
+        </Slider>
+        <Slider name="Back" invert="false" default="0">
+            <Data name="VirtualHairCollision_3Back" target="VirtualHairCollision_3" local="true">Collision Shape 3.osd\VirtualHairCollision_3Back</Data>
+        </Slider>
+        <Slider name="NippleErection" invert="false" default="0">
+            <Data name="VirtualHairCollision_3NippleErection" target="VirtualHairCollision_3" local="true">Collision Shape 3.osd\VirtualHairCollision_3NippleErection</Data>
+        </Slider>
+        <Slider name="BreastConverge" invert="false" default="0">
+            <Data name="VirtualHairCollision_3BreastConverge" target="VirtualHairCollision_3" local="true">Collision Shape 3.osd\VirtualHairCollision_3BreastConverge</Data>
+        </Slider>
+        <Slider name="7B Low" invert="false" default="0">
+            <Data name="VirtualHairCollision_37B Low" target="VirtualHairCollision_3" local="true">Collision Shape 3.osd\VirtualHairCollision_37B Low</Data>
+        </Slider>
+        <Slider name="Neck" invert="false" default="0" hidden="true">
+            <Data name="VirtualHairCollision_3Neck" target="VirtualHairCollision_3" local="true">Collision Shape 3.osd\VirtualHairCollision_3Neck</Data>
+        </Slider>
+        <Slider name="7BUNP Low" invert="false" default="0">
+            <Data name="VirtualHairCollision_37BUNP Low" target="VirtualHairCollision_3" local="true">Collision Shape 3.osd\VirtualHairCollision_37BUNP Low</Data>
+        </Slider>
+        <Slider name="7BUNP High" invert="false" default="0">
+            <Data name="VirtualHairCollision_37BUNP High" target="VirtualHairCollision_3" local="true">Collision Shape 3.osd\VirtualHairCollision_37BUNP High</Data>
+        </Slider>
+        <Slider name="CNHF Low" invert="false" default="0">
+            <Data name="VirtualHairCollision_3CNHF Low" target="VirtualHairCollision_3" local="true">Collision Shape 3.osd\VirtualHairCollision_3CNHF Low</Data>
+        </Slider>
+        <Slider name="CNHF High" invert="false" default="0">
+            <Data name="VirtualHairCollision_3CNHF High" target="VirtualHairCollision_3" local="true">Collision Shape 3.osd\VirtualHairCollision_3CNHF High</Data>
+        </Slider>
+        <Slider name="CNHF Bonus Low" invert="false" default="0">
+            <Data name="VirtualHairCollision_3CNHF Bonus Low" target="VirtualHairCollision_3" local="true">Collision Shape 3.osd\VirtualHairCollision_3CNHF Bonus Low</Data>
+        </Slider>
+        <Slider name="CNHF Bonus High" invert="false" default="0">
+            <Data name="VirtualHairCollision_3CNHF Bonus High" target="VirtualHairCollision_3" local="true">Collision Shape 3.osd\VirtualHairCollision_3CNHF Bonus High</Data>
+        </Slider>
+        <Slider name="ZGGB-R2 Low" invert="false" default="0">
+            <Data name="VirtualHairCollision_3ZGGB-R2 Low" target="VirtualHairCollision_3" local="true">Collision Shape 3.osd\VirtualHairCollision_3ZGGB-R2 Low</Data>
+        </Slider>
+        <Slider name="ZGGB-R2 High" invert="false" default="0">
+            <Data name="VirtualHairCollision_3ZGGB-R2 High" target="VirtualHairCollision_3" local="true">Collision Shape 3.osd\VirtualHairCollision_3ZGGB-R2 High</Data>
+        </Slider>
+    </SliderSet>
+    <SliderSet name="SMP Hair Auto - Collision 4 (BHUNP)">
+        <DataFolder>SMP Hair Auto\BHUNP</DataFolder>
+        <SourceFile>VirtualHairCollision_4.nif</SourceFile>
+        <OutputPath>Meshes\SMP Hair Auto\Collision</OutputPath>
+        <OutputFile GenWeights="false">VirtualHairCollision_4</OutputFile>
+        <Shape target="BaseShape" DataFolder="BHUNP 3BBB">VirtualHairCollision_4</Shape>
+        <Slider name="7B High" invert="false" default="0">
+            <Data name="BaseShape7B High" target="BaseShape">BHUNP 3BBB.osd\BaseShape7B High</Data>
+        </Slider>
+        <Slider name="7B Bombshell Low" invert="false" default="0">
+            <Data name="BaseShape7B Bombshell Low" target="BaseShape">BHUNP 3BBB.osd\BaseShape7B Bombshell Low</Data>
+        </Slider>
+        <Slider name="7B Bombshell High" invert="false" default="0">
+            <Data name="BaseShape7B Bombshell High" target="BaseShape">BHUNP 3BBB.osd\BaseShape7B Bombshell High</Data>
+        </Slider>
+        <Slider name="7B Natural Low" invert="false" default="0">
+            <Data name="BaseShape7B Natural Low" target="BaseShape">BHUNP 3BBB.osd\BaseShape7B Natural Low</Data>
+        </Slider>
+        <Slider name="7B Natural High" invert="false" default="0">
+            <Data name="BaseShape7B Natural High" target="BaseShape">BHUNP 3BBB.osd\BaseShape7B Natural High</Data>
+        </Slider>
+        <Slider name="7B Cleavage Low" invert="false" default="0">
+            <Data name="BaseShape7B Cleavage Low" target="BaseShape">BHUNP 3BBB.osd\BaseShape7B Cleavage Low</Data>
+        </Slider>
+        <Slider name="7B Cleavage High" invert="false" default="0">
+            <Data name="BaseShape7B Cleavage High" target="BaseShape">BHUNP 3BBB.osd\BaseShape7B Cleavage High</Data>
+        </Slider>
+        <Slider name="7B BCup Low" invert="false" default="0">
+            <Data name="BaseShape7B BCup Low" target="BaseShape">BHUNP 3BBB.osd\BaseShape7B BCup Low</Data>
+        </Slider>
+        <Slider name="7B BCup High" invert="false" default="0">
+            <Data name="BaseShape7B BCup High" target="BaseShape">BHUNP 3BBB.osd\BaseShape7B BCup High</Data>
+        </Slider>
+        <Slider name="7B Oppai Low" invert="false" default="0">
+            <Data name="BaseShape7B Oppai Low" target="BaseShape">BHUNP 3BBB.osd\BaseShape7B Oppai Low</Data>
+        </Slider>
+        <Slider name="7B Oppai High" invert="false" default="0">
+            <Data name="BaseShape7B Oppai High" target="BaseShape">BHUNP 3BBB.osd\BaseShape7B Oppai High</Data>
+        </Slider>
+        <Slider name="7B CH Low" invert="false" default="0">
+            <Data name="BaseShape7B CH Low" target="BaseShape">BHUNP 3BBB.osd\BaseShape7B CH Low</Data>
+        </Slider>
+        <Slider name="7B CH High" invert="false" default="0">
+            <Data name="BaseShape7B CH High" target="BaseShape">BHUNP 3BBB.osd\BaseShape7B CH High</Data>
+        </Slider>
+        <Slider name="UNP Low" invert="false" default="0">
+            <Data name="BaseShapeUNP Low" target="BaseShape">BHUNP 3BBB.osd\BaseShapeUNP Low</Data>
+        </Slider>
+        <Slider name="UNP High" invert="false" default="0">
+            <Data name="BaseShapeUNP High" target="BaseShape">BHUNP 3BBB.osd\BaseShapeUNP High</Data>
+        </Slider>
+        <Slider name="UNP Pushup Low" invert="false" default="0">
+            <Data name="BaseShapeUNP Pushup Low" target="BaseShape">BHUNP 3BBB.osd\BaseShapeUNP Pushup Low</Data>
+        </Slider>
+        <Slider name="UNP Pushup High" invert="false" default="0">
+            <Data name="BaseShapeUNP Pushup High" target="BaseShape">BHUNP 3BBB.osd\BaseShapeUNP Pushup High</Data>
+        </Slider>
+        <Slider name="UNP Skinny Low" invert="false" default="0">
+            <Data name="BaseShapeUNP Skinny Low" target="BaseShape">BHUNP 3BBB.osd\BaseShapeUNP Skinny Low</Data>
+        </Slider>
+        <Slider name="UNP Skinny High" invert="false" default="0">
+            <Data name="BaseShapeUNP Skinny High" target="BaseShape">BHUNP 3BBB.osd\BaseShapeUNP Skinny High</Data>
+        </Slider>
+        <Slider name="UNP Perky Low" invert="false" default="0">
+            <Data name="BaseShapeUNP Perky Low" target="BaseShape">BHUNP 3BBB.osd\BaseShapeUNP Perky Low</Data>
+        </Slider>
+        <Slider name="UNP Perky High" invert="false" default="0">
+            <Data name="BaseShapeUNP Perky High" target="BaseShape">BHUNP 3BBB.osd\BaseShapeUNP Perky High</Data>
+        </Slider>
+        <Slider name="UNPB Low" invert="false" default="0">
+            <Data name="BaseShapeUNPB Low" target="BaseShape">BHUNP 3BBB.osd\BaseShapeUNPB Low</Data>
+        </Slider>
+        <Slider name="UNPB High" invert="false" default="0">
+            <Data name="BaseShapeUNPB High" target="BaseShape">BHUNP 3BBB.osd\BaseShapeUNPB High</Data>
+        </Slider>
+        <Slider name="UNPB Chapi" invert="false" default="0">
+            <Data name="BaseShapeUNPB Chapi" target="BaseShape">BHUNP 3BBB.osd\BaseShapeUNPB Chapi</Data>
+        </Slider>
+        <Slider name="UNPB Oppai v1" invert="false" default="0">
+            <Data name="BaseShapeUNPB Oppai v1" target="BaseShape">BHUNP 3BBB.osd\BaseShapeUNPB Oppai v1</Data>
+        </Slider>
+        <Slider name="UNPB Oppai v3.2 Low" invert="false" default="0">
+            <Data name="BaseShapeUNPB Oppai v3.2 Low" target="BaseShape">BHUNP 3BBB.osd\BaseShapeUNPB Oppai v3.2 Low</Data>
+        </Slider>
+        <Slider name="UNPB Oppai v3.2 High" invert="false" default="0">
+            <Data name="BaseShapeUNPB Oppai v3.2 High" target="BaseShape">BHUNP 3BBB.osd\BaseShapeUNPB Oppai v3.2 High</Data>
+        </Slider>
+        <Slider name="UNPetite Low" invert="false" default="0">
+            <Data name="BaseShapeUNPetite Low" target="BaseShape">BHUNP 3BBB.osd\BaseShapeUNPetite Low</Data>
+        </Slider>
+        <Slider name="UNPetite High" invert="false" default="0">
+            <Data name="BaseShapeUNPetite High" target="BaseShape">BHUNP 3BBB.osd\BaseShapeUNPetite High</Data>
+        </Slider>
+        <Slider name="UNPC Low" invert="false" default="0">
+            <Data name="BaseShapeUNPC Low" target="BaseShape">BHUNP 3BBB.osd\BaseShapeUNPC Low</Data>
+        </Slider>
+        <Slider name="UNPC High" invert="false" default="0">
+            <Data name="BaseShapeUNPC High" target="BaseShape">BHUNP 3BBB.osd\BaseShapeUNPC High</Data>
+        </Slider>
+        <Slider name="UNPCM Low" invert="false" default="0">
+            <Data name="BaseShapeUNPCM Low" target="BaseShape">BHUNP 3BBB.osd\BaseShapeUNPCM Low</Data>
+        </Slider>
+        <Slider name="UNPCM High" invert="false" default="0">
+            <Data name="BaseShapeUNPCM High" target="BaseShape">BHUNP 3BBB.osd\BaseShapeUNPCM High</Data>
+        </Slider>
+        <Slider name="UNPSH Low" invert="false" default="0">
+            <Data name="BaseShapeUNPSH Low" target="BaseShape">BHUNP 3BBB.osd\BaseShapeUNPSH Low</Data>
+        </Slider>
+        <Slider name="UNPSH High" invert="false" default="0">
+            <Data name="BaseShapeUNPSH High" target="BaseShape">BHUNP 3BBB.osd\BaseShapeUNPSH High</Data>
+        </Slider>
+        <Slider name="UNPK Low" invert="false" default="0">
+            <Data name="BaseShapeUNPK Low" target="BaseShape">BHUNP 3BBB.osd\BaseShapeUNPK Low</Data>
+        </Slider>
+        <Slider name="UNPK High" invert="false" default="0">
+            <Data name="BaseShapeUNPK High" target="BaseShape">BHUNP 3BBB.osd\BaseShapeUNPK High</Data>
+        </Slider>
+        <Slider name="UNPK Bonus Low" invert="false" default="0">
+            <Data name="BaseShapeUNPK Bonus Low" target="BaseShape">BHUNP 3BBB.osd\BaseShapeUNPK Bonus Low</Data>
+        </Slider>
+        <Slider name="UNPK Bonus High" invert="false" default="0">
+            <Data name="BaseShapeUNPK Bonus High" target="BaseShape">BHUNP 3BBB.osd\BaseShapeUNPK Bonus High</Data>
+        </Slider>
+        <Slider name="UN7B Low" invert="false" default="0">
+            <Data name="BaseShapeUN7B Low" target="BaseShape">BHUNP 3BBB.osd\BaseShapeUN7B Low</Data>
+        </Slider>
+        <Slider name="UN7B High" invert="false" default="0">
+            <Data name="BaseShapeUN7B High" target="BaseShape">BHUNP 3BBB.osd\BaseShapeUN7B High</Data>
+        </Slider>
+        <Slider name="UNPBB Low" invert="false" default="0">
+            <Data name="BaseShapeUNPBB Low" target="BaseShape">BHUNP 3BBB.osd\BaseShapeUNPBB Low</Data>
+        </Slider>
+        <Slider name="UNPBB High" invert="false" default="0">
+            <Data name="BaseShapeUNPBB High" target="BaseShape">BHUNP 3BBB.osd\BaseShapeUNPBB High</Data>
+        </Slider>
+        <Slider name="Seraphim Low" invert="false" default="0">
+            <Data name="BaseShapeSeraphim Low" target="BaseShape">BHUNP 3BBB.osd\BaseShapeSeraphim Low</Data>
+        </Slider>
+        <Slider name="Seraphim High" invert="false" default="0">
+            <Data name="BaseShapeSeraphim High" target="BaseShape">BHUNP 3BBB.osd\BaseShapeSeraphim High</Data>
+        </Slider>
+        <Slider name="Demonfet Low" invert="false" default="0">
+            <Data name="BaseShapeDemonfet Low" target="BaseShape">BHUNP 3BBB.osd\BaseShapeDemonfet Low</Data>
+        </Slider>
+        <Slider name="Demonfet High" invert="false" default="0">
+            <Data name="BaseShapeDemonfet High" target="BaseShape">BHUNP 3BBB.osd\BaseShapeDemonfet High</Data>
+        </Slider>
+        <Slider name="Dream Girl Low" invert="false" default="0">
+            <Data name="BaseShapeDream Girl Low" target="BaseShape">BHUNP 3BBB.osd\BaseShapeDream Girl Low</Data>
+        </Slider>
+        <Slider name="Dream Girl High" invert="false" default="0">
+            <Data name="BaseShapeDream Girl High" target="BaseShape">BHUNP 3BBB.osd\BaseShapeDream Girl High</Data>
+        </Slider>
+        <Slider name="Top Model Low" invert="false" default="0">
+            <Data name="BaseShapeTop Model Low" target="BaseShape">BHUNP 3BBB.osd\BaseShapeTop Model Low</Data>
+        </Slider>
+        <Slider name="Top Model High" invert="false" default="0">
+            <Data name="BaseShapeTop Model High" target="BaseShape">BHUNP 3BBB.osd\BaseShapeTop Model High</Data>
+        </Slider>
+        <Slider name="Leito Low" invert="false" default="0">
+            <Data name="BaseShapeLeito Low" target="BaseShape">BHUNP 3BBB.osd\BaseShapeLeito Low</Data>
+        </Slider>
+        <Slider name="Leito High" invert="false" default="0">
+            <Data name="BaseShapeLeito High" target="BaseShape">BHUNP 3BBB.osd\BaseShapeLeito High</Data>
+        </Slider>
+        <Slider name="UNPF Low" invert="false" default="0">
+            <Data name="BaseShapeUNPF Low" target="BaseShape">BHUNP 3BBB.osd\BaseShapeUNPF Low</Data>
+        </Slider>
+        <Slider name="UNPF High" invert="false" default="0">
+            <Data name="BaseShapeUNPF High" target="BaseShape">BHUNP 3BBB.osd\BaseShapeUNPF High</Data>
+        </Slider>
+        <Slider name="UNPFx Low" invert="false" default="0">
+            <Data name="BaseShapeUNPFx Low" target="BaseShape">BHUNP 3BBB.osd\BaseShapeUNPFx Low</Data>
+        </Slider>
+        <Slider name="UNPFx High" invert="false" default="0">
+            <Data name="BaseShapeUNPFx High" target="BaseShape">BHUNP 3BBB.osd\BaseShapeUNPFx High</Data>
+        </Slider>
+        <Slider name="MCBM Low" invert="false" default="0">
+            <Data name="BaseShapeMCBM Low" target="BaseShape">BHUNP 3BBB.osd\BaseShapeMCBM Low</Data>
+        </Slider>
+        <Slider name="MCBM High" invert="false" default="0">
+            <Data name="BaseShapeMCBM High" target="BaseShape">BHUNP 3BBB.osd\BaseShapeMCBM High</Data>
+        </Slider>
+        <Slider name="Venus Low" invert="false" default="0">
+            <Data name="BaseShapeVenus Low" target="BaseShape">BHUNP 3BBB.osd\BaseShapeVenus Low</Data>
+        </Slider>
+        <Slider name="Venus High" invert="false" default="0">
+            <Data name="BaseShapeVenus High" target="BaseShape">BHUNP 3BBB.osd\BaseShapeVenus High</Data>
+        </Slider>
+        <Slider name="Manga Low" invert="false" default="0">
+            <Data name="BaseShapeManga Low" target="BaseShape">BHUNP 3BBB.osd\BaseShapeManga Low</Data>
+        </Slider>
+        <Slider name="Manga High" invert="false" default="0">
+            <Data name="BaseShapeManga High" target="BaseShape">BHUNP 3BBB.osd\BaseShapeManga High</Data>
+        </Slider>
+        <Slider name="CHSBHC Low" invert="false" default="0">
+            <Data name="BaseShapeCHSBHC Low" target="BaseShape">BHUNP 3BBB.osd\BaseShapeCHSBHC Low</Data>
+        </Slider>
+        <Slider name="CHSBHC High" invert="false" default="0">
+            <Data name="BaseShapeCHSBHC High" target="BaseShape">BHUNP 3BBB.osd\BaseShapeCHSBHC High</Data>
+        </Slider>
+        <Slider name="Aruru6Duck Low" invert="false" default="0">
+            <Data name="BaseShapeAruru6Duck Low" target="BaseShape">BHUNP 3BBB.osd\BaseShapeAruru6Duck Low</Data>
+        </Slider>
+        <Slider name="Aruru6Duck High" invert="false" default="0">
+            <Data name="BaseShapeAruru6Duck High" target="BaseShape">BHUNP 3BBB.osd\BaseShapeAruru6Duck High</Data>
+        </Slider>
+        <Slider name="Breasts" invert="true" default="100">
+            <Data name="BaseShapeBreasts" target="BaseShape">BHUNP 3BBB.osd\BaseShapeBreasts</Data>
+        </Slider>
+        <Slider name="BreastsSmall" invert="true" default="100">
+            <Data name="BaseShapeBreastsSmall" target="BaseShape">BHUNP 3BBB.osd\BaseShapeBreastsSmall</Data>
+        </Slider>
+        <Slider name="BreastsSH" invert="false" default="0">
+            <Data name="BaseShapeBreastsSH" target="BaseShape">BHUNP 3BBB.osd\BaseShapeBreastsSH</Data>
+        </Slider>
+        <Slider name="BreastsSSH" invert="false" default="0">
+            <Data name="BaseShapeBreastsSSH" target="BaseShape">BHUNP 3BBB.osd\BaseShapeBreastsSSH</Data>
+        </Slider>
+        <Slider name="BreastsFantasy" invert="false" default="0">
+            <Data name="BaseShapeBreastsFantasy" target="BaseShape">BHUNP 3BBB.osd\BaseShapeBreastsFantasy</Data>
+        </Slider>
+        <Slider name="DoubleMelon" invert="false" default="0">
+            <Data name="BaseShapeDoubleMelon" target="BaseShape">BHUNP 3BBB.osd\BaseShapeDoubleMelon</Data>
+        </Slider>
+        <Slider name="BreastCleavage" invert="false" default="0">
+            <Data name="BaseShapeBreastCleavage" target="BaseShape">BHUNP 3BBB.osd\BaseShapeBreastCleavage</Data>
+        </Slider>
+        <Slider name="BreastFlatness" invert="false" default="0">
+            <Data name="BaseShapeBreastFlatness" target="BaseShape">BHUNP 3BBB.osd\BaseShapeBreastFlatness</Data>
+        </Slider>
+        <Slider name="BreastGravity" invert="false" default="0">
+            <Data name="BaseShapeBreastGravity" target="BaseShape">BHUNP 3BBB.osd\BaseShapeBreastGravity</Data>
+        </Slider>
+        <Slider name="PushUp" invert="false" default="0">
+            <Data name="BaseShapePushUp" target="BaseShape">BHUNP 3BBB.osd\BaseShapePushUp</Data>
+        </Slider>
+        <Slider name="BreastHeight" invert="false" default="0">
+            <Data name="BaseShapeBreastHeight" target="BaseShape">BHUNP 3BBB.osd\BaseShapeBreastHeight</Data>
+        </Slider>
+        <Slider name="BreastPerkiness" invert="false" default="0">
+            <Data name="BaseShapeBreastPerkiness" target="BaseShape">BHUNP 3BBB.osd\BaseShapeBreastPerkiness</Data>
+        </Slider>
+        <Slider name="BreastWidth" invert="false" default="0">
+            <Data name="BaseShapeBreastWidth" target="BaseShape">BHUNP 3BBB.osd\BaseShapeBreastWidth</Data>
+        </Slider>
+        <Slider name="NippleDistance" invert="true" default="100">
+            <Data name="BaseShapeNippleDistance" target="BaseShape">BHUNP 3BBB.osd\BaseShapeNippleDistance</Data>
+        </Slider>
+        <Slider name="NipplePerkiness" invert="false" default="0">
+            <Data name="BaseShapeNipplePerkiness" target="BaseShape">BHUNP 3BBB.osd\BaseShapeNipplePerkiness</Data>
+        </Slider>
+        <Slider name="NippleLength" invert="false" default="0">
+            <Data name="BaseShapeNippleLength" target="BaseShape">BHUNP 3BBB.osd\BaseShapeNippleLength</Data>
+        </Slider>
+        <Slider name="NippleSize" invert="true" default="100">
+            <Data name="BaseShapeNippleSize" target="BaseShape">BHUNP 3BBB.osd\BaseShapeNippleSize</Data>
+        </Slider>
+        <Slider name="NippleAreola" invert="false" default="0">
+            <Data name="BaseShapeNippleAreola" target="BaseShape">BHUNP 3BBB.osd\BaseShapeNippleAreola</Data>
+        </Slider>
+        <Slider name="NippleUp" invert="false" default="0">
+            <Data name="BaseShapeNippleUp" target="BaseShape">BHUNP 3BBB.osd\BaseShapeNippleUp</Data>
+        </Slider>
+        <Slider name="NippleDown" invert="false" default="0">
+            <Data name="BaseShapeNippleDown" target="BaseShape">BHUNP 3BBB.osd\BaseShapeNippleDown</Data>
+        </Slider>
+        <Slider name="NippleTip" invert="false" default="0">
+            <Data name="BaseShapeNippleTip" target="BaseShape">BHUNP 3BBB.osd\BaseShapeNippleTip</Data>
+        </Slider>
+        <Slider name="Arms" invert="true" default="100">
+            <Data name="BaseShapeArms" target="BaseShape">BHUNP 3BBB.osd\BaseShapeArms</Data>
+        </Slider>
+        <Slider name="ChubbyArms" invert="false" default="0">
+            <Data name="BaseShapeChubbyArms" target="BaseShape">BHUNP 3BBB.osd\BaseShapeChubbyArms</Data>
+        </Slider>
+        <Slider name="ShoulderSmooth" invert="false" default="0">
+            <Data name="BaseShapeShoulderSmooth" target="BaseShape">BHUNP 3BBB.osd\BaseShapeShoulderSmooth</Data>
+        </Slider>
+        <Slider name="ShoulderWidth" invert="true" default="100">
+            <Data name="BaseShapeShoulderWidth" target="BaseShape">BHUNP 3BBB.osd\BaseShapeShoulderWidth</Data>
+        </Slider>
+        <Slider name="BigTorso" invert="false" default="0">
+            <Data name="BaseShapeBigTorso" target="BaseShape">BHUNP 3BBB.osd\BaseShapeBigTorso</Data>
+        </Slider>
+        <Slider name="Waist" invert="false" default="0">
+            <Data name="BaseShapeWaist" target="BaseShape">BHUNP 3BBB.osd\BaseShapeWaist</Data>
+        </Slider>
+        <Slider name="WideWaistLine" invert="false" default="0">
+            <Data name="BaseShapeWideWaistLine" target="BaseShape">BHUNP 3BBB.osd\BaseShapeWideWaistLine</Data>
+        </Slider>
+        <Slider name="ChubbyWaist" invert="false" default="0">
+            <Data name="BaseShapeChubbyWaist" target="BaseShape">BHUNP 3BBB.osd\BaseShapeChubbyWaist</Data>
+        </Slider>
+        <Slider name="Belly" invert="false" default="0">
+            <Data name="BaseShapeBelly" target="BaseShape">BHUNP 3BBB.osd\BaseShapeBelly</Data>
+        </Slider>
+        <Slider name="BigBelly" invert="false" default="0">
+            <Data name="BaseShapeBigBelly" target="BaseShape">BHUNP 3BBB.osd\BaseShapeBigBelly</Data>
+        </Slider>
+        <Slider name="PregnancyBelly" invert="false" default="0">
+            <Data name="BaseShapePregnancyBelly" target="BaseShape">BHUNP 3BBB.osd\BaseShapePregnancyBelly</Data>
+        </Slider>
+        <Slider name="TummyTuck" invert="false" default="0">
+            <Data name="BaseShapeTummyTuck" target="BaseShape">BHUNP 3BBB.osd\BaseShapeTummyTuck</Data>
+        </Slider>
+        <Slider name="Back" invert="false" default="0">
+            <Data name="BaseShapeBack" target="BaseShape">BHUNP 3BBB.osd\BaseShapeBack</Data>
+        </Slider>
+        <Slider name="Hipbone" invert="false" default="0">
+            <Data name="BaseShapeHipbone" target="BaseShape">BHUNP 3BBB.osd\BaseShapeHipbone</Data>
+        </Slider>
+        <Slider name="Hips" invert="false" default="0">
+            <Data name="BaseShapeHips" target="BaseShape">BHUNP 3BBB.osd\BaseShapeHips</Data>
+        </Slider>
+        <Slider name="ButtCrack" invert="true" default="100">
+            <Data name="BaseShapeButtCrack" target="BaseShape">BHUNP 3BBB.osd\BaseShapeButtCrack</Data>
+        </Slider>
+        <Slider name="Butt" invert="true" default="100">
+            <Data name="BaseShapeButt" target="BaseShape">BHUNP 3BBB.osd\BaseShapeButt</Data>
+        </Slider>
+        <Slider name="ButtSmall" invert="true" default="100">
+            <Data name="BaseShapeButtSmall" target="BaseShape">BHUNP 3BBB.osd\BaseShapeButtSmall</Data>
+        </Slider>
+        <Slider name="ButtShape2" invert="false" default="0">
+            <Data name="BaseShapeButtShape2" target="BaseShape">BHUNP 3BBB.osd\BaseShapeButtShape2</Data>
+        </Slider>
+        <Slider name="BigButt" invert="false" default="0">
+            <Data name="BaseShapeBigButt" target="BaseShape">BHUNP 3BBB.osd\BaseShapeBigButt</Data>
+        </Slider>
+        <Slider name="ChubbyButt" invert="false" default="0">
+            <Data name="BaseShapeChubbyButt" target="BaseShape">BHUNP 3BBB.osd\BaseShapeChubbyButt</Data>
+        </Slider>
+        <Slider name="AppleCheeks" invert="false" default="0">
+            <Data name="BaseShapeAppleCheeks" target="BaseShape">BHUNP 3BBB.osd\BaseShapeAppleCheeks</Data>
+        </Slider>
+        <Slider name="RoundAss" invert="false" default="0">
+            <Data name="BaseShapeRoundAss" target="BaseShape">BHUNP 3BBB.osd\BaseShapeRoundAss</Data>
+        </Slider>
+        <Slider name="SlimThighs" invert="false" default="0">
+            <Data name="BaseShapeSlimThighs" target="BaseShape">BHUNP 3BBB.osd\BaseShapeSlimThighs</Data>
+        </Slider>
+        <Slider name="Thighs" invert="false" default="0">
+            <Data name="BaseShapeThighs" target="BaseShape">BHUNP 3BBB.osd\BaseShapeThighs</Data>
+        </Slider>
+        <Slider name="ChubbyLegs" invert="false" default="0">
+            <Data name="BaseShapeChubbyLegs" target="BaseShape">BHUNP 3BBB.osd\BaseShapeChubbyLegs</Data>
+        </Slider>
+        <Slider name="Legs" invert="true" default="100">
+            <Data name="BaseShapeLegs" target="BaseShape">BHUNP 3BBB.osd\BaseShapeLegs</Data>
+        </Slider>
+        <Slider name="KneeHeight" invert="false" default="0">
+            <Data name="BaseShapeKneeHeight" target="BaseShape">BHUNP 3BBB.osd\BaseShapeKneeHeight</Data>
+        </Slider>
+        <Slider name="CalfSize" invert="false" default="0">
+            <Data name="BaseShapeCalfSize" target="BaseShape">BHUNP 3BBB.osd\BaseShapeCalfSize</Data>
+        </Slider>
+        <Slider name="CalfSmooth" invert="false" default="0">
+            <Data name="BaseShapeCalfSmooth" target="BaseShape">BHUNP 3BBB.osd\BaseShapeCalfSmooth</Data>
+        </Slider>
+        <Slider name="NippleErection" invert="false" default="0">
+            <Data name="BaseShapeNippleErection" target="BaseShape">BHUNP 3BBB.osd\BaseShapeNippleErection</Data>
+        </Slider>
+        <Slider name="BreastConverge" invert="false" default="0">
+            <Data name="BaseShapeBreastConverge" target="BaseShape">BHUNP 3BBB.osd\BaseShapeBreastConverge</Data>
+        </Slider>
+        <Slider name="PussyCute" invert="false" default="0">
+            <Data name="BaseShapePussyCute" target="BaseShape">BHUNP 3BBB.osd\BaseShapePussyCute</Data>
+        </Slider>
+        <Slider name="PussyHilly" invert="false" default="0">
+            <Data name="BaseShapePussyHilly" target="BaseShape">BHUNP 3BBB.osd\BaseShapePussyHilly</Data>
+        </Slider>
+        <Slider name="7B Low" invert="false" default="0">
+            <Data name="BaseShape7B Low" target="BaseShape">BHUNP 3BBB.osd\BaseShape7B Low</Data>
+        </Slider>
+        <Slider name="Neck" invert="false" default="0" hidden="true">
+            <Data name="BaseShapeNeck" target="BaseShape">BHUNP 3BBB.osd\BaseShapeNeck</Data>
+        </Slider>
+        <Slider name="ClitorisErection" invert="false" default="0">
+            <Data name="BaseShapeClitorisErection" target="BaseShape">BHUNP 3BBB.osd\BaseShapeClitorisErection</Data>
+        </Slider>
+        <Slider name="PussyMajora" invert="false" default="0">
+            <Data name="BaseShapePussyMajora" target="BaseShape">BHUNP 3BBB.osd\BaseShapePussyMajora</Data>
+        </Slider>
+        <Slider name="7BUNP Low" invert="false" default="0">
+            <Data name="BaseShape7BUNP Low" target="BaseShape">BHUNP 3BBB.osd\BaseShape7BUNP Low</Data>
+        </Slider>
+        <Slider name="7BUNP High" invert="false" default="0">
+            <Data name="BaseShape7BUNP High" target="BaseShape">BHUNP 3BBB.osd\BaseShape7BUNP High</Data>
+        </Slider>
+        <Slider name="CNHF Low" invert="false" default="0">
+            <Data name="BaseShapeCNHF Low" target="BaseShape">BHUNP 3BBB.osd\BaseShapeCNHF Low</Data>
+        </Slider>
+        <Slider name="CNHF High" invert="false" default="0">
+            <Data name="BaseShapeCNHF High" target="BaseShape">BHUNP 3BBB.osd\BaseShapeCNHF High</Data>
+        </Slider>
+        <Slider name="CNHF Bonus Low" invert="false" default="0">
+            <Data name="BaseShapeCNHF Bonus Low" target="BaseShape">BHUNP 3BBB.osd\BaseShapeCNHF Bonus Low</Data>
+        </Slider>
+        <Slider name="CNHF Bonus High" invert="false" default="0">
+            <Data name="BaseShapeCNHF Bonus High" target="BaseShape">BHUNP 3BBB.osd\BaseShapeCNHF Bonus High</Data>
+        </Slider>
+        <Slider name="ZGGB-R2 Low" invert="false" default="0">
+            <Data name="BaseShapeZGGB-R2 Low" target="BaseShape">BHUNP 3BBB.osd\BaseShapeZGGB-R2 Low</Data>
+        </Slider>
+        <Slider name="ZGGB-R2 High" invert="false" default="0">
+            <Data name="BaseShapeZGGB-R2 High" target="BaseShape">BHUNP 3BBB.osd\BaseShapeZGGB-R2 High</Data>
+        </Slider>
+        <Slider name="PussyMinora" invert="false" default="0">
+            <Data name="BaseShapePussyMinora" target="BaseShape">BHUNP 3BBB.osd\BaseShapePussyMinora</Data>
+        </Slider>
+        <Slider name="PussyMajoraBig" invert="false" default="0">
+            <Data name="BaseShapePussyMajoraBig" target="BaseShape">BHUNP 3BBB.osd\BaseShapePussyMajoraBig</Data>
+        </Slider>
+    </SliderSet>
+</SliderSetInfo>

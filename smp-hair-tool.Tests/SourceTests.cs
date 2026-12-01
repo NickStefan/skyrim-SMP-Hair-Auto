@@ -1,0 +1,134 @@
+using System.Text;
+using Xunit;
+
+namespace SmpHairTool.Tests;
+
+/// <summary>Duplicate sources must never throw: the higher-priority copy wins and the others are marked overridden.</summary>
+public class SourceTests : IDisposable
+{
+    private readonly string _root = Path.Combine(Path.GetTempPath(), "smpha-src-" + Guid.NewGuid().ToString("N")[..8]);
+    private const string Mesh = @"meshes\actors\character\character assets\hair\testhair.nif";
+
+    public void Dispose()
+    {
+        try { Directory.Delete(_root, recursive: true); } catch (IOException) { }
+    }
+
+    /// <summary>Minimal uncompressed SSE (v105) BSA holding the given files.</summary>
+    private static void WriteBsa(string path, Dictionary<string, byte[]> files)
+    {
+        var folders = files.GroupBy(f => Path.GetDirectoryName(f.Key)!.ToLowerInvariant()).ToList();
+        using var ms = new MemoryStream();
+        using var w = new BinaryWriter(ms);
+        int folderNames = folders.Sum(g => g.Key.Length + 1), fileNames = files.Sum(f => Path.GetFileName(f.Key).Length + 1);
+        w.Write(Encoding.ASCII.GetBytes("BSA\0")); w.Write(105u); w.Write(36u); w.Write(0x3u);
+        w.Write((uint)folders.Count); w.Write((uint)files.Count); w.Write((uint)folderNames); w.Write((uint)fileNames); w.Write((ushort)1); w.Write((ushort)0);
+        foreach (var g in folders) { w.Write(0UL); w.Write((uint)g.Count()); w.Write(0u); w.Write(0UL); }
+        var offsetSlots = new List<(long Pos, byte[] Data)>();
+        foreach (var g in folders)
+        {
+            w.Write((byte)(g.Key.Length + 1)); w.Write(Encoding.ASCII.GetBytes(g.Key)); w.Write((byte)0);
+            foreach (var f in g) { w.Write(0UL); w.Write((uint)f.Value.Length); offsetSlots.Add((ms.Position, f.Value)); w.Write(0u); }
+        }
+        foreach (var g in folders) foreach (var f in g) { w.Write(Encoding.ASCII.GetBytes(Path.GetFileName(f.Key).ToLowerInvariant())); w.Write((byte)0); }
+        foreach (var (pos, data) in offsetSlots)
+        {
+            long at = ms.Position;
+            w.Write(data);
+            long end = ms.Position;
+            ms.Position = pos; w.Write((uint)at); ms.Position = end;
+        }
+        File.WriteAllBytes(path, ms.ToArray());
+    }
+
+    private string Mod(string name, bool withMeshesFolder = true)
+    {
+        string d = Path.Combine(_root, "mods", name);
+        Directory.CreateDirectory(withMeshesFolder ? Path.Combine(d, "meshes") : d);
+        return d;
+    }
+
+    [Fact]
+    public void SameNamedArchivesAndALooseCopy_ResolveByPriority_WithoutThrowing()
+    {
+        string low = Mod("A Low"), high = Mod("B High"), loose = Mod("C Loose");
+        WriteBsa(Path.Combine(low, "Vigilant.bsa"), new() { [Mesh] = [1, 2, 3] });
+        WriteBsa(Path.Combine(high, "Vigilant.bsa"), new() { [Mesh] = [4, 5, 6] });
+        string looseFile = Path.Combine(loose, Mesh);
+        Directory.CreateDirectory(Path.GetDirectoryName(looseFile)!);
+        File.WriteAllBytes(looseFile, [7, 8, 9]);
+        // MO2 modlist: top line = highest priority.
+        Directory.CreateDirectory(Path.Combine(_root, "profiles", "T"));
+        File.WriteAllLines(Path.Combine(_root, "profiles", "T", "modlist.txt"), ["+C Loose", "+B High", "+A Low"]);
+        File.WriteAllLines(Path.Combine(_root, "profiles", "T", "plugins.txt"), []);
+
+        var src = ModSource.Open(Path.Combine(_root, "mods"), "T", enabledOnly: true);
+        int added = BsaSources.Add(src, new HairMatcher([]), null, progress: false);
+        Assert.Equal(2, added);
+        Assert.Equal(src.Mods.Count, src.Mods.Select(m => m.Name).Distinct(StringComparer.OrdinalIgnoreCase).Count());
+        // The archive from the higher-priority mod ranks above the lower one, and both below every loose mod.
+        var bsas = src.Mods.Where(m => m.Name.StartsWith("[BSA]")).OrderBy(m => m.Priority).ToList();
+        Assert.Equal([1, 2, 3], File.ReadAllBytes(Path.Combine(bsas[0].Dir, Mesh)));
+        Assert.Equal([4, 5, 6], File.ReadAllBytes(Path.Combine(bsas[1].Dir, Mesh)));
+        Assert.All(bsas, b => Assert.True(b.Priority < src.Mods.Single(m => m.Name == "C Loose").Priority));
+        var report = new HairScanner(new HairMatcher([])).Scan(src, progress: false);
+        Cli.Flag(report, src, outMod: null);
+
+        var copies = report.Nifs.Where(n => n.MeshPath.Equals(Mesh, StringComparison.OrdinalIgnoreCase)).ToList();
+        Assert.Equal(3, copies.Count);
+        var winner = Assert.Single(copies, n => !n.Overridden);
+        Assert.Equal("C Loose", winner.Mod);
+        Assert.Equal(looseFile, ColliderBuilder.Winning(src, Mesh[7..]));
+    }
+
+    [Fact]
+    public void PluginWithHeadPartsSharingLowFormIdBits_IsIndexedWithoutThrowing()
+    {
+        string mod = Mod("Overrides", withMeshesFolder: true);
+        // Three records from three masters with the same low 24 bits, as an override plugin of several hair mods has.
+        var records = new[] { 0x000012CDu, 0x010012CDu, 0x020012CDu }.Select((id, i) => new EspRecord
+        {
+            Type = "HDPT", FormId = id,
+            Subs = [new("EDID", EspWriter.Z($"Hair{i}")), new("MODL", EspWriter.Z($@"Test\Hair{i}.nif"))],
+        });
+        EspWriter.Write(Path.Combine(mod, "Dup.esp"), ["A.esm", "B.esm"], records, light: true, "test", "test");
+        Directory.CreateDirectory(Path.Combine(_root, "profiles", "T"));
+        File.WriteAllLines(Path.Combine(_root, "profiles", "T", "modlist.txt"), ["+Overrides"]);
+        File.WriteAllLines(Path.Combine(_root, "profiles", "T", "plugins.txt"), ["*Dup.esp"]);
+
+        var src = ModSource.Open(Path.Combine(_root, "mods"), "T", enabledOnly: true);
+        var parts = HeadPartIndex.Build(src);
+        Assert.Equal(3, parts.Keys.Count(k => k.StartsWith(@"test\hair")));
+    }
+
+    [Fact]
+    public void SecondRunIntoTheSameOutputMod_KeepsTheFirstRunsHairsInThePlugin()
+    {
+        string mod = Mod("Hairs");
+        var records = new[] { ("HairA", @"Test\HairA.nif", 0x000801u), ("HairB", @"Test\HairB.nif", 0x000802u) }.Select(x => new EspRecord
+        {
+            Type = "HDPT", FormId = x.Item3,
+            Subs = [new("EDID", EspWriter.Z(x.Item1)), new("MODL", EspWriter.Z(x.Item2)), new("DATA", [1]), new("PNAM", BitConverter.GetBytes(3u))],
+        });
+        EspWriter.Write(Path.Combine(mod, "Hairs.esp"), [], records, light: false, "test", "test");
+        Directory.CreateDirectory(Path.Combine(_root, "profiles", "T"));
+        File.WriteAllLines(Path.Combine(_root, "profiles", "T", "modlist.txt"), ["+Hairs"]);
+        File.WriteAllLines(Path.Combine(_root, "profiles", "T", "plugins.txt"), ["*Hairs.esp"]);
+        var src = ModSource.Open(Path.Combine(_root, "mods"), "T", enabledOnly: true);
+        string outMod = Path.Combine(_root, "out");
+        Directory.CreateDirectory(outMod);
+        var head = new ColliderBuilder.ColliderNif(new EmbeddedCollider("SMPA_Head", "VirtualHeadHair", 0.02f, 0.01f), @"SMP Hair Auto\Colliders\Head.nif", true, [], 0);
+        var body = new ColliderBuilder.ColliderNif(new EmbeddedCollider("SMPA_Body", "VirtualHairCollision", 0.5f, 0.01f), @"SMP Hair Auto\Collision\Body.nif", true, [], 2);
+
+        var first = HairPlugin.Build(src, new Dictionary<string, List<ColliderBuilder.ColliderNif>> { [@"meshes\Test\HairA.nif"] = [head, body] }, outMod, [head, body]);
+        Assert.Single(first.Overridden);
+        var second = HairPlugin.Build(src, new Dictionary<string, List<ColliderBuilder.ColliderNif>> { [@"meshes\Test\HairB.nif"] = [head, body] }, outMod, [head, body]);
+
+        Assert.Equal(2, second.Overridden.Count);
+        var esp = EspFile.Read(Path.Combine(outMod, HairPlugin.PluginName), "HDPT");
+        var overrides = esp.Records.Where(r => r.Model is { } m && m.StartsWith("Test", StringComparison.OrdinalIgnoreCase)).ToList();
+        Assert.Equal(["HairA", "HairB"], overrides.Select(r => r.EditorId!).Order().ToArray());
+        // Both keep both colliders as extra parts.
+        Assert.All(overrides, r => Assert.Equal(2, r.Subs.Count(x => x.Type == "HNAM")));
+    }
+}

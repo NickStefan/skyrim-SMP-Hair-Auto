@@ -1,0 +1,26 @@
+# build output
+bin/
+obj/
+out/
+*.user
+.vs/
+
+# local data that must never be committed: converted KS hair (test fixtures), reports, debug output, conversion output
+test-fixtures/
+reports/
+debug/
+output/
+scratch/
+bsa-cache/
+
+# game assets: only the 12 BodySlide collider shapes under BodySlide/ShapeData/SMP Hair Auto are allowed
+*.nif
+!BodySlide/ShapeData/SMP Hair Auto/*/VirtualHairCollision_*.nif
+*.esp
+*.esm
+*.esl
+*.bsa
+*.dds
+*.tri
+*.hkx
+*.zip

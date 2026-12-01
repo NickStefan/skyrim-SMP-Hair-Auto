@@ -1,0 +1,398 @@
+using System.Text.RegularExpressions;
+using System.Xml.Linq;
+using nifly;
+using V = System.Numerics.Vector3;
+using M = System.Numerics.Matrix4x4;
+
+namespace SmpHairTool;
+
+/// <summary>One thing found on a converted hair.</summary>
+internal sealed class HairFinding
+{
+    public string Check { get; set; } = "";
+    /// <summary>Problem (likely flies off or tears in game), Warning (may look wrong), Info.</summary>
+    public string Severity { get; set; } = "";
+    public double Value { get; set; }
+    public string Detail { get; set; } = "";
+}
+
+internal sealed class HairCheckResult
+{
+    /// <summary>The NIF, relative to the output mod's meshes folder.</summary>
+    public string Nif { get; set; } = "";
+    /// <summary>Worst severity: Problem, Warning, Info or OK.</summary>
+    public string Severity { get; set; } = "OK";
+    public List<HairFinding> Findings { get; set; } = [];
+    public string? Error { get; set; }
+    /// <summary>The hair's hairline copy (same rig), checked with it and not listed apart; null if none.</summary>
+    public string? Hairline { get; set; }
+}
+
+/// <summary>
+/// Read-only inspection of converted hair in an output mod, from its files alone (NIFs, XMLs, the head and neck collider NIF and
+/// the plugin): flags what can make a hair fly off, tear or sag in game. Nothing is written into the output mod.
+/// </summary>
+internal static class HairCheck
+{
+    /// <summary>A rope whose first bone has at least this share of its moving hair inside the head collider is pushed out every frame.</summary>
+    public const float RopeInsideShare = 0.10f;
+    /// <summary>At least this share of all moving hair inside the head collider.</summary>
+    public const float MovingInsideShare = 0.05f;
+    /// <summary>Hair this close behind the collider's surface counts as inside (deeper lies past its open neck end).</summary>
+    public const float InsideDepth = 1.0f;
+    /// <summary>Head-rigid hair below the neck joint: at least this many vertices ...</summary>
+    public const int RigidBelowNeck = 100;
+    /// <summary>... moving at least this far (mean, units) when the head turns 30 degrees.</summary>
+    public const float RigidTurnMove = 2f;
+    /// <summary>
+    /// A piece of hair whose centre lies this far from the chain it moves with (units): Problem when it hangs on the other side
+    /// of the head (front vs back) from the chain, else Warning; <see cref="FarPieceWarn"/>: Warning.
+    /// </summary>
+    public const float FarPiece = 15f, FarPieceWarn = 12f;
+    /// <summary>Short-hair chains without a spring: tip sag at the swing limit above this (units).</summary>
+    public const float Sag = 3f;
+    /// <summary>Angular limits wider than this (radians) let tips swing through the colliders.</summary>
+    public const float WideLimit = 0.5f;
+
+    private static readonly Regex StrandBone = new(@" L\d+-\d+$");
+    private static readonly Regex Numbered = new(@"^(.*) (\d+)$");
+
+    private sealed class Collider
+    {
+        public required V[] P { get; init; }
+        public required int[] T { get; init; }
+        public float Sign { get; init; }
+        /// <summary>The neck joint in head space (null when the collider NIF has no neck node).</summary>
+        public V? Neck { get; init; }
+    }
+
+    public static List<HairCheckResult> Run(string outMod, int workers, Action<HairCheckResult, int, int>? onEach = null)
+    {
+        string meshes = Path.Combine(outMod, "meshes");
+        if (!Directory.Exists(meshes)) throw new DirectoryNotFoundException($"No meshes folder in {outMod}");
+        var col = LoadCollider(Path.Combine(meshes, "SMP Hair Auto", "Colliders", ColliderBuilder.HeadShape + ".nif"));
+        var edids = EditorIds(Path.Combine(outMod, HairPlugin.PluginName));
+        var files = Directory.EnumerateFiles(meshes, "*.nif", SearchOption.AllDirectories)
+            .Where(f => !Path.GetRelativePath(meshes, f).StartsWith("SMP Hair Auto" + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
+            .Where(f => File.Exists(XmlOf(f)))
+            .OrderBy(f => f, StringComparer.OrdinalIgnoreCase).ToList();
+        // A hairline that is a copy of its hair (same physics bones in its XML, as the converter rigs KS-style "<name>Hl.nif"
+        // companions) is reported with the hair, not on a line of its own.
+        var byPath = files.ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var hairlineOf = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var f in files)
+        {
+            string name = Path.GetFileNameWithoutExtension(f);
+            if (!name.EndsWith("hl", StringComparison.OrdinalIgnoreCase) || name.Length <= 2) continue;
+            string main = Path.Combine(Path.GetDirectoryName(f)!, name[..^2] + ".nif");
+            if (byPath.Contains(main) && Bones(XmlOf(f)).SetEquals(Bones(XmlOf(main)))) hairlineOf[main] = f;
+        }
+        files = files.Where(f => !hairlineOf.ContainsValue(f)).ToList();
+        var results = new HairCheckResult[files.Count];
+        int done = 0;
+        var io = new object();
+        Parallel.For(0, files.Count, new ParallelOptions { MaxDegreeOfParallelism = Math.Max(1, workers) }, i =>
+        {
+            var r = new HairCheckResult
+            {
+                Nif = Path.GetRelativePath(meshes, files[i]),
+                Hairline = hairlineOf.TryGetValue(files[i], out var hl) ? Path.GetRelativePath(meshes, hl) : null,
+            };
+            try { Inspect(files[i], r, col, edids); }
+            catch (Exception ex) when (ex is IOException or InvalidOperationException or System.Xml.XmlException or FormatException or ArgumentException or NullReferenceException)
+            { r.Error = ex.Message; r.Findings.Add(new HairFinding { Check = "read", Severity = "Problem", Detail = $"could not be read: {ex.Message}" }); }
+            r.Severity = r.Findings.Select(f => f.Severity).OrderBy(Rank).FirstOrDefault() ?? "OK";
+            results[i] = r;
+            lock (io) onEach?.Invoke(r, ++done, files.Count);
+        });
+        return results.OrderBy(r => Rank(r.Severity)).ThenBy(r => r.Nif, StringComparer.OrdinalIgnoreCase).ToList();
+    }
+
+    /// <summary>Bones an SMP XML declares.</summary>
+    private static HashSet<string> Bones(string xml)
+    {
+        try { return XDocument.Load(xml).Root?.Elements("bone").Select(b => (string?)b.Attribute("name") ?? "").ToHashSet() ?? []; }
+        catch (System.Xml.XmlException) { return []; }
+    }
+
+    public static int Rank(string severity) => severity switch { "Problem" => 0, "Warning" => 1, "Info" => 2, _ => 3 };
+
+    private static string XmlOf(string nif) => Path.Combine(Path.GetDirectoryName(nif)!, "XML", Path.GetFileNameWithoutExtension(nif) + ".xml");
+
+    private static Dictionary<string, HashSet<string>> EditorIds(string esp)
+    {
+        var map = new Dictionary<string, HashSet<string>>(StringComparer.OrdinalIgnoreCase);
+        if (!File.Exists(esp)) return map;
+        foreach (var r in EspFile.Read(esp, "HDPT").Records)
+            if (r.Model != null && r.EditorId != null)
+            {
+                var k = HeadPartIndex.Norm(r.Model);
+                if (!map.TryGetValue(k, out var s)) map[k] = s = new(StringComparer.OrdinalIgnoreCase);
+                s.Add(r.EditorId);
+            }
+        return map;
+    }
+
+    private static Collider? LoadCollider(string path)
+    {
+        if (!File.Exists(path)) return null;
+        using var nif = Nif.Load(path);
+        using var shapes = nif.GetShapes();
+        if (shapes.Count == 0) return null;
+        var p = Nif.HeadSpaceVerts(nif, shapes[0]);
+        using var tv = new vectorTriangle();
+        shapes[0].GetTriangles(tv);
+        var t = new int[tv.Count * 3];
+        for (int i = 0; i < tv.Count; i++) using (var x = tv[i]) { t[3 * i] = x.p1; t[3 * i + 1] = x.p2; t[3 * i + 2] = x.p3; }
+        foreach (var s in shapes) s.Dispose();
+        var centre = p.Aggregate(V.Zero, (a, b) => a + b) / p.Length;
+        int outward = 0;
+        for (int k = 0; k + 2 < t.Length; k += 3)
+            if (V.Dot(V.Cross(p[t[k + 1]] - p[t[k]], p[t[k + 2]] - p[t[k]]), p[t[k]] - centre) > 0) outward++;
+        // The neck joint: the collider carries the skeleton chain from the load order (NPC .. Neck, Head).
+        var nodes = Nif.Nodes(nif).ToDictionary(n => n.Name);
+        M Global(string name)
+        {
+            var m = M.Identity;
+            for (string? x = name; x != null && nodes.TryGetValue(x, out var nd); x = nd.Parent) m = m * StressTest.ToMatrix(nd.Local);
+            return m;
+        }
+        V? neck = null;
+        if (nodes.ContainsKey(ColliderBuilder.NeckBone) && nodes.ContainsKey(Nif.HeadBone) && M.Invert(Global(Nif.HeadBone), out var inv))
+            neck = V.Transform(V.Zero, Global(ColliderBuilder.NeckBone) * inv);
+        return new Collider { P = p, T = t, Sign = 2 * outward >= t.Length / 3 ? 1 : -1, Neck = neck };
+    }
+
+    private static void Inspect(string file, HairCheckResult res, Collider? col, Dictionary<string, HashSet<string>> edids)
+    {
+        void Add(string check, string sev, double value, string detail) =>
+            res.Findings.Add(new HairFinding { Check = check, Severity = sev, Value = Math.Round(value, 2), Detail = detail });
+
+        // XML: declared bones, kinematic ones (declared before bone-default), links, limits, springs, shape names.
+        var xml = XDocument.Load(XmlOf(file)).Root ?? throw new InvalidOperationException("empty XML");
+        var declared = new HashSet<string>();
+        var kinematic = new HashSet<string>();
+        bool defaults = false;
+        foreach (var e in xml.Elements())
+        {
+            if (e.Name == "bone-default") defaults = true;
+            else if (e.Name == "bone") { string b = (string)e.Attribute("name")!; declared.Add(b); if (!defaults) kinematic.Add(b); }
+        }
+        var links = xml.Descendants("generic-constraint").Select(c => ((string)c.Attribute("bodyA")!, (string)c.Attribute("bodyB")!)).ToList();
+        var chainDefaults = xml.Elements("generic-constraint-default")
+            .Select(d => (Swing: (float)d.Element("angularUpperLimit")!.Attribute("x")!, Stiff: (float)d.Element("angularStiffness")!.Attribute("x")!,
+                          Lin: (float)d.Element("linearUpperLimit")!.Attribute("x")!))
+            .Where(d => d.Lin == 0).ToList();
+        float maxSwing = chainDefaults.Select(d => d.Swing).DefaultIfEmpty(0).Max();
+        bool spring = chainDefaults.Any(d => d.Stiff > 0);
+        var shapesInXml = xml.Elements("per-vertex-shape").Select(e => (string)e.Attribute("name")!).ToList();
+
+        // (2) every dynamic bone reaches a kinematic one through the constraints
+        var adj = new Dictionary<string, List<string>>();
+        foreach (var (a, b) in links)
+        {
+            (adj.TryGetValue(a, out var la) ? la : adj[a] = []).Add(b);
+            (adj.TryGetValue(b, out var lb) ? lb : adj[b] = []).Add(a);
+        }
+        var loose = declared.Where(b => !kinematic.Contains(b)).Where(b =>
+        {
+            var seen = new HashSet<string> { b };
+            var st = new Stack<string>();
+            st.Push(b);
+            while (st.Count > 0)
+            {
+                var x = st.Pop();
+                if (kinematic.Contains(x)) return false;
+                foreach (var y in adj.GetValueOrDefault(x) ?? []) if (seen.Add(y)) st.Push(y);
+            }
+            return true;
+        }).ToList();
+        if (loose.Count > 0) Add("2 bones", "Problem", loose.Count, $"{loose.Count} physics bone(s) not linked to the head or body: {string.Join(", ", loose.Take(3))}");
+        if (maxSwing > WideLimit) Add("6 XML", "Warning", maxSwing, $"links may swing {maxSwing:0.##} rad (over {WideLimit}): tips can pass through the colliders");
+
+        using var nif = Nif.Load(file);
+        using var shapes = nif.GetShapes();
+        var nodes = Nif.Nodes(nif).ToDictionary(n => n.Name);
+        V Joint(string bone)
+        {
+            var p = V.Zero;
+            for (string? x = bone; x != null && x != Nif.HeadBone && nodes.TryGetValue(x, out var nd); x = nd.Parent)
+                using (var tr = nd.Local.translation) p += new V(tr.x, tr.y, tr.z);
+            return p;
+        }
+        var children = nodes.Values.Where(n => n.Parent != null).GroupBy(n => n.Parent!).ToDictionary(g => g.Key, g => g.First().Name);
+        float neckZ = col?.Neck?.Z ?? float.NaN;
+        var neckJ = col?.Neck ?? V.Zero;
+        var turn = M.CreateTranslation(-neckJ) * M.CreateRotationZ(MathF.PI / 6) * M.CreateTranslation(neckJ);
+
+        var skinBones = new HashSet<string>();
+        int moving = 0, inside = 0, badSum = 0, influences = 0, badVerts = 0, rigid = 0;
+        float rigidMove = 0, worstRope = 0, worstPiece = 0, worstCross = 0;
+        string worstRopeName = "", worstPieceChain = "", crossChain = "";
+        int farPieces = 0;
+        bool anyStrand = false;
+        float sag = 0;
+        foreach (var s in shapes)
+            using (s)
+            {
+                if (!s.IsSkinned()) continue;
+                var names = Nif.BoneNames(nif, s);
+                foreach (var b in names) skinBones.Add(b);
+                if (!names.Any(b => b.StartsWith("SMPA"))) continue;
+                var hv = Nif.HeadSpaceVerts(nif, s);
+                var wl = Nif.Weights(nif, s);
+                bool Phys(int bone) => bone < names.Count && names[bone].StartsWith("SMPA");
+                var phys = wl.Select(l => l.Where(x => Phys(x.Bone)).Sum(x => x.W)).ToArray();
+                var head = wl.Select(l => l.Where(x => x.Bone < names.Count && names[x.Bone] == Nif.HeadBone).Sum(x => x.W)).ToArray();
+                for (int i = 0; i < hv.Length; i++)
+                {
+                    if (!float.IsFinite(hv[i].X) || !float.IsFinite(hv[i].Y) || !float.IsFinite(hv[i].Z) || hv[i].Length() > 500) badVerts++;
+                    if (wl[i].Count > 4) influences++;
+                    if (MathF.Abs(wl[i].Sum(x => x.W) - 1) > 0.01f) badSum++;
+                }
+                string Dom(int i) => names[wl[i].Where(x => Phys(x.Bone)).MaxBy(x => x.W).Bone];
+                var mv = Enumerable.Range(0, hv.Length).Where(i => phys[i] > 0.3f).ToArray();
+
+                // (1) moving hair inside the head collider
+                if (col != null)
+                {
+                    var ins = new bool[hv.Length];
+                    Parallel.ForEach(mv, i => ins[i] = Inside(col, hv[i]));
+                    moving += mv.Length;
+                    inside += mv.Count(i => ins[i]);
+                    foreach (var g in mv.GroupBy(Dom).Where(g => g.Key.EndsWith(" Rope 1")))
+                    {
+                        float sh = g.Count(i => ins[i]) / (float)g.Count();
+                        if (sh > worstRope) { worstRope = sh; worstRopeName = g.Key; }
+                    }
+                }
+
+                // (3) hair held rigidly by the head below the neck joint: swings through the neck and shoulders as the head turns
+                if (!float.IsNaN(neckZ))
+                {
+                    var st3 = Enumerable.Range(0, hv.Length).Where(i => phys[i] < 0.05f && head[i] > 0.5f && hv[i].Z < neckZ).ToArray();
+                    if (st3.Length > 0)
+                    {
+                        rigid += st3.Length;
+                        rigidMove = MathF.Max(rigidMove, st3.Average(i => (V.Transform(hv[i], turn) - hv[i]).Length() * head[i]));
+                    }
+                }
+
+                // (4) a separate piece (long hair and rope rigs) whose centre is far from the chain it moves with
+                using (var tv = new vectorTriangle())
+                {
+                    s.GetTriangles(tv);
+                    var par = Enumerable.Range(0, hv.Length).ToArray();
+                    int F(int x) { while (par[x] != x) x = par[x] = par[par[x]]; return x; }
+                    foreach (var t in tv) using (t) { par[F(t.p2)] = F(t.p1); par[F(t.p3)] = F(t.p1); }
+                    foreach (var pc in Enumerable.Range(0, hv.Length).Where(i => phys[i] > 0.5f).GroupBy(F).Where(g => g.Count() >= 20))
+                    {
+                        string b = Dom(pc.First());
+                        if (StrandBone.IsMatch(b) || Numbered.Match(b) is not { Success: true } m) continue;
+                        string chain = m.Groups[1].Value;
+                        var js = nodes.Keys.Select(k => Numbered.Match(k)).Where(x => x.Success && x.Groups[1].Value == chain)
+                            .OrderBy(x => int.Parse(x.Groups[2].Value)).Select(x => Joint(x.Value)).ToList();
+                        if (js.Count == 0) continue;
+                        var c = pc.Aggregate(V.Zero, (a, i) => a + hv[i]) / pc.Count();
+                        float d = js.Count == 1 ? V.Distance(c, js[0]) : Enumerable.Range(0, js.Count - 1).Min(k => SegDist(c, js[k], js[k + 1]));
+                        if (d > worstPiece) { worstPiece = d; worstPieceChain = chain; }
+                        if (d > FarPiece) farPieces++;
+                        // On the other side of the head from its chain (a front lock on the back's chain): it can only follow
+                        // that chain around the head.
+                        float chainY = js.Average(j => j.Y);
+                        if (d > FarPiece && (c.Y > RegionRigger.FrontY) != (chainY > RegionRigger.FrontY) && d > worstCross) { worstCross = d; crossChain = chain; }
+                    }
+                }
+
+                // (5) short-hair chains (one per strand) with no spring: how far a tip sags when its first link rests at the limit
+                foreach (var root in names.Where(b => b.EndsWith("-1") && StrandBone.IsMatch(b)))
+                {
+                    anyStrand = true;
+                    if (spring) continue;
+                    float len = 4f;
+                    for (string? x = root; x != null && children.TryGetValue(x, out var ch); x = ch) len += V.Distance(Joint(x), Joint(ch));
+                    sag = MathF.Max(sag, len * MathF.Sin(maxSwing));
+                }
+            }
+
+        // (1)
+        if (col == null) Add("1 collider", "Info", 0, "no head collider in the output mod: collider checks skipped");
+        else
+        {
+            if (worstRope >= RopeInsideShare)
+                Add("1 inside head", "Problem", worstRope, $"{worstRopeName}: {worstRope:P0} of its moving hair starts inside the head collider (pushed out every frame: the rope can fly up)");
+            // Short hair lies on the scalp: some of it near the roots always starts inside the inflated head collider and is only
+            // nudged outward (a slight puff), so for short hair this is Info.
+            bool shortHair = anyStrand && !declared.Any(b => b.StartsWith("SMPA") && !StrandBone.IsMatch(b));
+            if (moving > 0 && inside >= MovingInsideShare * moving)
+                Add("1 inside head", shortHair ? "Info" : "Warning", inside / (double)moving,
+                    $"{inside} of {moving} moving vertices ({inside / (double)moving:P1}) start inside the head collider" + (shortHair ? " (short hair near the roots: nudged outward)" : ""));
+        }
+        // (2)
+        var undeclared = skinBones.Where(b => !declared.Contains(b)).ToList();
+        if (undeclared.Count > 0) Add("2 bones", "Problem", undeclared.Count, $"skinned to bones the XML does not declare: {string.Join(", ", undeclared.Take(3))}");
+        if (badSum > 0) Add("2 weights", "Problem", badSum, $"{badSum} vertices whose weights do not add up to 1");
+        // (3)
+        foreach (var (a, b) in links.Where(l => l.Item1.EndsWith(" Rope 1") && l.Item2 == Nif.HeadBone))
+            if (!float.IsNaN(neckZ) && Joint(a).Z < neckZ)
+                Add("3 below neck", "Problem", Joint(a).Z, $"{a} hangs from the head but starts {neckZ - Joint(a).Z:0.0} units below the neck joint: it swings through the neck and shoulders when the head turns");
+        if (rigid >= RigidBelowNeck && rigidMove > RigidTurnMove)
+            Add("3 below neck", "Warning", rigidMove, $"{rigid} vertices below the neck joint move rigidly with the head ({rigidMove:0.0} units on a 30° head turn)");
+        // (4)
+        if (worstCross > 0) Add("4 far piece", "Problem", worstCross, $"a piece of hair on the other side of the head from its chain '{crossChain}' ({worstCross:0.0} units away) can only follow that chain: it hangs stiffly or stretches");
+        // On its own side of the head a wide sheet's outer pieces are far from the chain by design (one chain per region): Info.
+        else if (worstPiece > FarPieceWarn) Add("4 far piece", "Info", worstPiece, $"{farPieces} piece(s) of hair move with the chain '{worstPieceChain}' up to {worstPiece:0.0} units away (a wide sheet on one chain)");
+        // (5)
+        if (anyStrand && !spring && sag > Sag)
+            Add("5 sag", "Warning", sag, $"short-hair chains have no spring back to their shape: tips can sag up to {sag:0.0} units under gravity");
+        // (6) FSMP finds a head part's geometry by its editor ID
+        string rel = HeadPartIndex.Norm(Path.Combine("meshes", res.Nif));
+        if (edids.TryGetValue(rel, out var ed) && !ed.Any(shapesInXml.Contains))
+            Add("6 XML", "Problem", 0, $"no physics shape is named after the head part ({string.Join(", ", ed)}): SMP will not move it");
+        // (7)
+        if (influences > 0) Add("7 NIF", "Problem", influences, $"{influences} vertices with more than 4 bone influences");
+        if (badVerts > 0) Add("7 NIF", "Problem", badVerts, $"{badVerts} vertices with invalid or huge positions");
+    }
+
+    private static bool Inside(Collider c, V p)
+    {
+        float best = float.MaxValue;
+        int bk = 0;
+        V q = default;
+        for (int k = 0; k + 2 < c.T.Length; k += 3)
+        {
+            var x = Closest(p, c.P[c.T[k]], c.P[c.T[k + 1]], c.P[c.T[k + 2]]);
+            float d = V.DistanceSquared(p, x);
+            if (d < best) { best = d; bk = k; q = x; }
+        }
+        var n = V.Cross(c.P[c.T[bk + 1]] - c.P[c.T[bk]], c.P[c.T[bk + 2]] - c.P[c.T[bk]]) * c.Sign;
+        return MathF.Sqrt(best) < InsideDepth && V.Dot(p - q, n) < 0;
+    }
+
+    private static float SegDist(V p, V a, V b)
+    {
+        var ab = b - a;
+        float t = ab.LengthSquared() < 1e-6f ? 0 : Math.Clamp(V.Dot(p - a, ab) / ab.LengthSquared(), 0, 1);
+        return V.Distance(p, a + ab * t);
+    }
+
+    /// <summary>Closest point to p on triangle abc (Ericson, Real-Time Collision Detection 5.1.5).</summary>
+    private static V Closest(V p, V a, V b, V c)
+    {
+        var ab = b - a; var ac = c - a; var ap = p - a;
+        float d1 = V.Dot(ab, ap), d2 = V.Dot(ac, ap);
+        if (d1 <= 0 && d2 <= 0) return a;
+        var bp = p - b; float d3 = V.Dot(ab, bp), d4 = V.Dot(ac, bp);
+        if (d3 >= 0 && d4 <= d3) return b;
+        float vc = d1 * d4 - d3 * d2;
+        if (vc <= 0 && d1 >= 0 && d3 <= 0) return a + ab * (d1 / (d1 - d3));
+        var cp = p - c; float d5 = V.Dot(ab, cp), d6 = V.Dot(ac, cp);
+        if (d6 >= 0 && d5 <= d6) return c;
+        float vb = d5 * d2 - d1 * d6;
+        if (vb <= 0 && d2 >= 0 && d6 <= 0) return a + ac * (d2 / (d2 - d6));
+        float va = d3 * d6 - d5 * d4;
+        if (va <= 0 && d4 - d3 >= 0 && d5 - d6 >= 0) return b + (c - b) * ((d4 - d3) / (d4 - d3 + (d5 - d6)));
+        float den = 1 / (va + vb + vc);
+        return a + ab * (vb * den) + ac * (vc * den);
+    }
+}
