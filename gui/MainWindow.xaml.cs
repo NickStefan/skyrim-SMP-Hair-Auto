@@ -57,6 +57,7 @@ public partial class MainWindow : Window
         SkseXml.IsChecked = _settings.SkseXml;
         UseAllCores.IsChecked = _settings.UseAllCores;
         ConvertShort.IsChecked = _settings.ConvertShortHairs;
+        NpcFaces.IsChecked = _settings.NpcFaces;
         DetectedText.Text = _mo2 != null
             ? $"Started from Mod Organizer 2 ({_mo2.BaseDir}). Hair is read from the mods folder (enabled mods of the profile) plus the game's BSA archives; nothing in your mods is changed. Put the output mod folder inside the mods folder and enable it in MO2 (and SMP Hair Auto.esp) after converting."
             : "Not started from MO2: pick your MO2 mods folder, or a Data folder (Vortex deploys into the game's Data folder).";
@@ -359,6 +360,7 @@ public partial class MainWindow : Window
             args.Add("--no-short-hair"); args.Add("--always-convert"); args.Add(always);
             Append("Short hairs are skipped (tick \"Convert short hairs\" to convert them); hairs you moved to Include by hand are converted.");
         }
+        if (NpcFaces.IsChecked != true) args.Add("--no-npc-faces");
         if (UseAllCores.IsChecked == true)
         {
             args.Add("--parallel");
@@ -394,6 +396,17 @@ public partial class MainWindow : Window
                 string bones = ev.TryGetProperty("Bones", out var b) && b.ValueKind == JsonValueKind.Number ? $", {b.GetInt32()} bones" : "";
                 string xsd = ev.TryGetProperty("XsdValid", out var x) && x.ValueKind == JsonValueKind.False ? ", XML INVALID" : "";
                 Find(ev.GetProperty("Hair").GetString())?.SetResult(status == "converted" ? $"converted{bones}{xsd}" : $"{status}: {detail}");
+                break;
+            case "npc-start":
+                Progress.Value = 0; Progress.Maximum = Math.Max(1, ev.GetProperty("Total").GetInt32());
+                Append($"Patching NPC faces: {ev.GetProperty("Total").GetInt32()} NPCs wear a converted hair.");
+                break;
+            case "npc":
+                Progress.Value = ev.GetProperty("Index").GetInt32();
+                ProgressText.Text = $"NPC {ev.GetProperty("Index").GetInt32()} / {ev.GetProperty("Total").GetInt32()}  {ev.GetProperty("Npc").GetString()}";
+                break;
+            case "npc-done":
+                Append($"NPC faces: {ev.GetProperty("Patched").GetInt32()} patched, {ev.GetProperty("Skipped").GetInt32()} skipped, {ev.GetProperty("Errors").GetInt32()} errors (details in the npc-faces report). Put the output mod BELOW your NPC/hair mods.");
                 break;
             case "cancelled":
                 Append("Cancelled: the hairs converted so far are kept, and the plugin was written for them.");
@@ -541,6 +554,7 @@ public partial class MainWindow : Window
         _settings.SkseXml = SkseXml.IsChecked == true;
         _settings.UseAllCores = UseAllCores.IsChecked == true;
         _settings.ConvertShortHairs = ConvertShort.IsChecked == true;
+        _settings.NpcFaces = NpcFaces.IsChecked == true;
         try { _settings.Save(); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Append($"Could not save settings: {ex.Message}"); }
     }
 

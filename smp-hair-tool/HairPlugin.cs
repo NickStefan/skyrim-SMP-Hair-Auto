@@ -10,7 +10,7 @@ internal static class HairPlugin
     public const string PluginName = "SMP Hair Auto.esp";
 
     /// <summary>Base game masters the game loads before plugins.txt (not listed there).</summary>
-    private static readonly string[] Implicit = ["Skyrim.esm", "Update.esm", "Dawnguard.esm", "HearthFires.esm", "Dragonborn.esm"];
+    internal static readonly string[] Implicit = ["Skyrim.esm", "Update.esm", "Dawnguard.esm", "HearthFires.esm", "Dragonborn.esm"];
 
     /// <summary>HDPT subrecords that hold form IDs (and so need remapping to this plugin's masters).</summary>
     private static readonly HashSet<string> FormIdSubs = ["HNAM", "TNAM", "CNAM", "RNAM"];
@@ -22,11 +22,14 @@ internal static class HairPlugin
 
     public sealed record Result(string Path, List<string> Overridden, List<string> Notes);
 
+
     /// <param name="hairs">Converted main hair mesh path (meshes\...) -> the collider head parts to attach to it.</param>
     /// <param name="available">Every collider head part of this setup, to resolve the colliders of hairs kept from an
     /// earlier run's plugin.</param>
+    /// <param name="npcSafe">Hair records (origin plugin lower-case, local form ID) worn by NPCs whose baked faces this tool patched to
+    /// match (see <see cref="NpcFaces"/>): they get the colliders too. Every other hair an NPC wears stays untouched.</param>
     public static Result Build(ModSource src, IReadOnlyDictionary<string, List<ColliderBuilder.ColliderNif>> hairs, string outMod,
-        IReadOnlyList<ColliderBuilder.ColliderNif>? available = null)
+        IReadOnlyList<ColliderBuilder.ColliderNif>? available = null, IReadOnlySet<(string, uint)>? npcSafe = null)
     {
         var notes = new List<string>();
         var order = LoadOrder(src);
@@ -37,22 +40,48 @@ internal static class HairPlugin
 
         // Winning version of every HDPT record, keyed by (origin plugin, local form ID).
         var winning = new Dictionary<(string, uint), (EspRecord Rec, EspFile File)>();
+        // Head parts any NPC wears (NPC_ PNAM, keyed like winning): NPC faces are pre-baked (FaceGen), and an extra part added
+        // to a head part an NPC wears makes the game build that NPC's head at runtime instead (dark face, hair textures lost).
+        var npcWorn = new HashSet<(string, uint)>();
         // The base game masters are always loaded, even though plugins.txt does not list them (vanilla hair lives there).
         foreach (var name in Implicit.Concat(order).Distinct(StringComparer.OrdinalIgnoreCase).Where(n => !n.Equals(PluginName, StringComparison.OrdinalIgnoreCase)))
         {
             if (!files.TryGetValue(name, out var pluginPath)) continue;
             EspFile f;
-            try { f = EspFile.Read(pluginPath, "HDPT"); }
+            try { f = EspFile.Read(pluginPath, "HDPT", "NPC_"); }
             catch (Exception ex) when (ex is IOException or InvalidDataException or EndOfStreamException) { notes.Add($"could not read {name}: {ex.Message}"); continue; }
             foreach (var r in f.Records)
-                winning[(f.Owner(r.FormId).ToLowerInvariant(), r.FormId & 0xFFFFFF)] = (r, f);
+            {
+                if (r.Type == "HDPT") winning[(f.Owner(r.FormId).ToLowerInvariant(), r.FormId & 0xFFFFFF)] = (r, f);
+                else foreach (var s in r.Subs.Where(s => s.Type == "PNAM" && s.Data.Length == 4)) npcWorn.Add((f.Owner(s.U32).ToLowerInvariant(), s.U32 & 0xFFFFFF));
+            }
         }
 
-        var targets = winning
+        // Extra parts of a worn head part (a hairline) are worn too: adding colliders to one makes the NPC's head build at runtime as well.
+        var wornExtras = new HashSet<(string, uint)>();
+        foreach (var key in npcWorn)
+            if (winning.TryGetValue(key, out var w))
+                foreach (var s in w.Rec.Subs.Where(s => s.Type == "HNAM" && s.Data.Length == 4))
+                    wornExtras.Add((w.File.Owner(s.U32).ToLowerInvariant(), s.U32 & 0xFFFFFF));
+        var matching = winning
             .Where(kv => kv.Value.Rec.Model is { } m && wanted.ContainsKey(HeadPartIndex.Norm(m)))
             .OrderBy(kv => kv.Key.Item1).ThenBy(kv => kv.Key.Item2)
             .ToList();
-
+        // Hairs an NPC wears are left alone (no override, no colliders): their meshes still get physics on the player.
+        // ...unless every NPC wearing one has a baked face patched to match (npcSafe).
+        bool Left(KeyValuePair<(string, uint), (EspRecord Rec, EspFile File)> kv) =>
+            wornExtras.Contains(kv.Key) || (npcWorn.Contains(kv.Key) && npcSafe?.Contains(kv.Key) != true);
+        var skipped = matching.Where(Left).ToList();
+        var targets = matching.Where(kv => !Left(kv)).ToList();
+        var asExtra = skipped.Where(kv => wornExtras.Contains(kv.Key)).ToList();
+        var asWorn = skipped.Except(asExtra).ToList();
+        string Names(List<KeyValuePair<(string, uint), (EspRecord Rec, EspFile File)>> l) =>
+            string.Join(", ", l.Take(8).Select(kv => kv.Value.Rec.EditorId)) + (l.Count > 8 ? ", ..." : "");
+        if (asWorn.Count > 0)
+            notes.Add($"{asWorn.Count} converted hair(s) are worn by NPCs whose faces were not patched: no colliders added to them, so NPC faces stay as baked " +
+                      $"(their physics works on your character, without collision): {Names(asWorn)}");
+        if (asExtra.Count > 0)
+            notes.Add($"{asExtra.Count} converted head part(s) are extra parts of a head part NPCs wear: no colliders added to them (an NPC's baked face lists exactly its own parts): {Names(asExtra)}");
         // Masters: Skyrim.esm (form list), each record's origin, and every plugin its form IDs point into.
         var needed = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "Skyrim.esm" };
         foreach (var (key, (rec, file)) in targets)
@@ -116,9 +145,7 @@ internal static class HairPlugin
             // unisex hair (a hair flagged neither way counts as female). Female-only colliders (the body) stay as they were.
             var data = rec.Subs.FirstOrDefault(s => s.Type == "DATA");
             byte sex = data is { Data.Length: > 0 } ? data.Data[0] : (byte)0;
-            bool male = (sex & Male) != 0, female = (sex & Female) != 0 || !male;
-            var mine = wanted[HeadPartIndex.Norm(rec.Model!)].SelectMany(c => c.FemaleOnly ? [colliderIds[c.MeshRel]]
-                : (female ? new[] { colliderIds[c.MeshRel] } : []).Concat(male ? [maleIds[c.MeshRel]] : [])).Distinct();
+            var mine = ExtrasFor(sex, wanted[HeadPartIndex.Norm(rec.Model!)]).Select(e => e.Male ? maleIds[e.Collider.MeshRel] : colliderIds[e.Collider.MeshRel]).Distinct();
             subs.InsertRange(at, mine.Where(id => !existing.Contains(id)).Select(id => new Subrecord("HNAM", BitConverter.GetBytes(id))));
             records.Add(new EspRecord
             {
@@ -134,6 +161,23 @@ internal static class HairPlugin
         EspWriter.Write(path, masters, records, light: true, "smp-hair-tool",
             "SMP physics for converted hair: adds generated body/head colliders as extra head parts.");
         return new Result(path, overridden, notes);
+    }
+
+    /// <summary>
+    /// The collider head parts a hair record with the given sex flags (DATA byte) gets, in order: female (or unknown) hair the female
+    /// part, male hair the male part, unisex hair both; a female-only collider (the body) always its single part.
+    /// </summary>
+    public static List<(ColliderBuilder.ColliderNif Collider, bool Male)> ExtrasFor(byte sex, IEnumerable<ColliderBuilder.ColliderNif> colliders)
+    {
+        bool male = (sex & Male) != 0, female = (sex & Female) != 0 || !male;
+        var r = new List<(ColliderBuilder.ColliderNif, bool)>();
+        foreach (var c in colliders)
+        {
+            if (c.FemaleOnly) { r.Add((c, false)); continue; }
+            if (female) r.Add((c, false));
+            if (male) r.Add((c, true));
+        }
+        return r;
     }
 
     /// <summary>Active plugins in load order (plugins.txt order; '*' marks active).</summary>

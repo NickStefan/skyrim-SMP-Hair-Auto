@@ -41,6 +41,8 @@ public sealed class Settings
     public bool StressTest { get; set; }
     public bool SkseXml { get; set; }
     public bool UseAllCores { get; set; }
+    /// <summary>Patch the baked FaceGen files of NPCs that wear a converted hair (on by default).</summary>
+    public bool NpcFaces { get; set; } = true;
     /// <summary>Convert short hair (the per-strand rig) too; off by default because it may need hand-tuned weights.</summary>
     public bool ConvertShortHairs { get; set; }
     /// <summary>Hairs the user moved by hand: key -> true (include) / false (exclude). Re-applied after every scan.</summary>

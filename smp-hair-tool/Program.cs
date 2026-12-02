@@ -116,6 +116,9 @@ namespace SmpHairTool
                     case "--template": o.Template = Next(); break;
                     case "--use-templates": o.UseTemplates = true; break;
                     case "--no-colliders": o.NoColliders = true; break;
+                    case "--npc-faces": o.NpcFaces = true; break;
+                    case "--no-npc-faces": o.NpcFaces = false; break;
+                    case "--skip-mod": o.SkipMods.Add(Next()); break;
                     case "--skip-stress-test": o.Convert.SkipStressTest = true; break;
                     case "--stress-test": o.Convert.SkipStressTest = false; break;
                     case "--length-cap": o.Convert.HeadAwareShortHair = false; break;
@@ -194,6 +197,10 @@ namespace SmpHairTool
             public string? Template;
             public bool UseTemplates;
             public bool NoColliders;
+            /// <summary>Patch the baked faces of NPCs wearing a converted hair (see <see cref="NpcFaces"/>). On by default.</summary>
+            public bool NpcFaces = true;
+            /// <summary>Mods left out of everything (scan, NPC face sources, plugin list), by name (advanced: another tool's output, test mods).</summary>
+            public List<string> SkipMods = [];
             public bool All;
             public int? Limit;
             public bool Parallel;
@@ -225,6 +232,7 @@ namespace SmpHairTool
             dir = Path.GetFullPath(dir);
             if (!Directory.Exists(dir)) throw new DirectoryNotFoundException($"Folder not found: {dir}");
             var src = ModSource.Open(dir, o.Profile, o.EnabledOnly, skipModNamed: o.Convert.OutModDir == null ? null : Path.GetFileName(o.Convert.OutModDir));
+            foreach (var skip in o.SkipMods) src.Mods.RemoveAll(m => m.Name.Equals(skip, StringComparison.OrdinalIgnoreCase));
             string? instance = o.DataDir == null && File.Exists(Path.Combine(Path.GetDirectoryName(dir)!, "ModOrganizer.ini")) ? Path.GetDirectoryName(dir) : mo2;
             src.GameData = o.GameData != null ? Path.GetFullPath(o.GameData) : o.DataDir != null ? dir : ModSource.DetectGameData(instance);
             if (withBsa && !o.NoBsa)
@@ -363,19 +371,24 @@ namespace SmpHairTool
             var slots = new ConvertResult?[targets.Count];
             // The plugin covers every hair converted into the output mod (this run and earlier ones, from the hair list kept
             // next to it), so a run that crashed or was cancelled loses no hair's colliders.
-            HairPlugin.Result? WritePlugin(IEnumerable<int> doneIdx)
+            Dictionary<string, List<ColliderBuilder.ColliderNif>> ConvertedMap(IEnumerable<int> doneIdx)
             {
-                if (collision == null) return null;
                 var hairs = HairManifest.Load(o.Convert.OutModDir!);
                 foreach (var key in hairs.Keys.ToList())
                     if (!File.Exists(OutputPaths.For(o.Convert, key).Nif)) hairs.Remove(key);
                 foreach (var i in doneIdx)
                     if (slots[i] is { Error: null, Skipped: null, Output: not null } r)
                         hairs[targets[i].MeshPath] = r.ColliderParts.Select(c => c.MeshRel).ToList();
-                var byMesh = collision.Colliders.GroupBy(c => c.MeshRel, StringComparer.OrdinalIgnoreCase).ToDictionary(g => g.Key, g => g.First(), StringComparer.OrdinalIgnoreCase);
-                var converted = hairs.ToDictionary(kv => kv.Key, kv => kv.Value.Where(byMesh.ContainsKey).Select(m => byMesh[m]).ToList(), StringComparer.OrdinalIgnoreCase);
+                var byMesh = (collision?.Colliders ?? []).GroupBy(c => c.MeshRel, StringComparer.OrdinalIgnoreCase).ToDictionary(g => g.Key, g => g.First(), StringComparer.OrdinalIgnoreCase);
                 HairManifest.Save(o.Convert.OutModDir!, hairs);
-                return converted.Count == 0 ? null : HairPlugin.Build(src, converted, o.Convert.OutModDir!, collision.Colliders);
+                return hairs.ToDictionary(kv => kv.Key, kv => kv.Value.Where(byMesh.ContainsKey).Select(m => byMesh[m]).ToList(), StringComparer.OrdinalIgnoreCase);
+            }
+            HairPlugin.Result? WritePlugin(IEnumerable<int> doneIdx)
+            {
+                if (collision == null) return null;
+                var converted = ConvertedMap(doneIdx);
+                // Hairs worn by NPCs whose baked faces were patched (an earlier run's or this one's) get the colliders too.
+                return converted.Count == 0 ? null : HairPlugin.Build(src, converted, o.Convert.OutModDir!, collision.Colliders, NpcFaces.LoadSafeHairs(o.Convert.OutModDir!));
             }
             // Saved along the way too (every CheckpointEvery hairs), not only at the end.
             int convertedSoFar = 0;
@@ -491,6 +504,23 @@ namespace SmpHairTool
             }
             var done = Enumerable.Range(0, targets.Count).Where(i => slots[i] != null).ToList();
             results.AddRange(done.Select(i => slots[i]!));
+
+            // NPC faces: every NPC wearing a converted hair gets its baked face patched (then the plugin may give those hairs the colliders).
+            if (o.NpcFaces && !templates && !Volatile.Read(ref cancel))
+            {
+                try
+                {
+                    var npc = NpcFaces.Run(src, o.Convert.OutModDir, ConvertedMap(done), e => Emit(o, e));
+                    string npcReport = Path.Combine(ReportsDir, $"npc-faces-{DateTime.Now:yyyyMMdd-HHmmss}.json");
+                    Directory.CreateDirectory(Path.GetDirectoryName(npcReport)!);
+                    File.WriteAllText(npcReport, JsonSerializer.Serialize(new { Tool = "SMP Hair Auto", Version = ToolVersion, npc.Patched, npc.Skipped, npc.Errors, npc.Notes, Npcs = npc.Entries }, ReportJson.Options));
+                    Console.WriteLine($"NPC face report: {npcReport}");
+                }
+                catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException)
+                {
+                    Console.WriteLine($"NPC faces: not patched ({ex.Message}). Hairs worn by NPCs keep their baked faces.");
+                }
+            }
 
             // Plugin: collider head parts + overrides adding them to every converted hair's HDPT record.
             if (collision != null)

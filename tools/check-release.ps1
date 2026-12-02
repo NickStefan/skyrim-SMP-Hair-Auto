@@ -1,10 +1,26 @@
-# Fails (exit 1) when a release folder or zip contains anything that must not be distributed: hair NIFs or any NIF outside the
-# BodySlide collider set (12 collision shapes, used with ousnius's permission), test fixtures, reports, debug output,
-# build output (bin/obj) or KS-named hair folders. Usage: check-release.ps1 <folder-or-zip> [-Source]
+# Fails (exit 1) when a release folder, .zip or .7z contains anything that must not be distributed: hair NIFs or any NIF outside
+# the BodySlide collider set (12 collision shapes, used with ousnius's permission), test fixtures, reports, debug output,
+# build output (bin/obj) or KS-named hair folders. Usage: check-release.ps1 <folder-or-.zip-or-.7z> [-Source]
+# A .7z needs 7-Zip (7z.exe on PATH or in Program Files).
 param([Parameter(Mandatory)][string]$Path, [switch]$Source)
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.IO.Compression.FileSystem
-if ($Path.EndsWith('.zip')) { $z = [IO.Compression.ZipFile]::OpenRead($Path); $entries = $z.Entries | ForEach-Object FullName; $z.Dispose() }
+if ($Path.EndsWith('.zip')) { $z = [IO.Compression.ZipFile]::OpenRead((Resolve-Path $Path).Path); $entries = $z.Entries | ForEach-Object FullName; $z.Dispose() }
+elseif ($Path.EndsWith('.7z')) {
+  $sz = (Get-Command 7z.exe -ErrorAction SilentlyContinue).Source
+  if (-not $sz) { $sz = @("$env:ProgramFiles\7-Zip\7z.exe", "${env:ProgramFiles(x86)}\7-Zip\7z.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1 }
+  if (-not $sz) { throw '7z.exe not found (needed to check a .7z)' }
+  $full = (Resolve-Path $Path).Path
+  $lines = & $sz l -slt $full
+  if ($LASTEXITCODE -ne 0) { throw '7z could not read the archive' }
+  $entries = @(); $cur = $null; $isDir = $false
+  foreach ($l in @($lines) + '') {
+    if ($l -like 'Path = *') { $cur = $l.Substring(7) }
+    elseif ($l -like 'Folder = *') { $isDir = ($l -eq 'Folder = +') }
+    elseif ($l -like 'Attributes = D*') { $isDir = $true }
+    elseif ($l -eq '' -and $cur) { if (-not $isDir -and $cur -ne $full) { $entries += $cur }; $cur = $null; $isDir = $false }
+  }
+}
 else { $root = (Resolve-Path $Path).Path; $entries = Get-ChildItem $root -Recurse -File -Force | ForEach-Object { $_.FullName.Substring($root.Length + 1) } }
 $entries = $entries | ForEach-Object { $_ -replace '/', '\' } | Where-Object { $_ -notmatch '\\$' }
 $bad = @()

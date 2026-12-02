@@ -2,7 +2,9 @@
 
 Adds SMP physics (FSMP / hdtSMP64) to every non-SMP hair installed in Skyrim Special Edition, on the user's own PC. It
 reads the installed mods (never changes them) and writes one output mod: rigged hair meshes, their SMP XMLs, a
-head-and-neck collider, a BodySlide body-collider set and a small ESL plugin that attaches the colliders to the hair.
+head-and-neck collider, a BodySlide body-collider set and a small ESL plugin that attaches the colliders to the hair. Named NPCs
+who wear a converted hair get the physics and colliders too: the converter patches their baked FaceGen files into the output mod,
+no Creation Kit needed.
 
 User documentation: [docs/README-user.txt](docs/README-user.txt) (the README shipped with the release).
 
@@ -14,7 +16,7 @@ User documentation: [docs/README-user.txt](docs/README-user.txt) (the README shi
 | `gui/` | `SMPHairAuto.exe`, the WPF window that drives the converter. |
 | `smp-hair-tool.Tests/` | xUnit tests. The `HairCheckTests` need local fixtures (`test-fixtures/inspect-old`, converted KS meshes that are never committed) and are reported as skipped without them. |
 | `BodySlide/` | The body-collider set (slider sets, groups, shape data), derived from KS Hairdos SMP's collision bodies, included with ousnius's permission under its own names. |
-| `tools/check-release.ps1` | Fails when a folder or zip contains anything that must not be distributed (hair NIFs, fixtures, reports, build output). |
+| `tools/check-release.ps1` | Fails when a folder, .zip or .7z contains anything that must not be distributed (hair NIFs, fixtures, reports, build output). |
 
 ## Build
 

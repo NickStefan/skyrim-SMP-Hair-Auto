@@ -79,6 +79,8 @@
                           ToolTip="Offline test that bends every chain of per-strand-rigged hair. Off by default; not needed for the region rig."/>
                 <CheckBox x:Name="ConvertShort" Content="Convert short hairs" Margin="0,0,16,0" Click="ConvertShort_Click"
                           ToolTip="Off: short hair (under 30 units, rigged strand by strand) is skipped, except hairs you moved to Include by hand. Short-hair results may need the weights fine-tuned in Outfit Studio."/>
+                <CheckBox x:Name="NpcFaces" Content="Patch NPC faces (Creation Kit not needed)" Margin="0,0,16,0" IsChecked="True"
+                          ToolTip="Named NPCs that wear a converted hair (Mjoll, Sapphire, ...) have their hair baked into a face file. This patches those face files so their hair moves too. Source mods are never touched; everything goes into the output mod. Put the output mod BELOW your hair/NPC mods. Off: NPC hair stays as it is."/>
                 <CheckBox x:Name="UseAllCores" Content="Use all CPU cores (parallel)" Margin="0,0,16,0" Click="UseAllCores_Click"
                           ToolTip="Converts one hair per CPU core at the same time: much faster, same output. Warning: the PC can become sluggish or unusable until the conversion finishes."/>
             </WrapPanel>

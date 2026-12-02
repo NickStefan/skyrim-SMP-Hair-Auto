@@ -1,9 +1,10 @@
-SMP Hair Auto 1.1.0
+SMP Hair Auto 1.2.0
 ===================
 
 Adds SMP physics (FSMP / hdtSMP64) to every non-SMP hair you have installed, on your own PC. It reads your mods (never
 changes them) and writes one output mod: converted hair meshes, their physics XMLs, a head-and-neck collider, the body
-collider set for BodySlide and a small ESL plugin (SMP Hair Auto.esp) that attaches the colliders to the hair.
+collider set for BodySlide and a small ESL plugin (SMP Hair Auto.esp) that attaches the colliders to the hair. Named NPCs
+(Mjoll, Sapphire, ...) who wear a converted hair get the physics and colliders too, with no Creation Kit (see "NPC faces").
 
 SMPHairAuto.exe is the window. It drives smp-hair-tool.exe, which does the scanning, converting and inspecting.
 Keep everything in this folder together. Nothing else needs installing: the .NET runtime is included.
@@ -71,6 +72,31 @@ the weights (head or spine for hair that should stay still). Save, then press In
 6 XML           No physics shape named after the head part (Problem: SMP will not move it); swing limits over 0.5 rad.
 7 NIF           Vertices with more than 4 bone influences, or invalid or huge positions (Problem).
 
+NPC faces (Creation Kit not needed)
+-----------------------------------
+Skyrim bakes the hair of every named NPC into a face file (FaceGen). A hair mod's new hair mesh therefore never shows on
+Mjoll, Sapphire or any other named NPC who wears it: the game uses the baked copy, which has no physics. Normally you
+would fix that in the Creation Kit (Ctrl+F4 per NPC). SMP Hair Auto does it for you:
+
+- On Convert, after the hairs, it finds every NPC who wears a hair it converted, finds that NPC's baked face file (in your
+  mods by priority, then in BSA archives, then the game's own files), adds the hair's physics to it, and writes the result
+  into the output mod. The face is copied byte for byte and only the hair is changed; the result is checked file by file
+  before it is written, and a face that fails the check is left alone and reported.
+- NPC hair collides with the NPC: each patched face also carries hidden copies of the head-and-neck and body colliders
+  your character's hair uses, so the hair rests on her head and body instead of passing through them.
+- It also lets SMP Hair Auto.esp give colliders to those hairs. (A hair an unpatched NPC wears still gets none, so no
+  NPC's face is ever rebuilt by the game, which would make the face dark and the hair purple.)
+- Nothing in your other mods is changed: everything goes into the SMP Hair Auto output mod.
+- Keep the output mod BELOW the NPC and hair mods (a later mod wins). Start a fresh save or wait until the NPC reloads;
+  RaceMenu is not needed for NPCs.
+- The checkbox "Patch NPC faces (Creation Kit not needed)" is on by default. Untick it (or run the tool with
+  --no-npc-faces) to leave NPC hair as it was in 1.1.x.
+- What it skips, and says so in reports\npc-faces-<time>.json and in the window: NPCs without a baked face file, NPCs
+  whose face comes from a template (another NPC), NPCs whose hair is also an extra part of another head part they wear,
+  NPCs that already have physics hair, and faces in a format it does not know. Those NPCs keep their old hair.
+- Run it again after you add or remove hair or NPC mods: earlier results are replaced, files no longer needed are removed.
+- Command line: --no-npc-faces to skip the pass; --skip-mod <name> (repeatable) to leave a mod out of the scan, for
+  example a mod holding faces you patched by hand.
 MO2 setup traps (and what the tool does about them)
 ---------------------------------------------------
 - Don't pre-create the output mod: not needed. If you did, a mod folder holding only MO2's meta.ini is used as is; a
@@ -117,6 +143,8 @@ Known issues
 - A few long hairs are flagged by Inspect (ropes starting just inside the head, pieces far from their chain); check them
   in game and repaint in Outfit Studio if they misbehave.
 - Saved characters keep the hair's old extra parts: re-pick the hair in RaceMenu after converting or updating.
+- NPC faces: an NPC with a template face, or whose hair is an extra part of another head part, is skipped; its hair
+  stays without physics (listed in the report). Faces of NPCs that come from the vanilla BSA are patched too.
 - Vortex is untested.
 - Do not upload or share the output mod: it contains converted copies of other authors' hair.
 
@@ -128,6 +156,8 @@ smp-hair-tool version | scan | convert ... | inspect --out-mod <folder>  (smp-ha
 --always-convert <file>     With --no-short-hair: hairs listed in the file are converted anyway.
 --stress-test               Offline bend test on short hair (18 poses). Off by default.
 --no-skull-roots, --length-cap   Older short-hair rigs.
+--no-npc-faces              Do not patch NPC faces (the GUI passes this when "Patch NPC faces" is unticked).
+--skip-mod <name>           Leave a mod out of everything (repeatable).
 
 How the rig works (short version)
 ---------------------------------
@@ -136,7 +166,8 @@ How the rig works (short version)
 - A rope starts where it leaves the head; static rope hair follows what it lies on (the head at the skull, Spine2 below
   the neck joint).
 - Short hair is rigged strand by strand and springs back to its rest shape (as KS's short hairs).
-- Colliders: a head-and-neck collider generated from your head mesh, and BodySlide-built body colliders.
+- Colliders: a head-and-neck collider generated from your head mesh, and BodySlide-built body colliders. Patched NPC faces
+  carry hidden copies of them, so NPC hair collides too.
 
 Files
 -----
