@@ -35,7 +35,10 @@ internal sealed class ColliderBuilder : IDisposable
     ];
 
     public float BodyInflate { get; set; } = 0.4f;
-    public float HeadInflate { get; set; } = 0.5f;
+    /// <summary>The head collider mesh sits at skin level (the head mesh itself, not pushed out): one collider for every hair.</summary>
+    public float HeadInflate { get; set; } = 0f;
+    /// <summary>The fallback ellipsoid (no usable head mesh) only approximates the head, so it keeps a cushion.</summary>
+    public float EllipsoidInflate { get; set; } = 0.5f;
     /// <summary>Grid cell (units) for simplifying the body collider.</summary>
     public float BodyCell { get; set; } = 1.5f;
     public int BodyColliderVertices { get; private set; }
@@ -90,7 +93,7 @@ internal sealed class ColliderBuilder : IDisposable
         _headEllipsoid = HeadSource != null ? FitHead(HeadSource) : (new Vector3(0, 1.5f, 5.5f), new Vector3(8.5f, 10.5f, 10.5f));
 
         using (var ver = NiVersion.getSSE()) _generated.Create(ver);
-        EmbedEllipsoid(_generated, HeadShape, Nif.HeadBone, _headEllipsoid.Center, _headEllipsoid.Radii + new Vector3(HeadInflate));
+        EmbedEllipsoid(_generated, HeadShape, Nif.HeadBone, _headEllipsoid.Center, _headEllipsoid.Radii + new Vector3(EllipsoidInflate));
         _hasBody = _bodyShapeName != null && BuildBodyCollider();
         if (!_hasBody)
             _hasBody = EmbedEllipsoid(_generated, BodyShape, "NPC Spine2 [Spn2]", new Vector3(0, -2f, -22f), new Vector3(14f, 9f, 15f));

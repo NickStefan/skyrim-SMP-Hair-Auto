@@ -61,11 +61,18 @@ internal static class RegionRigger
     public const float LongRope = 40f;
     public const int LongRopeBones = 7;
     public const float BoneSpacing = 8f;
+    /// <summary>The region rig's centerline is sampled every <see cref="CenterBand"/> units of depth, with one bone about every
+    /// <see cref="DenseSpacing"/> units, up to <see cref="DenseMaxBones"/> per chain (long hair).</summary>
+    public const float CenterBand = 0.5f, DenseSpacing = 5f;
+    public const int DenseMaxBones = 10;
     /// <summary>
     /// A rope bone with at least this share of its hair inside the head collider stays static (the rope starts below it).
     /// Hair lying on the face or forehead is a third or more; ropes that only brush the head stay well under (2-6%).
     /// </summary>
-    public const float InsideShare = 0.1f;
+    public const float InsideShare = 0.05f;
+
+    /// <summary>A small front region joins the back's chain only if all its pieces lie within this many units of a back piece.</summary>
+    public const float JoinReach = 10f;
 
     private enum Region { Back, FrontLeft, FrontRight }
 
@@ -107,6 +114,17 @@ internal static class RegionRigger
 
     /// <param name="frame">The body below the head (null: everything hangs from the head, as before).</param>
     public static RigProposal Plan(Segmentation seg, Vector3[] hv, string prefix, BodyFrame? frame = null)
+        => PlanPass(seg, hv, prefix, frame, SplitFront);
+
+    /// <summary>Careful planning, set only by Inspect and Fix while it converts a hair Inspect flagged for a far piece: every vertex
+    /// goes to the region it hangs in (back, front left, front right) whatever piece it belongs to, and each region plans its own chain.</summary>
+    public static bool SplitFront;
+
+    /// <summary>Set only by Inspect and Fix: per rig prefix, the region chains whose rope lies in their own sheet's hair. Those regions
+    /// get no rope: the cards are one sheet and one chain is rebuilt from all of them.</summary>
+    public static Dictionary<string, HashSet<string>> MergeRopes = new();
+
+    private static RigProposal PlanPass(Segmentation seg, Vector3[] hv, string prefix, BodyFrame? frame, bool splitWrap)
     {
         var notes = new List<string>();
         var depth = Depth(seg, hv);
@@ -146,6 +164,13 @@ internal static class RegionRigger
                 // joined to the back it would only follow the back's chain.
                 var rv = moving.Where(p => Final(regionOf[p.Id]) == r).SelectMany(p => p.Verts).ToArray();
                 if (RopeStart(rv, hv, depth) != null) { notes.Add($"{r} keeps its own rope: only {100f * n / total:0}% of the hair, but a long narrow tail"); continue; }
+                // It joins the back's chain only where its hair lies near the back's: hair on the other side of the head can only
+                // follow that chain around the head (it hangs stiffly or stretches), so it keeps a chain of its own (or stays on the
+                // head if too short for one).
+                var backCenters = moving.Where(p => Final(regionOf[p.Id]) == Region.Back).Select(p => lowCenter[p.Id]).ToList();
+                float reach = backCenters.Count == 0 ? 0 : moving.Where(p => Final(regionOf[p.Id]) == r)
+                    .Max(p => backCenters.Min(b => Vector3.Distance(lowCenter[p.Id], b)));
+                if (backCenters.Count > 0 && reach > JoinReach) { notes.Add($"{r} keeps its own chain: only {100f * n / total:0}% of the hair, but {reach:0} units from the back's (on the other side of the head)"); continue; }
                 merged[r] = Region.Back; notes.Add($"{r} joins the back: only {100f * n / total:0}% of the hair");
             }
         }
@@ -155,24 +180,53 @@ internal static class RegionRigger
         var lineOfVert = new Dictionary<int, int>();
         // Pass 1: the groups (one or two per region) and the rope hanging at the bottom of each.
         var gs = new List<RopeGroup>();
-        foreach (var region in moving.GroupBy(p => Final(regionOf[p.Id])).OrderBy(g => g.Key))
+        // Careful planning (the fix pass): every vertex goes to the region it hangs in (back, front left, front right), whatever
+        // piece it belongs to, so a sheet welded across regions is cut and each region plans its own chain from its own hair.
+        var vertexRegion = new Dictionary<int, Region>();
+        if (splitWrap)
         {
-            var pieces = region.ToList();
-            bool wrap = region.Key == Region.Back && merged.Values.Count(x => x == Region.Back) > 1 && pieces.Any(p => regionOf[p.Id] != Region.Back);
+            foreach (var p in moving) foreach (var v in p.Verts) vertexRegion[v] = hv[v].Y <= FrontY ? Region.Back : hv[v].X > 0 ? Region.FrontLeft : Region.FrontRight;
+            foreach (var r in new[] { Region.FrontLeft, Region.FrontRight })
+            {
+                var rv = vertexRegion.Where(kv => kv.Value == r).Select(kv => kv.Key).ToArray();
+                if (rv.Length == 0 || rv.Length >= MinRegionShare * total || RopeStart(rv, hv, depth) != null) continue;
+                foreach (var v in rv) vertexRegion[v] = Region.Back;
+                notes.Add($"{r} joins the back: only {100f * rv.Length / total:0}% of the hair");
+            }
+            notes.Add($"careful plan: regions assigned by vertex ({string.Join(", ", vertexRegion.GroupBy(kv => kv.Value).OrderBy(g => g.Key).Select(g => $"{g.Key} {100f * g.Count() / total:0}%"))})");
+        }
+        var regionGroups = splitWrap
+            ? vertexRegion.GroupBy(kv => kv.Value).OrderBy(g => g.Key)
+                .Select(g => (Key: g.Key, Pieces: moving.Where(p => p.Verts.Any(v => vertexRegion[v] == g.Key)).ToList(), Mine: (Func<int, bool>?)(v => vertexRegion.TryGetValue(v, out var rr) && rr == g.Key))).ToList()
+            : moving.GroupBy(p => Final(regionOf[p.Id])).OrderBy(g => g.Key).Select(g => (Key: g.Key, Pieces: g.ToList(), Mine: (Func<int, bool>?)null)).ToList();
+        foreach (var region in regionGroups)
+        {
+            var pieces = region.Pieces;
+            bool wrap = !splitWrap && region.Key == Region.Back && merged.Values.Count(x => x == Region.Back) > 1 && pieces.Any(p => regionOf[p.Id] != Region.Back);
             // A wide back (not a wrap) gets two linked chains, left and right; everything else one chain.
             float width = pieces.Max(p => lowCenter[p.Id].X) - pieces.Min(p => lowCenter[p.Id].X);
             int k = region.Key == Region.Back && !wrap && width > WideBack ? 2 : 1;
-            var groups = k == 1
-                ? [pieces]
-                : pieces.GroupBy(p => lowCenter[p.Id].X > 0 ? 0 : 1).OrderBy(g => g.Key).Select(g => g.ToList()).ToList();
+            // A wide back (not a wrap) gets two linked chains, left and right (in a careful plan by vertex).
+            var groups = new List<List<HairPiece>>();
+            var filters = new List<Func<int, bool>?>();
+            if (k == 1) { groups.Add(pieces); filters.Add(region.Mine); }
+            else if (region.Mine != null)
+                foreach (bool left in new[] { true, false })
+                {
+                    Func<int, bool> f = v => region.Mine(v) && (hv[v].X > 0) == left;
+                    groups.Add(pieces.Where(p => p.Verts.Any(f)).ToList()); filters.Add(f);
+                }
+            else
+                foreach (var g in pieces.GroupBy(p => lowCenter[p.Id].X > 0 ? 0 : 1).OrderBy(g => g.Key)) { groups.Add(g.ToList()); filters.Add(null); }
             var bundle = new RigBundle { Id = bundles.Count };
             bundles.Add(bundle);
             foreach (var grp in groups)
             {
-                var all = grp.SelectMany(p => p.Verts).ToArray();
+                var filter = filters[groups.IndexOf(grp)];
+                var all = grp.SelectMany(p => p.Verts).Where(v => filter == null || filter(v)).Distinct().ToArray();
                 string name = groups.Count == 1 ? region.Key.ToString() : $"{region.Key}{(grp == groups[0] ? "L" : "R")}";
                 // A rope (ponytail, braid, tail) hanging from the bottom of this region gets a chain of its own.
-                float? tie = groups.Count == 1 ? RopeStart(all, hv, depth) : null;
+                float? tie = groups.Count == 1 && !(MergeRopes.TryGetValue(prefix, out var merge) && merge.Contains(name)) ? RopeStart(all, hv, depth) : null;
                 gs.Add(new RopeGroup(grp, name, bundle, all) { Tie = tie, Rope = tie is { } t ? all.Where(v => depth[v] >= t).ToList() : null });
             }
         }
@@ -268,18 +322,23 @@ internal static class RegionRigger
             {
             // Centerline: centroid of the group's hair in each 1-unit band of depth; "arc" is the depth itself.
             // It runs to the deepest hair, so the tips hang from a bone of their own height.
-            var bands = verts.GroupBy(v => (int)depth[v]).OrderBy(g => g.Key).ToList();
+            // The chain stays on the hair's own middle: sampled every half unit, smoothed once, with a bone about every 5 units, so
+            // the links do not cut across a curving mesh.
+            float bandW = CenterBand;
+            var bands = verts.GroupBy(v => (int)(depth[v] / bandW)).OrderBy(g => g.Key).ToList();
             var pts = bands.Select(b => b.Aggregate(Vector3.Zero, (a, v) => a + hv[v]) / b.Count()).ToArray();
             var arc = bands.Select(b => b.Average(v => depth[v])).ToArray();
             arc[0] = 0;
             for (int i = 1; i < arc.Length; i++) arc[i] = MathF.Max(arc[i], arc[i - 1] + 1e-3f);
             if (pts.Length >= 2)
             {
-            pts = Smooth(pts);
+            pts = Smooth(pts, 1);
             var card = seg.Cards.Where(c => grp.Any(p => p.Id == c.PieceId)).MaxBy(c => c.Verts.Length)!.Id;
             l = new RigLine { Id = lines.Count, Card = card, Piece = -1, Points = pts, Arc = arc, S0 = 0, Bundle = bundle.Id };
-            int nb = Math.Clamp((int)MathF.Ceiling(l.Length / BoneSpacing), MinBones, MaxBones);
+            int nb = Math.Clamp((int)MathF.Ceiling(l.Length / DenseSpacing), MinBones, DenseMaxBones);
             l.Segment = l.Length / nb;
+            // More links in the same length: each swings less, so the whole chain is as flexible as one with the usual bone count.
+            if (nb > MaxBones) l.JointScale = Enumerable.Repeat(MaxBones / (float)nb, nb).ToArray();
             var line = l;
             l.Joints = Enumerable.Range(0, nb).Select(j => line.At(j * line.Segment)).ToArray();
             l.Bones = Enumerable.Range(1, nb).Select(j => $"{prefix} {name} {j}").ToArray();
@@ -628,11 +687,11 @@ internal static class RegionRigger
         return res;
     }
 
-    private static Vector3[] Smooth(Vector3[] p)
+    private static Vector3[] Smooth(Vector3[] p, int passes = 3)
     {
         if (p.Length < 3) return p;
         var r = (Vector3[])p.Clone();
-        for (int pass = 0; pass < 3; pass++)
+        for (int pass = 0; pass < passes; pass++)
         {
             var q = (Vector3[])r.Clone();
             for (int i = 1; i < r.Length - 1; i++) q[i] = (r[i - 1] + r[i] + r[i + 1]) / 3;

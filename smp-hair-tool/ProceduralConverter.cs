@@ -121,13 +121,20 @@ internal sealed class ProceduralConverter(ConvertOptions opt, RigSettings rs, Mo
 
             // Every file of the hair is written under a temporary name and renamed only when all of them are done, so a crash
             // or kill never leaves a half-written hair (a NIF without its XML) in the output mod.
+            // FSMP names head part geometry after the head part's editor ID; keep the NIF name too for non-head-part use.
+            List<string> ShapesOf(Part part, Rigged rig) => rig.Plans.Select(p => p.Shape)
+                .Concat(HeadPartIndex.EditorIds.GetValueOrDefault(HeadPartIndex.Norm(part.MeshRel)) ?? [])
+                .Distinct().ToList();
+            // A part that duplicates the hair (KS hairline) shares the hair's single XML, as in KS: the hair's XML lists the shapes
+            // of both NIFs, and the part's NIF points at it. Two XMLs with the same bones would be two physics systems on one set of bones.
+            bool SharesHairXml(Part part, Rigged rig) => part.File != target.FullPath && ReferenceEquals(rig.Chains, mainRig.Chains);
+            var sharing = outputs.Where(o => SharesHairXml(o.Part, o.Rig)).ToList();
             foreach (var (part, nif, rig, paths) in outputs)
             {
-                RigNif(nif, rig.Chains, rig.Plans.ToDictionary(p => p.Shape, p => (Func<int, (string, float)[]>)(i => p.Weights[i])), paths.XmlRef);
-                // FSMP names head part geometry after the head part's editor ID; keep the NIF name too for non-head-part use.
-                var hairShapes = rig.Plans.Select(p => p.Shape)
-                    .Concat(HeadPartIndex.EditorIds.GetValueOrDefault(HeadPartIndex.Norm(part.MeshRel)) ?? [])
-                    .Distinct().ToList();
+                bool shared = SharesHairXml(part, rig);
+                RigNif(nif, rig.Chains, rig.Plans.ToDictionary(p => p.Shape, p => (Func<int, (string, float)[]>)(i => p.Weights[i])), shared ? mainPaths.XmlRef : paths.XmlRef);
+                var hairShapes = ShapesOf(part, rig);
+                if (!shared) hairShapes = hairShapes.Concat(sharing.SelectMany(o => ShapesOf(o.Part, o.Rig))).Distinct().ToList();
                 // Colliders are separate head parts (added by the plugin); the XML refers to their shapes by name.
                 var colliders = collision?.For(mainRig.Chains.Select(ch => ch.Length).DefaultIfEmpty(0).Max());
                 var cols = new List<EmbeddedCollider>();
@@ -140,16 +147,18 @@ internal sealed class ProceduralConverter(ConvertOptions opt, RigSettings rs, Mo
                     if (collision == null) { cols.Add(c.Declaration); continue; }
                     var (g, pw) = HairGlobal(nif, rig, collision);
                     string why = "";
-                    // The head and neck collider: up to its default margin, lower where moving hair rests close to it.
-                    float m = g.Length > 0 ? collision.FitMargin(c, g, pw, out why, c.Level == 0 ? CollisionSetup.HeadMargin : 1.0f) : c.Declaration.Margin;
-                    if (g.Length > 0) res.Notes!.Add($"{Path.GetFileName(part.MeshRel)}: {c.Declaration.Shape} margin {m} ({why})");
+                    // The head and neck collider is the same for every hair (fixed margin; hair that starts inside it has its physics
+                    // weight cleared instead); body colliders: up to their default margin, lower where moving hair rests close to them.
+                    float m = c.Level == 0 || g.Length == 0 ? c.Declaration.Margin : collision.FitMargin(c, g, pw, out why, 1.0f);
+                    if (g.Length > 0 && c.Level != 0) res.Notes!.Add($"{Path.GetFileName(part.MeshRel)}: {c.Declaration.Shape} margin {m} ({why})");
                     if (c.FemaleOnly || isFemale) cols.Add(c.Declaration with { Margin = m });
                     if (!c.FemaleOnly && isMale) cols.Add(c.Declaration with { Shape = ColliderBuilder.MaleShape(c.Declaration.Shape), Margin = m });
                 }
                 Nif.Save(nif, paths.Nif + Partial);
                 pending.Add(paths.Nif);
+                if (shared) { res.Outputs.Add(paths.Nif); res.RestPoseMaxError = Math.Max(res.RestPoseMaxError ?? 0, Math.Round(Validator.RestPose(paths.Nif + Partial).Max, 5)); continue; }
                 var chainBones = rig.Chains.SelectMany(ch => ch.Bones).ToHashSet();
-                var anchors = AllSkinBones(nif).Concat(colliders?.SelectMany(c => c.Bones) ?? []).Distinct()
+                var anchors = AllSkinBones(nif).Concat(sharing.SelectMany(o => AllSkinBones(o.Nif))).Concat(colliders?.SelectMany(c => c.Bones) ?? []).Distinct()
                     .Where(b => !chainBones.Contains(b)).ToList();
                 // Braids and ponytails are thick: give the hair a small margin of its own when no rope vertex starts within the
                 // colliders' margins plus that much at rest (so nothing is pushed out or jitters at rest).
@@ -364,18 +373,62 @@ internal sealed class ProceduralConverter(ConvertOptions opt, RigSettings rs, Mo
                 notes.Add($"{sum.Shape}: stress {sum.Status}" + (fb.Count > 0 ? $", {fb.Count} local fallback(s)" : "") + $", {sum.RigidSharePct}% rigid");
                 stress.Add(sum);
 
+                // Hair that starts inside the head collider (or its margin) would be pushed out by SMP every frame: it keeps no
+                // physics weight there, and regains it smoothly further out. After the stress verdict, which judges the rig itself.
+                if (surf != null)
+                {
+                    int cleared = ClearHeadOverlap(w, surf.Value.Signed, hv, shapeFrame);
+                    if (cleared > 0) notes.Add($"{sum.Shape}: {cleared} vertices start inside the head collider: physics weight cleared there (blended out over {CollisionSetup.ClearBlend} units)");
+                }
+
                 var shapeChains = rig.Chains();
                 if (shapeChains.Count == 0) notes.Add($"{sum.Shape}: no strand long enough for a chain");
                 chains.AddRange(shapeChains);
                 links.AddRange(rig.BundleLinks());
-                (float, float)[]? ropeClear = rig.RopeVerts is { } rv && seg.HeadDist is { } hdist && seg.BodyDist is { } bdist
+                (float, float)[]? ropeClear = rig.RopeVerts is { } rv && surf is { } sf && seg.BodyDist is { } bdist
                     // Only the moving part of the rope: the hair at its tie stays with the head and is never pushed.
                     ? Enumerable.Range(0, hv.Length).Where(v => rv[v] && w[v].Where(x => !x.Bone.StartsWith("NPC ")).Sum(x => x.W) >= 0.5f)
-                        .Select(v => (hdist[v], bdist[v])).ToArray() : null;
+                        .Select(v => (MathF.Abs(sf.Signed[v]), bdist[v])).ToArray() : null;
                 plans.Add(new ShapePlan(s.name.get(), hv, w, ropeClear));
                 si++;
             }
         return new Rigged(chains, plans, notes, links, stress, strand) { Regions = anyRegions };
+    }
+
+    /// <summary>Near the head collider a vertex keeps its physics weight only when that is the majority of its weight (see <see cref="ClearHeadOverlap"/>).</summary>
+    internal const float MinPhysicsNearHead = 0.5f;
+
+    /// <summary>
+    /// Clears the physics weight of every vertex that starts inside the head collider or its margin, blending back to full over
+    /// <see cref="CollisionSetup.ClearBlend"/> beyond it (<see cref="CollisionSetup.PhysicsKeep"/>). The weight taken from the physics
+    /// bones goes to the vertex's own non-physics weights, or to the head (the body by height where the mesh is skinned to Spine2).
+    /// Returns how many vertices changed.
+    /// </summary>
+    internal static int ClearHeadOverlap((string Bone, float W)[][] w, float[] signed, Vector3[] hv, RegionRigger.BodyFrame? frame)
+    {
+        int changed = 0;
+        for (int v = 0; v < w.Length; v++)
+        {
+            float keep = CollisionSetup.PhysicsKeep(signed[v]);
+            if (keep >= 1f) continue;
+            float phys = w[v].Where(x => x.Bone.StartsWith("SMPA")).Sum(x => x.W);
+            if (phys <= 1e-4f) continue;
+            // A vertex left with a minority of physics weight next to the colliders is worse than a static one: the head and body
+            // carry most of it, so a contact cannot be resolved there and SMP throws the few physics bones it has (a strand stretching
+            // out sideways after an SMP reset). Where physics would be a minority, none is kept.
+            if (phys * keep < MinPhysicsNearHead) keep = 0f;
+            var acc = new Dictionary<string, float>();
+            foreach (var (b, x) in w[v].Where(x => !x.Bone.StartsWith("SMPA"))) acc[b] = acc.GetValueOrDefault(b) + x;
+            float rest = acc.Values.Sum(), freed = phys * (1 - keep);
+            if (rest > 1e-4f) foreach (var b in acc.Keys.ToList()) acc[b] += freed * acc[b] / rest;
+            else foreach (var (b, x) in frame?.At(hv[v].Z) ?? [(RigPlanner.Head, 1f)]) acc[b] = acc.GetValueOrDefault(b) + freed * x;
+            foreach (var (b, x) in w[v].Where(x => x.Bone.StartsWith("SMPA"))) acc[b] = acc.GetValueOrDefault(b) + x * keep;
+            var top = acc.Where(kv => kv.Value > 1e-4f).OrderByDescending(kv => kv.Value).Take(4).ToArray();
+            float sum = top.Sum(kv => kv.Value);
+            w[v] = top.Select(kv => (kv.Key, kv.Value / sum)).ToArray();
+            changed++;
+        }
+        return changed;
     }
 
     /// <summary>The mesh is an extra part of another head part (a braid or bun attached to a hair).</summary>
@@ -720,7 +773,12 @@ internal static class ProcXml
         // Declared before bone-default, so mass 0: kinematic anchors that follow the skeleton.
         // As in KS, each chain's first bone is kinematic too: the root of every strand bundle follows the head.
         // A chain that hangs from another chain (split strand, floating card) has a dynamic root, linked to that chain below.
-        var kinematic = anchors.Prepend(Nif.HeadBone).Concat(chains.Where(c => c.AttachBone == null).Select(c => c.Bones[0])).Distinct().ToList();
+        // The first bone of every chain must be kinematic (tested in game: a dynamic rope root tied to the head or to another chain
+        // by a constraint lets the strand fly off or stretch after a physics reset). So a chain hanging from the head or from
+        // another chain also starts with a kinematic bone that follows its node under the head, with no constraint of its own.
+        // The one exception is a chain that hangs from Spine2: its root has to follow the body, not the head.
+        bool RootDynamic(HairChain c) => c.AttachBone == RegionRigger.Spine2;
+        var kinematic = anchors.Prepend(Nif.HeadBone).Concat(chains.Where(c => !RootDynamic(c)).Select(c => c.Bones[0])).Distinct().ToList();
         foreach (var b in kinematic)
             sys.Add(new XElement("bone", new XAttribute("name", b)));
 
@@ -764,7 +822,7 @@ internal static class ProcXml
         // forward/back so a bundle swings as one piece instead of splaying.
         // Each link's limits scale with its chain's per-link scale (tightened links, soft contact): one default per scale.
         var allLinks = chains.SelectMany(c => c.Bones.Skip(1).Select((b, j) => (A: b, B: c.Bones[j], K: c.Scale(j + 1))))
-            .Concat(chains.Where(c => c.AttachBone != null).Select(c => (A: c.Bones[0], B: c.AttachBone!, K: c.Scale(0))));
+            .Concat(chains.Where(c => RootDynamic(c)).Select(c => (A: c.Bones[0], B: c.AttachBone!, K: c.Scale(0))));
         foreach (var grp in allLinks.GroupBy(l => MathF.Round(l.K, 3)).OrderByDescending(g => g.Key))
         {
             float k = grp.Key;

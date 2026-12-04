@@ -178,12 +178,34 @@ internal sealed class CollisionSetup
 
     /// <summary>Hair this close behind the head collider's surface counts as inside it (deeper is past the open neck end).</summary>
     public const float InsideDepth = 1.0f;
+    /// <summary>
+    /// The head collider used to be the head mesh pushed out by this much. <see cref="HeadSurface"/> still reports distances to
+    /// that older, larger surface (<c>Dist</c>), because the hug, stand-off and nape thresholds of the rigger were set against it.
+    /// </summary>
+    public const float LegacyHeadOffset = 0.5f;
+    /// <summary>Physics weight returns to full over this distance beyond the margin (units).</summary>
+    public const float ClearBlend = 0.5f;
 
     /// <summary>
-    /// <see cref="HeadDistances"/>, and per point whether it lies inside the collider: behind the nearest triangle (its outward
-    /// side by the mesh winding) and closer than <see cref="InsideDepth"/>. Hair inside is pushed out by SMP every frame.
+    /// How much of its physics weight a point keeps given its signed distance to the head collider's mesh (negative = behind the
+    /// surface): none when it starts inside the collider or its margin (SMP would push it out every frame), full beyond
+    /// <see cref="ClearBlend"/> past the margin, smooth in between. Points deeper than <see cref="InsideDepth"/> are past the
+    /// open neck end and keep theirs.
     /// </summary>
-    public (float[] Dist, bool[] Inside)? HeadSurface(System.Numerics.Vector3[] pts)
+    public static float PhysicsKeep(float signed)
+    {
+        if (signed <= -InsideDepth) return 1f;
+        float t = Math.Clamp((signed - HeadMargin) / ClearBlend, 0f, 1f);
+        return t * t * (3f - 2f * t);
+    }
+
+    /// <summary>
+    /// <see cref="HeadDistances"/> (to the legacy surface, see <see cref="LegacyHeadOffset"/>), whether each point starts inside
+    /// the collider or its margin (behind the nearest triangle, its outward side by the mesh winding, within
+    /// <see cref="InsideDepth"/>, or ahead of it by less than <see cref="HeadMargin"/>: SMP pushes it out every frame), and the
+    /// signed distance to the collider mesh itself.
+    /// </summary>
+    public (float[] Dist, bool[] Inside, float[] Signed)? HeadSurface(System.Numerics.Vector3[] pts)
     {
         lock (_load)
         if (_head == null)
@@ -211,6 +233,7 @@ internal sealed class CollisionSetup
         float sign = _headOut;
         var d = new float[pts.Length];
         var inside = new bool[pts.Length];
+        var signed = new float[pts.Length];
         Parallel.For(0, pts.Length, i =>
         {
             float best = float.MaxValue;
@@ -222,11 +245,14 @@ internal sealed class CollisionSetup
                 float x = System.Numerics.Vector3.DistanceSquared(pts[i], q);
                 if (x < best) { best = x; bk = k; bq = q; }
             }
-            d[i] = MathF.Sqrt(best);
+            float skin = MathF.Sqrt(best);
             var n = System.Numerics.Vector3.Cross(hp[ht[bk + 1]] - hp[ht[bk]], hp[ht[bk + 2]] - hp[ht[bk]]) * sign;
-            inside[i] = d[i] < InsideDepth && System.Numerics.Vector3.Dot(pts[i] - bq, n) < 0;
+            float s = System.Numerics.Vector3.Dot(pts[i] - bq, n) < 0 ? -skin : skin;
+            signed[i] = s;
+            d[i] = MathF.Abs(s - LegacyHeadOffset);
+            inside[i] = s < HeadMargin && s > -InsideDepth;
         });
-        return (d, inside);
+        return (d, inside, signed);
     }
     private float _headOut = 1f;
 
@@ -267,8 +293,11 @@ internal sealed class CollisionSetup
         return d;
     }
 
-    /// <summary>Head and neck collider margin when no moving hair rests near it; <see cref="FitMargin"/> lowers it as needed.</summary>
-    public const float HeadMargin = 0.5f;
+    /// <summary>
+    /// Margin of the head and neck collider, the same for every hair: the collider is the head mesh at skin level, and hair that
+    /// would start inside it or its margin has its physics weight cleared instead (<see cref="PhysicsKeep"/>).
+    /// </summary>
+    public const float HeadMargin = 0.25f;
 
     public float FitMargin(ColliderBuilder.ColliderNif c, System.Numerics.Vector3[] hairGlobal, float[] physWeight, out string why, float max = 1.0f)
     {

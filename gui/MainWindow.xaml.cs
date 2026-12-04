@@ -429,10 +429,17 @@ public partial class MainWindow : Window
     {
         if (_blocked) { MessageBox.Show(this, BlacklistSteps, "SMP Hair Auto"); return; }
         if (!Directory.Exists(Path.Combine(OutputDir.Text, "meshes"))) { MessageBox.Show(this, "The output mod has no converted hair yet.", "SMP Hair Auto"); return; }
-        var args = new List<string> { "inspect", "--out-mod", OutputDir.Text, "--progress", "--reports", ReportsDir };
+        if (!Validate()) return;
+        var args = new List<string> { "inspect", "--fix", "--progress" };
+        args.AddRange(SourceArgs());
+        // The hairs the Scan button found are reused (the engine falls back to scanning if the mods changed since).
+        string cache = Path.Combine(ReportsDir, "gui-scan.json");
+        if (File.Exists(cache)) { args.Add("--scan-cache"); args.Add(cache); }
+        if (SkseXml.IsChecked == true) { args.Add("--xml-style"); args.Add("skse"); }
+        if (NpcFaces.IsChecked != true) args.Add("--no-npc-faces");
         string? report = null;
         Progress.Value = 0;
-        SetBusy(true, "Inspecting...");
+        SetBusy(true, "Inspect and Fix...");
         InspectButton.IsEnabled = false;
         int code = await RunEngine(args, ev =>
         {
@@ -443,10 +450,13 @@ public partial class MainWindow : Window
                 Progress.Value = ev.GetProperty("Index").GetInt32();
                 ProgressText.Text = $"{ev.GetProperty("Index").GetInt32()} / {ev.GetProperty("Total").GetInt32()}  {ev.GetProperty("Hair").GetString()}";
             }
-            else if (kind == "done") report = ev.GetProperty("Report").GetString();
+            else if (kind == "start") { Progress.Maximum = Math.Max(1, ev.GetProperty("Total").GetInt32()); Progress.Value = 0; }
+            else if (kind == "result") Progress.Value = ev.GetProperty("Index").GetInt32();
+            else if (kind == "hair") { Progress.Maximum = Math.Max(1, ev.GetProperty("Total").GetInt32()); ProgressText.Text = $"{ev.GetProperty("Index").GetInt32()} / {ev.GetProperty("Total").GetInt32()}  {ev.GetProperty("Hair").GetString()}"; }
+            else if (kind == "done" && ev.TryGetProperty("Report", out var r) && r.GetString() is { } rp && Path.GetFileName(rp).StartsWith("inspect-")) report = rp;
         });
         InspectButton.IsEnabled = true;
-        SetBusy(false, code == 0 ? "Inspection done" : $"Inspection failed (exit code {code})");
+        SetBusy(false, code == 0 ? "Inspect and Fix done" : $"Inspect and Fix failed (exit code {code})");
         Append(InspectWindow.Advice);
         if (report != null && File.Exists(report)) new InspectWindow(report) { Owner = this }.Show();
     }

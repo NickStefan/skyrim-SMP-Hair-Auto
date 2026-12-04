@@ -14,6 +14,9 @@ internal sealed class HairFinding
     public string Severity { get; set; } = "";
     public double Value { get; set; }
     public string Detail { get; set; } = "";
+    /// <summary>"8 embedded rope": the rig's bone-name prefix and the sheet chains (region names) whose rope lies in their own hair.</summary>
+    public string? Prefix { get; set; }
+    public List<string>? Stems { get; set; }
 }
 
 internal sealed class HairCheckResult
@@ -51,8 +54,18 @@ internal static class HairCheck
     public const float FarPiece = 15f, FarPieceWarn = 12f;
     /// <summary>Short-hair chains without a spring: tip sag at the swing limit above this (units).</summary>
     public const float Sag = 3f;
+    /// <summary>
+    /// A rope chain whose hair lies this close (units) to its own sheet's hair is on the same cards, not a tail hanging below them:
+    /// at least <see cref="EmbeddedShare"/> of the smaller chain's vertices, with the sheet running down as far as the rope's lowest
+    /// point (<see cref="EmbeddedReach"/> units).
+    /// </summary>
+    public const float EmbeddedDist = 1.5f, EmbeddedShare = 0.9f, EmbeddedReach = 3f;
+    public const int EmbeddedMinVerts = 50;
     /// <summary>Angular limits wider than this (radians) let tips swing through the colliders.</summary>
     public const float WideLimit = 0.5f;
+
+    /// <summary>Judge far pieces chain by chain (set only while <see cref="Check"/> runs for Inspect and Fix's confirm step).</summary>
+    [ThreadStatic] private static bool PerChain;
 
     private static readonly Regex StrandBone = new(@" L\d+-\d+$");
     private static readonly Regex Numbered = new(@"^(.*) (\d+)$");
@@ -93,19 +106,58 @@ internal static class HairCheck
         var io = new object();
         Parallel.For(0, files.Count, new ParallelOptions { MaxDegreeOfParallelism = Math.Max(1, workers) }, i =>
         {
-            var r = new HairCheckResult
-            {
-                Nif = Path.GetRelativePath(meshes, files[i]),
-                Hairline = hairlineOf.TryGetValue(files[i], out var hl) ? Path.GetRelativePath(meshes, hl) : null,
-            };
-            try { Inspect(files[i], r, col, edids); }
-            catch (Exception ex) when (ex is IOException or InvalidOperationException or System.Xml.XmlException or FormatException or ArgumentException or NullReferenceException)
-            { r.Error = ex.Message; r.Findings.Add(new HairFinding { Check = "read", Severity = "Problem", Detail = $"could not be read: {ex.Message}" }); }
-            r.Severity = r.Findings.Select(f => f.Severity).OrderBy(Rank).FirstOrDefault() ?? "OK";
+            var r = CheckOne(meshes, files[i], hairlineOf.TryGetValue(files[i], out var hl) ? hl : null, col, edids);
             results[i] = r;
             lock (io) onEach?.Invoke(r, ++done, files.Count);
         });
         return results.OrderBy(r => Rank(r.Severity)).ThenBy(r => r.Nif, StringComparer.OrdinalIgnoreCase).ToList();
+    }
+
+    /// <summary>Inspects one converted NIF (and reports its hairline with it when it is a copy of the hair).</summary>
+    private static HairCheckResult CheckOne(string meshes, string file, string? hairline, Collider? col, Dictionary<string, HashSet<string>> edids)
+    {
+        var r = new HairCheckResult
+        {
+            Nif = Path.GetRelativePath(meshes, file),
+            Hairline = hairline != null ? Path.GetRelativePath(meshes, hairline) : null,
+        };
+        try
+        {
+            Inspect(file, r, col, edids);
+            // A hairline with an XML of its own that declares the same bones as the hair's: two physics systems on one set of bones
+            // (KS shares one XML between the hair and its hairline).
+            if (r.Hairline != null)
+                r.Findings.Add(new HairFinding { Check = "7 two xmls", Severity = "Problem", Value = 2,
+                    Detail = $"{Path.GetFileName(r.Hairline)} has its own XML with the same physics bones as the hair's: two systems drive one set of bones (the hair and its hairline should share one XML)" });
+        }
+        catch (Exception ex) when (ex is IOException or InvalidOperationException or System.Xml.XmlException or FormatException or ArgumentException or NullReferenceException)
+        { r.Error = ex.Message; r.Findings.Add(new HairFinding { Check = "read", Severity = "Problem", Detail = $"could not be read: {ex.Message}" }); }
+        r.Severity = r.Findings.Select(f => f.Severity).OrderBy(Rank).FirstOrDefault() ?? "OK";
+        return r;
+    }
+
+    /// <summary>Inspects only the given converted NIFs (paths relative to the output mod's meshes folder), as <see cref="Run"/> would.</summary>
+    public static List<HairCheckResult> Check(string outMod, IEnumerable<string> relNifs, bool perChain = false)
+    {
+        PerChain = perChain;
+        try
+        {
+        string meshes = Path.Combine(outMod, "meshes");
+        var col = LoadCollider(Path.Combine(meshes, "SMP Hair Auto", "Colliders", ColliderBuilder.HeadShape + ".nif"));
+        var edids = EditorIds(Path.Combine(outMod, HairPlugin.PluginName));
+        var list = new List<HairCheckResult>();
+        foreach (var rel in relNifs)
+        {
+            string file = Path.Combine(meshes, rel);
+            if (!File.Exists(file) || !File.Exists(XmlOf(file))) continue;
+            string dir = Path.GetDirectoryName(file)!, name = Path.GetFileNameWithoutExtension(file);
+            string? hl = Directory.EnumerateFiles(dir, name + "*.nif").FirstOrDefault(f => Path.GetFileNameWithoutExtension(f).Equals(name + "hl", StringComparison.OrdinalIgnoreCase)
+                && File.Exists(XmlOf(f)) && Bones(XmlOf(f)).SetEquals(Bones(XmlOf(file))));
+            list.Add(CheckOne(meshes, file, hl, col, edids));
+        }
+        return list;
+        }
+        finally { PerChain = false; }
     }
 
     /// <summary>Bones an SMP XML declares.</summary>
@@ -117,7 +169,7 @@ internal static class HairCheck
 
     public static int Rank(string severity) => severity switch { "Problem" => 0, "Warning" => 1, "Info" => 2, _ => 3 };
 
-    private static string XmlOf(string nif) => Path.Combine(Path.GetDirectoryName(nif)!, "XML", Path.GetFileNameWithoutExtension(nif) + ".xml");
+    internal static string XmlOf(string nif) => Path.Combine(Path.GetDirectoryName(nif)!, "XML", Path.GetFileNameWithoutExtension(nif) + ".xml");
 
     private static Dictionary<string, HashSet<string>> EditorIds(string esp)
     {
@@ -194,6 +246,15 @@ internal static class HairCheck
             (adj.TryGetValue(a, out var la) ? la : adj[a] = []).Add(b);
             (adj.TryGetValue(b, out var lb) ? lb : adj[b] = []).Add(a);
         }
+        // (6) a chain's first bone must be kinematic: a dynamic bone tied by a constraint to the head, a skeleton bone or another chain
+        // (not its own) is a dynamic chain root, and the strand flies off or stretches after a physics reset. Only a chain hung
+        // from Spine2 keeps a dynamic root (it follows the body, not the head).
+        static string ChainOf(string bone) => Numbered.Match(bone) is { Success: true } m ? m.Groups[1].Value : bone;
+        var dynRoots = links.Where(l => l.Item1.StartsWith("SMPA ") && !kinematic.Contains(l.Item1) && !StrandBone.IsMatch(l.Item1) && l.Item1.EndsWith(" 1")
+                                        && l.Item2 != RegionRigger.Spine2 && ChainOf(l.Item1) != ChainOf(l.Item2)).Select(l => l.Item1).Distinct().ToList();
+        if (dynRoots.Count > 0)
+            Add("6 dynamic root", "Problem", dynRoots.Count, $"{dynRoots.Count} chain(s) start with a dynamic bone ({dynRoots[0]}): the first bone of every chain must be kinematic, or the strand can fly off or stretch after a physics reset");
+
         var loose = declared.Where(b => !kinematic.Contains(b)).Where(b =>
         {
             var seen = new HashSet<string> { b };
@@ -231,6 +292,7 @@ internal static class HairCheck
         string worstRopeName = "", worstPieceChain = "", crossChain = "";
         int farPieces = 0;
         bool anyStrand = false;
+        var embedded = new List<(string Prefix, string Stem, float Share)>();
         float sag = 0;
         foreach (var s in shapes)
             using (s)
@@ -285,15 +347,19 @@ internal static class HairCheck
                     var par = Enumerable.Range(0, hv.Length).ToArray();
                     int F(int x) { while (par[x] != x) x = par[x] = par[par[x]]; return x; }
                     foreach (var t in tv) using (t) { par[F(t.p2)] = F(t.p1); par[F(t.p3)] = F(t.p1); }
-                    foreach (var pc in Enumerable.Range(0, hv.Length).Where(i => phys[i] > 0.5f).GroupBy(F).Where(g => g.Count() >= 20))
+                    // PerChain (only when Inspect and Fix confirms a fix): a piece cut between several chains is judged chain by chain,
+                    // each chain's share of it against that chain. Inspect itself judges a piece by the chain of its first vertex.
+                    foreach (var pc in PerChain
+                                 ? Enumerable.Range(0, hv.Length).Where(i => phys[i] > 0.5f).GroupBy(i => (F(i), Dom(i))).Where(g => g.Count() >= 20).Select(g => (Verts: g.AsEnumerable(), Bone: g.Key.Item2))
+                                 : Enumerable.Range(0, hv.Length).Where(i => phys[i] > 0.5f).GroupBy(F).Where(g => g.Count() >= 20).Select(g => (Verts: g.AsEnumerable(), Bone: Dom(g.First()))))
                     {
-                        string b = Dom(pc.First());
+                        string b = pc.Bone;
                         if (StrandBone.IsMatch(b) || Numbered.Match(b) is not { Success: true } m) continue;
                         string chain = m.Groups[1].Value;
                         var js = nodes.Keys.Select(k => Numbered.Match(k)).Where(x => x.Success && x.Groups[1].Value == chain)
                             .OrderBy(x => int.Parse(x.Groups[2].Value)).Select(x => Joint(x.Value)).ToList();
                         if (js.Count == 0) continue;
-                        var c = pc.Aggregate(V.Zero, (a, i) => a + hv[i]) / pc.Count();
+                        var c = pc.Verts.Aggregate(V.Zero, (a, i) => a + hv[i]) / pc.Verts.Count();
                         float d = js.Count == 1 ? V.Distance(c, js[0]) : Enumerable.Range(0, js.Count - 1).Min(k => SegDist(c, js[k], js[k + 1]));
                         if (d > worstPiece) { worstPiece = d; worstPieceChain = chain; }
                         if (d > FarPiece) farPieces++;
@@ -303,6 +369,9 @@ internal static class HairCheck
                         if (d > FarPiece && (c.Y > RegionRigger.FrontY) != (chainY > RegionRigger.FrontY) && d > worstCross) { worstCross = d; crossChain = chain; }
                     }
                 }
+
+                // (8) a rope chain lying inside its own sheet's hair
+                embedded.AddRange(EmbeddedRopes(hv, names, wl));
 
                 // (5) short-hair chains (one per strand) with no spring: how far a tip sags when its first link rests at the limit
                 foreach (var root in names.Where(b => b.EndsWith("-1") && StrandBone.IsMatch(b)))
@@ -330,7 +399,16 @@ internal static class HairCheck
         }
         // (2)
         var undeclared = skinBones.Where(b => !declared.Contains(b)).ToList();
-        if (undeclared.Count > 0) Add("2 bones", "Problem", undeclared.Count, $"skinned to bones the XML does not declare: {string.Join(", ", undeclared.Take(3))}");
+        if (undeclared.Count > 0)
+        {
+            // A part of a hairstyle (a band, a bow) skinned to the bones of the converted hair it belongs to: the bones are declared by that
+            // hair's own XML, so it needs converting together with it (they are linked into one rig).
+            string? owner = LinkedOwner(file, undeclared);
+            if (owner != null)
+                Add("2 bones", "Warning", undeclared.Count, $"skinned to {owner}'s physics bones (not declared in its own XML): it is a part of that hairstyle, and both parts may need to be converted for the hair to work properly");
+            else
+                Add("2 bones", "Problem", undeclared.Count, $"skinned to bones the XML does not declare: {string.Join(", ", undeclared.Take(3))}");
+        }
         if (badSum > 0) Add("2 weights", "Problem", badSum, $"{badSum} vertices whose weights do not add up to 1");
         // (3)
         foreach (var (a, b) in links.Where(l => l.Item1.EndsWith(" Rope 1") && l.Item2 == Nif.HeadBone))
@@ -345,6 +423,10 @@ internal static class HairCheck
         // (5)
         if (anyStrand && !spring && sag > Sag)
             Add("5 sag", "Warning", sag, $"short-hair chains have no spring back to their shape: tips can sag up to {sag:0.0} units under gravity");
+        // (8)
+        foreach (var g in embedded.GroupBy(e => e.Prefix))
+            res.Findings.Add(new HairFinding { Check = "8 embedded rope", Severity = "Problem", Value = Math.Round(g.Max(e => e.Share), 2), Prefix = g.Key, Stems = g.Select(e => e.Stem).Distinct().ToList(),
+                Detail = $"the rope chain of {string.Join(", ", g.Select(e => e.Stem).Distinct())} lies in its own sheet's hair (cards that belong together on two chains): the sheet bends and the two chains pull against each other" });
         // (6) FSMP finds a head part's geometry by its editor ID
         string rel = HeadPartIndex.Norm(Path.Combine("meshes", res.Nif));
         if (edids.TryGetValue(rel, out var ed) && !ed.Any(shapesInXml.Contains))
@@ -352,6 +434,60 @@ internal static class HairCheck
         // (7)
         if (influences > 0) Add("7 NIF", "Problem", influences, $"{influences} vertices with more than 4 bone influences");
         if (badVerts > 0) Add("7 NIF", "Problem", badVerts, $"{badVerts} vertices with invalid or huge positions");
+    }
+
+    /// <summary>The converted hair (NIF name) whose XML declares all of these bones, when they all carry one hair's bone prefix and that hair is another NIF next to this one; else null.</summary>
+    private static string? LinkedOwner(string file, List<string> bones)
+    {
+        var prefixes = bones.Select(b => Numbered.Match(b)).Where(m => m.Success).Select(m => RegionChain.Match(m.Groups[1].Value)).ToList();
+        if (prefixes.Count != bones.Count || prefixes.Any(m => !m.Success)) return null;
+        var owners = prefixes.Select(m => m.Groups["p"].Value["SMPA ".Length..]).Distinct().ToList();
+        if (owners.Count != 1) return null;
+        string own = Path.GetFileNameWithoutExtension(file), dir = Path.GetDirectoryName(file)!;
+        if (owners[0].Equals(own, StringComparison.OrdinalIgnoreCase)) return null;
+        string ownerNif = Path.Combine(dir, owners[0] + ".nif");
+        if (!File.Exists(ownerNif) || !File.Exists(XmlOf(ownerNif))) return null;
+        var declared = Bones(XmlOf(ownerNif));
+        return bones.All(declared.Contains) ? owners[0] : null;
+    }
+
+    private static readonly Regex RegionChain = new(@"^(?<p>SMPA .+) (?<s>(?:Back[LR]?|FrontLeft|FrontRight))(?<r> Rope)?$");
+
+    /// <summary>Region chains (by bone-name prefix and region) whose rope chain lies against the sheet chain's own hair.</summary>
+    private static List<(string Prefix, string Stem, float Share)> EmbeddedRopes(V[] hv, List<string> names, List<(int Bone, float W)>[] wl)
+    {
+        var chains = new Dictionary<(string, string, bool), List<int>>();
+        for (int i = 0; i < hv.Length; i++)
+        {
+            var top = wl[i].Where(x => x.Bone < names.Count && names[x.Bone].StartsWith("SMPA") && x.W > 0.5f).ToList();
+            if (top.Count == 0) continue;
+            var m = Numbered.Match(names[top[0].Bone]);
+            if (!m.Success || StrandBone.IsMatch(names[top[0].Bone])) continue;
+            var c = RegionChain.Match(m.Groups[1].Value);
+            if (!c.Success) continue;
+            var key = (c.Groups["p"].Value, c.Groups["s"].Value, c.Groups["r"].Success);
+            if (!chains.TryGetValue(key, out var l)) chains[key] = l = [];
+            l.Add(i);
+        }
+        var found = new List<(string, string, float)>();
+        float cell = EmbeddedDist;
+        (int, int, int) K(V p) => ((int)MathF.Floor(p.X / cell), (int)MathF.Floor(p.Y / cell), (int)MathF.Floor(p.Z / cell));
+        foreach (var ((prefix, stem, isRope), rope) in chains.Where(kv => kv.Key.Item3))
+        {
+            if (!chains.TryGetValue((prefix, stem, false), out var sheet) || rope.Count < EmbeddedMinVerts || sheet.Count < EmbeddedMinVerts) continue;
+            var small = rope.Count <= sheet.Count ? rope : sheet;
+            var big = ReferenceEquals(small, rope) ? sheet : rope;
+            var grid = big.Select(i => K(hv[i])).ToHashSet();
+            float share = small.Count(i =>
+            {
+                var (x, y, z) = K(hv[i]);
+                for (int dx = -1; dx <= 1; dx++) for (int dy = -1; dy <= 1; dy++) for (int dz = -1; dz <= 1; dz++)
+                    if (grid.Contains((x + dx, y + dy, z + dz))) return true;
+                return false;
+            }) / (float)small.Count;
+            if (share >= EmbeddedShare && sheet.Min(i => hv[i].Z) <= rope.Min(i => hv[i].Z) + EmbeddedReach) found.Add((prefix, stem, share));
+        }
+        return found;
     }
 
     private static bool Inside(Collider c, V p)
@@ -366,6 +502,8 @@ internal static class HairCheck
             if (d < best) { best = d; bk = k; q = x; }
         }
         var n = V.Cross(c.P[c.T[bk + 1]] - c.P[c.T[bk]], c.P[c.T[bk + 2]] - c.P[c.T[bk]]) * c.Sign;
+        // Behind the collider's surface, within InsideDepth. (The converter also clears the physics weight of hair within the
+        // margin ahead of the surface, so what it leaves moving is checked against the surface itself.)
         return MathF.Sqrt(best) < InsideDepth && V.Dot(p - q, n) < 0;
     }
 

@@ -88,8 +88,8 @@
                 <Button x:Name="ScanButton" Content="Scan hairs" Click="Scan_Click" FontWeight="SemiBold"/>
                 <Button x:Name="ConvertButton" Content="Convert included" Click="Convert_Click" FontWeight="SemiBold" IsEnabled="False"/>
                 <Button x:Name="CancelButton" Content="Cancel" Click="Cancel_Click" IsEnabled="False"/>
-                <Button x:Name="InspectButton" Content="Inspect converted hairs" Click="Inspect_Click"
-                        ToolTip="Read-only check of every converted hair in the output mod: what could make it fly off, tear or sag in game."/>
+                <Button x:Name="InspectButton" Content="Inspect and Fix" Click="Inspect_Click"
+                        ToolTip="Checks every converted hair in the output mod (what could make it fly off, tear or sag in game), then converts again only the hairs flagged for a far piece, keeping each result only if Inspect no longer flags it. Needs the same source folders as Convert."/>
             </StackPanel>
         </Grid>
 
