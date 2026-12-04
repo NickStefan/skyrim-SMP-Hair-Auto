@@ -31,6 +31,14 @@ dotnet publish gui/SMPHairAuto.csproj -c Release -r win-x64 --self-contained tru
 Then copy `docs/README-user.txt` (as `README.txt`), `LICENSE` (as `LICENSE.txt`) and `NOTICE.txt` into the folder, zip it,
 and run `tools/check-release.ps1 -Path <zip>`.
 
+## About AI
+
+SMP Hair Auto was built with the help of AI (Claude, by Anthropic). I designed the tool, set its rules, and tested every change in game.
+
+I don't need AI to write code, and I have been writing code for years. AI helps me understand what's needed and get it done faster, so more of my time goes to testing and support.
+
+The converter itself is ordinary code. No AI runs inside it. The full source is public on GitHub. It writes only to its own output mod and never changes your other mods, and it redistributes no other mod's assets.
+
 ## License
 
 GNU General Public License v3 (see [LICENSE](LICENSE)); third-party notices in [NOTICE.txt](NOTICE.txt). Uses
