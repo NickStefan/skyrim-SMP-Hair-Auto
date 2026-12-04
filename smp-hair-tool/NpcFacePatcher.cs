@@ -83,8 +83,8 @@ internal static class NpcFacePatcher
             var doc = XDocument.Load(xmlFile);
             if (!doc.Root!.Elements("per-vertex-shape").Any(e => (string?)e.Attribute("name") == name))
             { res.Skipped = $"the XML of converted hair '{HeadPartIndex.Norm(model)}' has no shape '{name}'"; return res; }
-            anchorNames.AddRange(Anchors(doc));
-            merged = merged == null ? doc : Merge(merged, doc);
+            if (merged == null) { anchorNames.AddRange(Anchors(doc)); merged = doc; }
+            else merged = Merge(merged, doc, anchorNames);
             res.Log.Add($"'{name}' <- {HeadPartIndex.Norm(model)}");
             foreach (var n in Nif.Nodes(cn)) rigNodes.Add(n.Name);
             Rig(nif, name, cn, res.Log);
@@ -274,9 +274,11 @@ internal static class NpcFacePatcher
     /// closest preceding bone-default, and bones before any default have mass 0 (kinematic anchors). So the second
     /// part's leading anchors must go above the first default, or they inherit its mass and fall free; and its own
     /// defaults and constraint groups are always kept (never de-duplicated), or its bones and links would silently
-    /// inherit the first part's settings.
+    /// inherit the first part's settings. A bone the first part already declares (e.g. a hair chain bone the hairline's skin only
+    /// references, listed there as an anchor) keeps that declaration; only anchors Merge really places are reported in
+    /// <paramref name="placedAnchors"/>, which the caller checks.
     /// </summary>
-    internal static XDocument Merge(XDocument a, XDocument b)
+    internal static XDocument Merge(XDocument a, XDocument b, List<string>? placedAnchors = null)
     {
         var root = a.Root!;
         string Key(XElement e) => e.Name.LocalName + "|" + (string)e.Attribute("name")!;
@@ -290,7 +292,7 @@ internal static class NpcFacePatcher
             var e = bElements[i];
             bool fresh = e.Attribute("name") == null || names.Add(Key(e));
             if (!fresh) continue;
-            if (e.Name == "bone" && (firstDefault < 0 || i < firstDefault)) anchors.Add(new XElement(e));
+            if (e.Name == "bone" && (firstDefault < 0 || i < firstDefault)) { anchors.Add(new XElement(e)); placedAnchors?.Add((string)e.Attribute("name")!); }
             else rest.Add(new XElement(e));
         }
         var aDefault = root.Elements().FirstOrDefault(e => e.Name == "bone-default");

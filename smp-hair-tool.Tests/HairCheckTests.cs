@@ -45,7 +45,36 @@ public class HairCheckTests
     {
         var r = Of(hair);
         Assert.Null(r.Error);
-        Assert.DoesNotContain(r.Findings, f => f.Severity == "Problem");
+        // The fixtures predate the chain-root and one-XML rules (see the test below): those two checks are left out here.
+        Assert.DoesNotContain(r.Findings, f => f.Severity == "Problem" && f.Check != "6 dynamic root" && f.Check != "7 two xmls");
+    }
+
+    [FixtureFact]
+    public void OldBuild_IsFlaggedForDynamicChainRoots()
+    {
+        Assert.Contains(Results.Value, r => r.Findings.Any(f => f.Check == "6 dynamic root" && f.Severity == "Problem"));
+    }
+
+    [FixtureFact]
+    public void HairlineWithItsOwnXml_IsFlagged()
+    {
+        // A copy of a fixture hair as its own "Hl" hairline, with an XML of its own that declares the same bones.
+        string tmp = Path.Combine(Path.GetTempPath(), "hairchecktest-" + Guid.NewGuid().ToString("N"));
+        string dir = Path.Combine(tmp, "meshes", "KS Hairdo's");
+        try
+        {
+            Directory.CreateDirectory(Path.Combine(dir, "XML"));
+            string src = Path.Combine(FixtureOrNull()!, "meshes", "KS Hairdo's");
+            foreach (var n in new[] { "Apple", "AppleHl" })
+            {
+                File.Copy(Path.Combine(src, "Apple.nif"), Path.Combine(dir, n + ".nif"));
+                File.Copy(Path.Combine(src, "XML", "Apple.xml"), Path.Combine(dir, "XML", n + ".xml"));
+            }
+            var r = HairCheck.Run(tmp, 1).Single();
+            Assert.Equal("Apple.nif", Path.GetFileName(r.Nif));
+            Assert.Contains(r.Findings, f => f.Check == "7 two xmls" && f.Severity == "Problem");
+        }
+        finally { try { Directory.Delete(tmp, true); } catch (IOException) { } }
     }
 
     [FixtureFact]

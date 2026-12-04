@@ -74,4 +74,18 @@ public class NpcMergeTests
         Assert.False(NpcFacePatcher.AnchorsBeforeDefault(bad, ["hairline L000-1"]));
         Assert.True(NpcFacePatcher.AnchorsBeforeDefault(bad, ["hair root-1"]));
     }
+
+    [Fact]
+    public void NewAnchors_SkipsBonesTheMergedXmlAlreadyDeclaresAfterItsDefault()
+    {
+        // The hairline lists the hair's chain tip as an anchor (it only references it in its skin); the hair declares it dynamic.
+        var a = Part("hair", "head", "hair root-1");              // declares "hair chain-2" after the default
+        var b = Part("hairline", "head", "hair chain-2", "hairline L000-1");
+        var anchors = NpcFacePatcher.Anchors(a);
+        var m = NpcFacePatcher.Merge(a, b, anchors);
+        Assert.DoesNotContain("hair chain-2", anchors);
+        Assert.Contains("hairline L000-1", anchors);
+        Assert.True(NpcFacePatcher.AnchorsBeforeDefault(m, anchors));
+        Assert.Single(Order(m), "bone:hair chain-2");
+    }
 }

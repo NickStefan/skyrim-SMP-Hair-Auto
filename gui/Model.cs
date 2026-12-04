@@ -116,25 +116,17 @@ public static class Mo2
     private static Instance? DetectCore()
     {
         string? exe = ParentModOrganizer();
-        string? baseDir = exe != null ? Path.GetDirectoryName(exe) : null;
+        string? exeDir = exe != null ? Path.GetDirectoryName(exe) : null;
         string? ini = null;
-        if (baseDir != null && File.Exists(Path.Combine(baseDir, "ModOrganizer.ini"))) ini = Path.Combine(baseDir, "ModOrganizer.ini");
+        string? baseDir = exeDir;
+        if (exeDir != null && File.Exists(Path.Combine(exeDir, "ModOrganizer.ini"))) ini = Path.Combine(exeDir, "ModOrganizer.ini");   // portable
         else
         {
-            // Global instances keep their ini in %LOCALAPPDATA%\ModOrganizer\<instance>.
-            string root = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ModOrganizer");
-            if (Directory.Exists(root))
-                foreach (var dir in Directory.EnumerateDirectories(root))
-                {
-                    string cand = Path.Combine(dir, "ModOrganizer.ini");
-                    if (!File.Exists(cand)) continue;
-                    string? bd = Value(cand, "base_directory")?.Replace('/', '\\');
-                    if (baseDir == null || (bd != null && Path.GetFullPath(bd).Equals(Path.GetFullPath(baseDir), StringComparison.OrdinalIgnoreCase)))
-                    {
-                        ini = cand; baseDir ??= bd; break;
-                    }
-                }
+            // Installed (global) instances keep their ini in %LOCALAPPDATA%\ModOrganizer\<instance>; the instance folder (base_directory)
+            // can be anywhere, so it need not be the folder MO2's exe is in.
+            ini = exe != null ? FindGlobalIni(exeDir!) : FirstGlobalIni();
         }
+        if (ini != null) baseDir = (Value(ini, "base_directory")?.Replace('/', '\\') is { Length: > 0 } bd ? bd : Path.GetDirectoryName(ini)) ?? baseDir;
         if (baseDir == null) return null;
         string mods = Path.Combine(baseDir, "mods");
         string? modDir = ini != null ? Value(ini, "mod_directory")?.Replace('/', '\\') : null;
@@ -145,6 +137,53 @@ public static class Mo2
             ? pd : Path.Combine(baseDir, "profiles");
         var profiles = Directory.Exists(profilesDir) ? Directory.GetDirectories(profilesDir).Select(Path.GetFileName).OfType<string>().ToArray() : [];
         return new Instance(baseDir, mods, ini != null ? Value(ini, "selected_profile") : null, profiles, ini, profilesDir) { FromMo2 = exe != null };
+    }
+
+    private static string GlobalRoot => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ModOrganizer");
+
+    private static List<string> GlobalInis() =>
+        Directory.Exists(GlobalRoot)
+            ? Directory.EnumerateDirectories(GlobalRoot).Select(d => Path.Combine(d, "ModOrganizer.ini")).Where(File.Exists).ToList()
+            : [];
+
+    private static string? FirstGlobalIni() => GlobalInis().FirstOrDefault();
+
+    /// <summary>
+    /// The ini of the installed instance this window was started from, when MO2's exe folder has none. Tried in order, each
+    /// only counting when it points at exactly one instance: base_directory equal to the exe's folder; the instance's name in
+    /// MO2's registry settings; the one whose ini lists this program as one of its executables; the only instance there is.
+    /// </summary>
+    private static string? FindGlobalIni(string exeDir)
+    {
+        var inis = GlobalInis();
+        if (inis.Count == 0) return null;
+        static string Norm(string path) { try { return Path.GetFullPath(path.Replace('/', '\\')).TrimEnd('\\'); } catch (Exception) { return path; } }
+        string? Pick(IEnumerable<string> found) { var l = found.ToList(); return l.Count == 1 ? l[0] : null; }
+
+        if (Pick(inis.Where(i => Value(i, "base_directory") is { } b && Norm(b).Equals(Norm(exeDir), StringComparison.OrdinalIgnoreCase))) is { } byBase) return byBase;
+
+        try
+        {
+            using var k = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(@"Software\Mod Organizer Team\Mod Organizer");
+            if (k?.GetValue("CurrentInstance") is string cur && cur.Length > 0
+                && Pick(inis.Where(i => string.Equals(new DirectoryInfo(Path.GetDirectoryName(i)!).Name, cur, StringComparison.OrdinalIgnoreCase))) is { } byReg) return byReg;
+        }
+        catch (Exception ex) when (ex is System.Security.SecurityException or UnauthorizedAccessException or IOException) { }
+
+        string? self = Environment.ProcessPath;
+        if (self != null)
+        {
+            // The ini writes this program's path in its customExecutables (slashes and backslashes both occur).
+            string a = self.Replace('/', '\\'), b = self.Replace('\\', '/'), c = a.Replace(@"\", @"\\");
+            try
+            {
+                if (Pick(inis.Where(i => { string t = File.ReadAllText(i); return t.Contains(a, StringComparison.OrdinalIgnoreCase) || t.Contains(b, StringComparison.OrdinalIgnoreCase) || t.Contains(c, StringComparison.OrdinalIgnoreCase); })) is { } byExe) return byExe;
+            }
+            catch (IOException) { }
+        }
+        if (inis.Count == 1) return inis[0];
+        DetectError = "several MO2 instances are installed and none could be matched to this window";
+        return null;
     }
 
     /// <summary>The game's Data folder from the Steam or GOG install (registry), for Vortex users; null if not found.</summary>
