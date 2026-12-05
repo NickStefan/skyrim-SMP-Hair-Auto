@@ -38,6 +38,8 @@ internal sealed class ProceduralConverter(ConvertOptions opt, RigSettings rs, Mo
     private sealed record Rigged(List<HairChain> Chains, List<ShapePlan> Plans, List<string> Notes,
         List<(string A, string B)> BundleLinks, List<StressSummary> Stress, bool Strand = false)
     {
+        /// <summary>How far the hair stands off the head surface (distance below which 99 % of its vertices lie); null when the head surface is unknown.</summary>
+        public float? StandOff { get; init; }
         /// <summary>Some shape has the region rig (long hair, or a tail).</summary>
         public bool Regions { get; init; }
     }
@@ -54,6 +56,25 @@ internal sealed class ProceduralConverter(ConvertOptions opt, RigSettings rs, Mo
     /// </summary>
     public const int MaxPartSharing = 3;
 
+    /// <summary>Removes the hair's earlier output: its NIF and XML, and the part NIFs (hairlines) that share its XML.</summary>
+    private void RemoveOutput(IEnumerable<Part> parts, OutputPaths mainPaths)
+    {
+        static string Norm(string? s) => (s ?? "").Replace('/', '\\').Trim().ToLowerInvariant();
+        foreach (var part in parts)
+        {
+            string p = OutputPaths.For(opt, part.MeshRel).Nif;
+            if (!File.Exists(p)) continue;
+            try
+            {
+                using var pn = Nif.Load(p);
+                if (Norm(Nif.SmpXmlPath(pn)) == Norm(mainPaths.XmlRef)) File.Delete(p);
+            }
+            catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException or EndOfStreamException) { }
+        }
+        foreach (var f in new[] { mainPaths.Nif, mainPaths.Xml })
+            try { if (File.Exists(f)) File.Delete(f); } catch (IOException) { }
+    }
+
     public ConvertResult Convert(HairNif target)
     {
         var res = new ConvertResult { Source = target.FullPath, TemplateReason = "procedural", Parts = [] };
@@ -64,6 +85,13 @@ internal sealed class ProceduralConverter(ConvertOptions opt, RigSettings rs, Mo
         using var main = Nif.Load(target.FullPath);
         var mainRig = Plan(main, BonePrefix(target.MeshPath));
         if (mainRig.Plans.Count == 0) { res.Skipped = "no skinned shape weighted to NPC Head"; return res; }
+        // A texture on the scalp (nothing stands off or hangs from the head): nothing to simulate. An output an earlier run left for it goes.
+        if (opt.ScalpOnlyDistance > 0 && mainRig.StandOff is { } stand && stand < opt.ScalpOnlyDistance)
+        {
+            if (opt.Overwrite) RemoveOutput(parts, mainPaths);
+            res.Skipped = $"scalp only: the whole hair lies within {stand:0.0} units of the head (limit {opt.ScalpOnlyDistance:0.0}), nothing to move";
+            return res;
+        }
         res.Notes = [.. mainRig.Notes];
         res.Stress.AddRange(mainRig.Stress.Select(x => x.Named(Path.GetFileName(target.MeshPath))));
         if (mainRig.Stress.Any(x => x.Status == "FAIL")) { res.Skipped = "stress test failed: " + string.Join("; ", mainRig.Notes); return res; }
@@ -274,6 +302,7 @@ internal sealed class ProceduralConverter(ConvertOptions opt, RigSettings rs, Mo
         var headM = collision != null && collision.Skeleton.TryGetValue(Nif.HeadBone, out var hg) ? StressTest.ToMatrix(hg) : System.Numerics.Matrix4x4.Identity;
         var frame = BodyFrameOf(collision);
         bool strand = false, anyRegions = false;
+        var standOff = new List<float>(); bool standKnown = true;
         using var shapes = nif.GetShapes();
         int si = 0;
         foreach (var s in shapes)
@@ -284,6 +313,7 @@ internal sealed class ProceduralConverter(ConvertOptions opt, RigSettings rs, Mo
                 string p = shapes.Count > 1 ? $"{prefix} s{si}" : prefix;
                 var g = collision?.GlobalVerts(nif, s, Nif.HeadBone);
                 var surf = g == null ? null : collision!.HeadSurface(g);
+                if (surf?.Dist is { } sd) standOff.AddRange(sd); else standKnown = false;
                 var seg = Segmenter.Run(hv, Triangles(s), g == null ? null : collision!.BodyDistances(g), surf?.Dist);
                 seg.HeadInside = surf?.Inside;
                 // Hair lying below the skull follows Spine2 there (only when the mesh is skinned to it, as KS hair is).
@@ -392,7 +422,9 @@ internal sealed class ProceduralConverter(ConvertOptions opt, RigSettings rs, Mo
                 plans.Add(new ShapePlan(s.name.get(), hv, w, ropeClear));
                 si++;
             }
-        return new Rigged(chains, plans, notes, links, stress, strand) { Regions = anyRegions };
+        float? stand = null;
+        if (standKnown && standOff.Count > 0) { standOff.Sort(); stand = standOff[Math.Min(standOff.Count - 1, (int)(standOff.Count * 0.99))]; }
+        return new Rigged(chains, plans, notes, links, stress, strand) { Regions = anyRegions, StandOff = stand };
     }
 
     /// <summary>Near the head collider a vertex keeps its physics weight only when that is the majority of its weight (see <see cref="ClearHeadOverlap"/>).</summary>

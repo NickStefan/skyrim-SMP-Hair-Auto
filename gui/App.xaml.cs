@@ -4,12 +4,12 @@ using System.Windows;
 namespace SmpHairAuto;
 
 /// <summary>
-/// Any error the window does not handle is written to a crash log (%LOCALAPPDATA%\SMPHairAuto\logs) and shown in a dialog
+/// Any error the window does not handle is written to a crash log (the logs folder of the data folder) and shown in a dialog
 /// that says where the log is, instead of the window silently disappearing.
 /// </summary>
 public partial class App : Application
 {
-    public static string LogsDir => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SMPHairAuto", "logs");
+    public static string LogsDir => DataLocation.Logs;
 
     protected override void OnStartup(StartupEventArgs e)
     {

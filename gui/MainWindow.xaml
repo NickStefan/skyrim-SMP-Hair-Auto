@@ -42,6 +42,7 @@
                     <RowDefinition/>
                     <RowDefinition/>
                     <RowDefinition/>
+                    <RowDefinition/>
                 </Grid.RowDefinitions>
 
                 <RadioButton x:Name="ModsMode" Grid.Row="0" Grid.Column="0" Content="MO2 mods folder" VerticalAlignment="Center" Margin="0,0,8,0" IsChecked="True"/>
@@ -59,8 +60,16 @@
                 <Button x:Name="OutputBrowse" Grid.Row="2" Grid.Column="2" Content="Browse..." Click="BrowseOutput_Click"/>
                 <Button x:Name="OutputOpen" Grid.Row="2" Grid.Column="3" Content="Open" Click="OpenOutput_Click" HorizontalAlignment="Left" Margin="12,0,0,0"/>
 
-                <TextBlock x:Name="DetectedText" Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="5" Foreground="#555" Margin="0,4,0,0" TextWrapping="Wrap"/>
+                <TextBlock x:Name="AppDataLabel" Grid.Row="3" Grid.Column="0" Text="Data folder" VerticalAlignment="Center" FontWeight="SemiBold"
+                           ToolTip="Where SMP Hair Auto keeps its own files: settings, the cache of hair extracted from BSAs, reports and logs."/>
+                <TextBox x:Name="AppDataDir" Grid.Row="3" Grid.Column="1" Margin="0,2" IsReadOnly="True"
+                         ToolTip="Where SMP Hair Auto keeps its own files: settings, the cache of hair extracted from BSAs, reports and logs."/>
+                <Button x:Name="AppDataBrowse" Grid.Row="3" Grid.Column="2" Content="Change..." Click="BrowseAppData_Click"
+                        ToolTip="Pick a folder. Everything the app keeps is moved there (nothing is left behind in the old place)."/>
+
+                <TextBlock x:Name="DetectedText" Grid.Row="4" Grid.Column="0" Grid.ColumnSpan="5" Foreground="#555" Margin="0,4,0,0" TextWrapping="Wrap"/>
             </Grid>
+            <TextBlock x:Name="LocationWarning" Margin="6,0,6,6" Foreground="Red" FontWeight="SemiBold" TextWrapping="Wrap" Visibility="Collapsed"/>
           </StackPanel>
         </GroupBox>
 
@@ -81,6 +90,8 @@
                           ToolTip="Off: short hair (under 30 units, rigged strand by strand) is skipped, except hairs you moved to Include by hand. Short-hair results may need the weights fine-tuned in Outfit Studio."/>
                 <CheckBox x:Name="NpcFaces" Content="Patch NPC faces (Creation Kit not needed)" Margin="0,0,16,0" IsChecked="True"
                           ToolTip="Named NPCs that wear a converted hair (Mjoll, Sapphire, ...) have their hair baked into a face file. This patches those face files so their hair moves too. Source mods are never touched; everything goes into the output mod. Put the output mod BELOW your hair/NPC mods. Off: NPC hair stays as it is."/>
+                <CheckBox x:Name="NpcWigs" Content="Give wigs to NPCs the face patch can't cover (needs SPID)" Margin="0,0,16,0"
+                          ToolTip="NPCs whose face could not be patched (they take their face from a template, share a hair with an unpatchable NPC, have no baked face, ...) get their converted hair as a wig armor (slots 31 and 41), handed out by SPID as an item through SMP Hair Auto_DISTR.ini, so their outfits stay as they are. NPCs whose face already has SMP get none. Needs 'Patch NPC faces' and Spell Perk Item Distributor. Off by default."/>
                 <CheckBox x:Name="UseAllCores" Content="Use all CPU cores (parallel)" Margin="0,0,16,0" Click="UseAllCores_Click"
                           ToolTip="Converts one hair per CPU core at the same time: much faster, same output. Warning: the PC can become sluggish or unusable until the conversion finishes."/>
             </WrapPanel>
@@ -88,6 +99,10 @@
                 <Button x:Name="ScanButton" Content="Scan hairs" Click="Scan_Click" FontWeight="SemiBold"/>
                 <Button x:Name="ConvertButton" Content="Convert included" Click="Convert_Click" FontWeight="SemiBold" IsEnabled="False"/>
                 <Button x:Name="CancelButton" Content="Cancel" Click="Cancel_Click" IsEnabled="False"/>
+                <Button x:Name="RewriteButton" Content="Rewrite plugin and SPID" Click="Rewrite_Click"
+                        ToolTip="Only rewrites the output mod's SMP Hair Auto.esp and the SPID file from what is already there. Nothing is converted, no wig list or NPC face is regenerated: much faster than Convert."/>
+                <Button x:Name="BakedButton" Content="Baked hairs..." Click="Baked_Click"
+                        ToolTip="Opens a window for hair that is baked into an NPC's face file but has no hair mesh anywhere (the main scan cannot see it). It finds those hairs, converts them to SMP and bakes them back into each NPC's face. Optional."/>
                 <Button x:Name="InspectButton" Content="Inspect and Fix" Click="Inspect_Click"
                         ToolTip="Checks every converted hair in the output mod (what could make it fly off, tear or sag in game), then converts again only the hairs flagged for a far piece, keeping each result only if Inspect no longer flags it. Needs the same source folders as Convert."/>
             </StackPanel>

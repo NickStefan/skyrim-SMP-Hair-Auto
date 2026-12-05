@@ -20,6 +20,10 @@ namespace SmpHairTool
               convert <nif|Mod|meshes\path>...
                                            Write SMP versions of non-SMP hair into the output mod.
               convert --all                Convert every candidate the scan finds.
+              baked-scan --out-mod <dir>   Lists hair that is baked into NPC faces but exists as no mesh anywhere (JSON, --out).
+              baked-convert --out-mod <dir> --list <file>
+                                           Converts the listed baked-in hairs ("origin plugin|NPC form ID|hair editor ID" per line) and
+                                           bakes them back into each NPC's face; writes SMPHairAutoBakedOverrides.esp.
               diff <a.nif> <b.nif>         Structural diff of two NIFs and their SMP XMLs.
               restpose <nif>               Rest-pose check: skinned vertices vs authored positions.
               validate-xml <xml>           Validate an SMP XML against FSMP's hdtSMP64.xsd.
@@ -38,7 +42,10 @@ namespace SmpHairTool
               --game-data <dir>     The game's real Data folder, for base game plugins and BSAs
                                     (default: from ModOrganizer.ini, else the Steam/GOG registry).
               --no-bsa              Do not read hair meshes from BSA archives.
+              --rewrite-only        With convert: only rewrite the plugin and the SPID file from what the output mod holds.
               --reports <dir>       Reports folder (default: <tool>\reports).
+              --cache-dir <dir>     Cache of hair extracted from BSAs (default: %LOCALAPPDATA%\SMPHairAuto\bsa-cache).
+              --logs-dir <dir>      Crash logs folder (default: %LOCALAPPDATA%\SMPHairAuto\logs).
               --profile <name>      MO2 profile (default: ModOrganizer.ini selected_profile, else the only one).
               --enabled-only        Only mods enabled in the MO2 profile's modlist.txt.
               --hair-folder <s>     Extra path fragment that marks a hair NIF (repeatable).
@@ -104,6 +111,8 @@ namespace SmpHairTool
                     case "--game-data": o.GameData = Next(); break;
                     case "--no-bsa": o.NoBsa = true; break;
                     case "--reports": ReportsDir = Path.GetFullPath(Next()); break;
+                    case "--cache-dir": BsaSources.CacheOverride = Path.GetFullPath(Next()); break;
+                    case "--logs-dir": LogsOverride = Path.GetFullPath(Next()); break;
                     case "--list": o.Positional.AddRange(File.ReadAllLines(Next()).Select(l => l.Trim()).Where(l => l.Length > 0)); break;
                     case "--progress": o.Progress = true; break;
                     case "--stdin-cancel": o.StdinCancel = true; break;
@@ -118,12 +127,15 @@ namespace SmpHairTool
                     case "--no-colliders": o.NoColliders = true; break;
                     case "--npc-faces": o.NpcFaces = true; break;
                     case "--no-npc-faces": o.NpcFaces = false; break;
+                    case "--npc-wigs": o.NpcWigs = true; break;
+                    case "--rewrite-only": o.RewriteOnly = true; break;
                     case "--skip-mod": o.SkipMods.Add(Next()); break;
                     case "--skip-stress-test": o.Convert.SkipStressTest = true; break;
                     case "--stress-test": o.Convert.SkipStressTest = false; break;
                     case "--length-cap": o.Convert.HeadAwareShortHair = false; break;
                     case "--skull-roots": o.Convert.SkullRoots = true; break;
                     case "--no-skull-roots": o.Convert.SkullRoots = false; break;
+                    case "--scalp-only-distance": o.Convert.ScalpOnlyDistance = float.Parse(Next(), System.Globalization.CultureInfo.InvariantCulture); break;
                     case "--xml-style": o.Convert.XmlStyle = Next().ToLowerInvariant(); break;
                     case "--overwrite": o.Convert.Overwrite = true; break;
                     case "--claim-output": o.ClaimOutput = true; break;
@@ -145,7 +157,7 @@ namespace SmpHairTool
 
             // Inside MO2's virtual file system long runs can crash and files can be redirected away from the output mod: the
             // converter must be on MO2's Executables Blacklist, so it refuses to run until it is.
-            if (cmd is "scan" or "convert" or "inspect" && !o.AllowVfs && UsvfsLoaded(ModuleSource()))
+            if (cmd is "scan" or "convert" or "inspect" or "baked-scan" or "baked-convert" && !o.AllowVfs && UsvfsLoaded(ModuleSource()))
             {
                 Console.Error.WriteLine(NotBlacklisted);
                 Emit(o, new { Event = "blocked", Reason = "mo2-vfs" });
@@ -159,6 +171,8 @@ namespace SmpHairTool
                     "scan" => Scan(o),
                     "version" => PrintVersion(),
                     "convert" => Convert(o),
+                    "baked-scan" => BakedScan(o),
+                    "baked-convert" => BakedConvert(o),
                     "diff" when o.Positional.Count == 2 => Validator.Diff(o.Positional[0], o.Positional[1]) == 0 ? 0 : 1,
                     "inspect" when o.Fix && o.Positional.Count == 0 && o.Convert.OutModDir != null => InspectAndFix(o),
                     "inspect" when o.Positional.Count == 0 && o.Convert.OutModDir != null => InspectOutput(o),
@@ -202,6 +216,10 @@ namespace SmpHairTool
             public bool NoColliders;
             /// <summary>Patch the baked faces of NPCs wearing a converted hair (see <see cref="NpcFaces"/>). On by default.</summary>
             public bool NpcFaces = true;
+            /// <summary>Give wigs (through SPID) to the NPCs whose faces could not be patched. Off by default; needs <see cref="NpcFaces"/>.</summary>
+            public bool NpcWigs;
+            /// <summary>Convert only rewrites the plugin and the SPID file of the output mod from what is already there: no hair, wig list or face is regenerated.</summary>
+            public bool RewriteOnly;
             /// <summary>Mods left out of everything (scan, NPC face sources, plugin list), by name (advanced: another tool's output, test mods).</summary>
             public List<string> SkipMods = [];
             public bool All;
@@ -324,6 +342,86 @@ namespace SmpHairTool
             return 0;
         }
 
+        /// <summary>
+        /// Rewrites SMP Hair Auto.esp and the SPID file from what the output mod already holds (the hair list): no hair is converted
+        /// and no mod is scanned. The NPC face pass runs again (baked faces, wig list) unless --no-npc-faces. Collider head parts are rebuilt as in a run.
+        /// </summary>
+        private static int RewriteFiles(Opts o, ModSource src)
+        {
+            string outMod = o.Convert.OutModDir!;
+            var hairs = HairManifest.Load(outMod);
+            foreach (var key in hairs.Keys.ToList())
+                if (!File.Exists(OutputPaths.For(o.Convert, key).Nif)) hairs.Remove(key);
+            if (hairs.Count == 0) { Console.WriteLine("Nothing to rewrite: the output mod has no converted hairs yet. Run Convert first."); return 1; }
+            using var colliders = o.NoColliders ? null : new ColliderBuilder(src);
+            var collision = colliders == null ? null : CollisionSetup.Create(src, outMod, colliders);
+            if (collision == null) { Console.WriteLine("Cannot rewrite the plugin without colliders (--no-colliders)."); return 1; }
+            bool wigsOn = o.NpcFaces && o.NpcWigs;
+            if (!wigsOn) Wigs.Clear(outMod);     // as a Convert does: wigs of an earlier run go when the option is off
+            if (o.NpcFaces)
+            {
+                // The NPC face pass on the hairs already converted (nothing is converted again): baked faces are patched, and the wig
+                // list is rebuilt, from the current hair list and load order.
+                var map = hairs.ToDictionary(kv => kv.Key, kv => collision.Colliders.Where(c => kv.Value.Contains(c.MeshRel, StringComparer.OrdinalIgnoreCase)).ToList(), StringComparer.OrdinalIgnoreCase);
+                try
+                {
+                    var nr = NpcFaces.Run(src, outMod, map, e => Emit(o, e), wigs: wigsOn);
+                    string npcReport = Path.Combine(ReportsDir, $"npc-faces-{DateTime.Now:yyyyMMdd-HHmmss}.json");
+                    Directory.CreateDirectory(Path.GetDirectoryName(npcReport)!);
+                    File.WriteAllText(npcReport, JsonSerializer.Serialize(new { Tool = "SMP Hair Auto", Version = ToolVersion, nr.Patched, nr.Skipped, nr.Errors, nr.Notes, Npcs = nr.Entries }, ReportJson.Options));
+                    Console.WriteLine($"NPC face report: {npcReport}");
+                }
+                catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException)
+                {
+                    Console.WriteLine($"NPC faces: not patched ({ex.Message}). Hairs worn by NPCs keep their baked faces.");
+                }
+            }
+            Emit(o, new { Event = "phase", Text = "Writing the plugin and the SPID file..." });
+            var byMesh = collision.Colliders.GroupBy(c => c.MeshRel, StringComparer.OrdinalIgnoreCase).ToDictionary(g => g.Key, g => g.First(), StringComparer.OrdinalIgnoreCase);
+            var converted = hairs.ToDictionary(kv => kv.Key, kv => kv.Value.Where(byMesh.ContainsKey).Select(m => byMesh[m]).ToList(), StringComparer.OrdinalIgnoreCase);
+            var plugin = HairPlugin.Build(src, converted, outMod, collision.Colliders, NpcFaces.LoadSafeHairs(outMod));
+            Console.WriteLine($"\nPlugin: {plugin.Path} (regular, not ESL-flagged), {plugin.Overridden.Count} head part override(s):");
+            foreach (var line in plugin.Overridden) Console.WriteLine("    " + line);
+            foreach (var n in plugin.Notes) Console.WriteLine("    note: " + n);
+            string spid = Path.Combine(outMod, Wigs.SpidName);
+            Console.WriteLine(File.Exists(spid) ? $"SPID file: {spid}" : "No wigs in the output mod: no SPID file.");
+            Emit(o, new { Event = "written", OutMod = Path.GetFullPath(outMod), Plugin = plugin.Path, Hairs = hairs.Count });
+            Emit(o, new { Event = "rewritten", Plugin = plugin.Path, Spid = File.Exists(spid) ? spid : null, Hairs = hairs.Count });
+            return 0;
+        }
+
+        /// <summary>Lists the hairs that are baked into NPC faces but exist as no mesh anywhere (see <see cref="BakedHairs"/>); read-only.</summary>
+        private static int BakedScan(Opts o)
+        {
+            if (o.Convert.OutModDir == null) throw new ArgumentException("baked-scan needs --out-mod <folder> (the output mod).");
+            var src = Source(o);
+            string outPath = Path.GetFullPath(o.Out ?? Path.Combine(ReportsDir, "baked-scan.json"));
+            return BakedHairs.Scan(src, o.Convert.OutModDir, o.NoBsa, outPath, e => Emit(o, e), Console.WriteLine);
+        }
+
+        /// <summary>
+        /// Converts the listed baked-in hairs ("origin plugin|NPC form ID|hair editor ID", one per line in --list) and bakes them back into
+        /// the NPCs' faces; writes SMPHairAutoBakedOverrides.esp (see <see cref="BakedHairs"/>).
+        /// </summary>
+        private static int BakedConvert(Opts o)
+        {
+            if (o.Convert.OutModDir == null) throw new ArgumentException("baked-convert needs --out-mod <folder> (the output mod).");
+            var src = Source(o);
+            GuardOutside(o.Convert.OutModDir, src.Root, allowOwnMod: true);
+            if (src.GameData != null && IsInside(o.Convert.OutModDir, src.GameData))
+                throw new ArgumentException($"The output folder {o.Convert.OutModDir} is inside the game's Data folder ({src.GameData}). Pick a folder outside Data.");
+            if (o.Positional.Count == 0) throw new ArgumentException("baked-convert needs the hairs to convert (--list <file>).");
+            bool cancel = false;
+            if (o.StdinCancel)
+                new Thread(() =>
+                {
+                    try { for (string? line; (line = Console.In.ReadLine()) != null;) if (line.Trim().Equals("cancel", StringComparison.OrdinalIgnoreCase)) { cancel = true; break; } }
+                    catch (IOException) { }
+                }) { IsBackground = true }.Start();
+            Emit(o, new { Event = "start", Total = o.Positional.Count });
+            return BakedHairs.Run(src, o.Convert.OutModDir, o.Convert, o.Positional, o.NoBsa, o.Parallel, o.Workers, ReportsDir, e => Emit(o, e), Console.WriteLine, () => Volatile.Read(ref cancel));
+        }
+
         private static int Convert(Opts o)
         {
             if (o.Convert.OutModDir == null) throw new ArgumentException("convert needs --out-mod <folder> (the output mod).");
@@ -337,6 +435,7 @@ namespace SmpHairTool
                 throw new ArgumentException($"The output folder {o.Convert.OutModDir} is inside the game's Data folder ({src.GameData}). " +
                                             "Pick a folder outside Data: with MO2 a new folder in the mods folder (for example <mods>\\SMP Hair Auto); " +
                                             "with Vortex any folder outside Data, installed afterwards as a mod.");
+            if (o.RewriteOnly) return RewriteFiles(o, src);
             Console.Error.WriteLine($"Scanning {src.Mods.Count} mods for hair...");
             var report = RunScan(o, src, progress: false);
 
@@ -530,11 +629,13 @@ namespace SmpHairTool
             results.AddRange(done.Select(i => slots[i]!));
 
             // NPC faces: every NPC wearing a converted hair gets its baked face patched (then the plugin may give those hairs the colliders).
+            bool wigsOn = o.NpcFaces && o.NpcWigs;
+            if (!wigsOn && !templates && !Volatile.Read(ref cancel)) Wigs.Clear(o.Convert.OutModDir!);     // wigs of an earlier run go when the option is off
             if (o.NpcFaces && !templates && !Volatile.Read(ref cancel))
             {
                 try
                 {
-                    var npc = NpcFaces.Run(src, o.Convert.OutModDir, ConvertedMap(done), e => Emit(o, e));
+                    var npc = NpcFaces.Run(src, o.Convert.OutModDir, ConvertedMap(done), e => Emit(o, e), wigs: wigsOn);
                     string npcReport = Path.Combine(ReportsDir, $"npc-faces-{DateTime.Now:yyyyMMdd-HHmmss}.json");
                     Directory.CreateDirectory(Path.GetDirectoryName(npcReport)!);
                     File.WriteAllText(npcReport, JsonSerializer.Serialize(new { Tool = "SMP Hair Auto", Version = ToolVersion, npc.Patched, npc.Skipped, npc.Errors, npc.Notes, Npcs = npc.Entries }, ReportJson.Options));
@@ -549,10 +650,11 @@ namespace SmpHairTool
             // Plugin: collider head parts + overrides adding them to every converted hair's HDPT record.
             if (collision != null)
             {
+                Emit(o, new { Event = "phase", Text = "Writing the plugin and the SPID file..." });
                 var plugin = WritePlugin(done);
                 if (plugin != null)
                 {
-                    Console.WriteLine($"\nPlugin: {plugin.Path} (ESL-flagged), {plugin.Overridden.Count} head part override(s):");
+                    Console.WriteLine($"\nPlugin: {plugin.Path} (regular, not ESL-flagged), {plugin.Overridden.Count} head part override(s):");
                     foreach (var line in plugin.Overridden) Console.WriteLine("    " + line);
                     foreach (var n in plugin.Notes) Console.WriteLine("    note: " + n);
                     if (!HairPlugin.LoadOrder(src).Contains(HairPlugin.PluginName, StringComparer.OrdinalIgnoreCase))
@@ -754,6 +856,7 @@ namespace SmpHairTool
                         if (code != 0) return code;
                         // Only the fixed hairs are inspected again, each chain judged on the hair it drives; the fix is confirmed or reverted per hair.
                         Console.WriteLine("Inspect and Fix: checking the fixed hairs...");
+                        Emit(o, new { Event = "phase", Text = "Checking the fixed hairs again..." });
                         var again = HairCheck.Check(outMod, fixable.Select(r => r.Nif), perChain: true).ToDictionary(r => r.Nif.ToLowerInvariant());
                         // The careful plan can put a hair's cards into different regions, so a rope lying in its sheet may turn up in a
                         // region the hair was not flagged for. Those regions get merged too, and only those hairs are converted again
@@ -810,6 +913,7 @@ namespace SmpHairTool
             // flagged hairs change, and each is checked again and put back if the sag is still flagged.
             var sagging = results.Where(r => r.Findings.Any(f => f.Check == "5 sag")).ToList();
             Console.WriteLine($"Inspect and Fix: {sagging.Count} short hair(s) flagged for sag.");
+            if (sagging.Count > 0) Emit(o, new { Event = "phase", Text = $"Short hair sag fix and re-check ({sagging.Count} hairs)..." });
             if (sagging.Count > 0)
             {
                 string backup = Path.Combine(Path.GetTempPath(), "smp-hair-auto-sag-" + Guid.NewGuid().ToString("N"));
@@ -887,8 +991,11 @@ namespace SmpHairTool
             return r.Error == null ? 0 : 1;
         }
 
-        /// <summary>Folder for crash logs: %LOCALAPPDATA%\SMPHairAuto\logs (shared with the window).</summary>
-        public static string LogsDir => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SMPHairAuto", "logs");
+        /// <summary>Set by --logs-dir (the window passes its data folder); null: %LOCALAPPDATA%\SMPHairAuto\logs.</summary>
+        private static string? LogsOverride;
+
+        /// <summary>Folder for crash logs (shared with the window).</summary>
+        public static string LogsDir => LogsOverride ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SMPHairAuto", "logs");
 
         /// <summary>Writes the error, the tool version and the command line to a crash log; returns its path.</summary>
         internal static string CrashLog(Exception ex, IEnumerable<string> args)

@@ -179,6 +179,12 @@ internal sealed class ConvertOptions
     public bool HeadAwareShortHair { get; set; } = true;
     /// <summary>Short hair strands are measured from where they lie on the skull, not the scalp line (on by default; --no-skull-roots).</summary>
     public bool SkullRoots { get; set; } = true;
+    /// <summary>
+    /// A hair whose geometry (all but the outermost 1 % of vertices) lies closer to the head surface than this many units is a texture
+    /// on the scalp: nothing in it can move, so it is not converted (and any output an earlier run left for it is removed). 0 turns
+    /// the rule off; --scalp-only-distance sets it. Needs the head surface; without it nothing is skipped.
+    /// </summary>
+    public float ScalpOnlyDistance { get; set; } = 1.5f;
 }
 
 internal sealed class ConvertResult

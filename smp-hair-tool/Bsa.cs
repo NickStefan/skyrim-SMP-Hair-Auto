@@ -142,7 +142,10 @@ internal static class Lz4Frame
 /// </summary>
 internal static class BsaSources
 {
-    public static string CacheRoot => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SMPHairAuto", "bsa-cache");
+    /// <summary>Set by --cache-dir (the window passes its data folder); null: %LOCALAPPDATA%\SMPHairAutosa-cache.</summary>
+    public static string? CacheOverride { get; set; }
+
+    public static string CacheRoot => CacheOverride ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SMPHairAuto", "bsa-cache");
 
     /// <summary>FNV-1a of the lower-case folder path: the same cache folder on every run.</summary>
     private static string StableHash(string s)

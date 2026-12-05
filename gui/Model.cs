@@ -27,7 +27,7 @@ public sealed class HairItem : INotifyPropertyChanged
     public event PropertyChangedEventHandler? PropertyChanged;
 }
 
-/// <summary>Settings kept between runs in %APPDATA%\SMPHairAuto\settings.json.</summary>
+/// <summary>Settings kept between runs in settings.json inside the data folder (see <see cref="DataLocation"/>).</summary>
 public sealed class Settings
 {
     public string SourceMode { get; set; } = "mods";
@@ -43,12 +43,18 @@ public sealed class Settings
     public bool UseAllCores { get; set; }
     /// <summary>Patch the baked FaceGen files of NPCs that wear a converted hair (on by default).</summary>
     public bool NpcFaces { get; set; } = true;
+    public bool NpcWigs { get; set; }
     /// <summary>Convert short hair (the per-strand rig) too; off by default because it may need hand-tuned weights.</summary>
     public bool ConvertShortHairs { get; set; }
     /// <summary>Hairs the user moved by hand: key -> true (include) / false (exclude). Re-applied after every scan.</summary>
     public Dictionary<string, bool> Manual { get; set; } = new(StringComparer.OrdinalIgnoreCase);
+    /// <summary>Baked hairs the user moved by hand in the baked-hairs window: key -> true (include) / false (exclude).</summary>
+    public Dictionary<string, bool> BakedManual { get; set; } = new(StringComparer.OrdinalIgnoreCase);
+    public bool BakedConvertShort { get; set; }
+    public bool BakedStress { get; set; }
+    public bool BakedParallel { get; set; }
 
-    public static string FilePath => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "SMPHairAuto", "settings.json");
+    public static string FilePath => DataLocation.SettingsFile;
 
     public static Settings Load()
     {

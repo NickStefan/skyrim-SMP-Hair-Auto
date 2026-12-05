@@ -28,7 +28,7 @@ public partial class MainWindow : Window
     public static string Version => (typeof(MainWindow).Assembly.GetCustomAttributes(typeof(System.Reflection.AssemblyInformationalVersionAttribute), false)
         .OfType<System.Reflection.AssemblyInformationalVersionAttribute>().FirstOrDefault()?.InformationalVersion ?? "").Split('+')[0];
 
-    private static string ReportsDir => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SMPHairAuto", "reports");
+    private static string ReportsDir => DataLocation.Reports;
 
     public MainWindow()
     {
@@ -58,6 +58,7 @@ public partial class MainWindow : Window
         UseAllCores.IsChecked = _settings.UseAllCores;
         ConvertShort.IsChecked = _settings.ConvertShortHairs;
         NpcFaces.IsChecked = _settings.NpcFaces;
+        NpcWigs.IsChecked = _settings.NpcWigs;
         DetectedText.Text = _mo2 != null
             ? $"Started from Mod Organizer 2 ({_mo2.BaseDir}). Hair is read from the mods folder (enabled mods of the profile) plus the game's BSA archives; nothing in your mods is changed. Put the output mod folder inside the mods folder and enable it in MO2 (and SMP Hair Auto.esp) after converting."
             : "Not started from MO2: pick your MO2 mods folder, or a Data folder (Vortex deploys into the game's Data folder).";
@@ -77,7 +78,54 @@ public partial class MainWindow : Window
         if (!File.Exists(Engine)) Append($"ERROR: {Engine} not found. Keep SMPHairAuto.exe next to smp-hair-tool.exe.");
         Title = $"SMP Hair Auto {Version}";
         UpdateCounts();
+        ShowDataLocation();
         Loaded += (_, _) => CheckSetup(startup: true);
+    }
+
+    /// <summary>The data folder (settings, cache, reports, logs) has not been confirmed yet: nothing runs until the user picks one.</summary>
+    private bool _needLocation;
+
+    /// <summary>Nothing may run: the converter is not blacklisted in MO2, or the data folder has not been confirmed.</summary>
+    private bool RunBlocked => _blocked || _needLocation;
+
+    private string BlockedText => _needLocation ? LocationMessage : BlacklistSteps;
+
+    private const string LocationMessage =
+        "The folder where SMP Hair Auto keeps its settings, cache, reports and logs has to be confirmed first. " +
+        "Click Change..., then Change... next to \"Data folder\", pick a folder and the existing files are moved there.";
+
+    private void ShowDataLocation()
+    {
+        AppDataDir.Text = DataLocation.Display;
+        _needLocation = !DataLocation.Confirmed;
+        LocationWarning.Visibility = _needLocation ? Visibility.Visible : Visibility.Collapsed;
+        if (_needLocation)
+        {
+            LocationWarning.Text = "The location for this app's settings, cache, reports and logs needs to be confirmed. The app will not run until it is set: " +
+                                   "click Change..., then Change... next to \"Data folder\" and pick the folder. Existing files are moved there.";
+            // The Data folder row is in the fields: show them even when MO2 was detected.
+            SummaryPanel.Visibility = Visibility.Collapsed;
+            FieldsGrid.Visibility = Visibility.Visible;
+            ScanButton.IsEnabled = ConvertButton.IsEnabled = InspectButton.IsEnabled = false;
+        }
+    }
+
+    private void BrowseAppData_Click(object sender, RoutedEventArgs e)
+    {
+        if (_running != null) { MessageBox.Show(this, "Wait for the running job to finish first.", "SMP Hair Auto"); return; }
+        if (Pick(DataLocation.Confirmed ? Path.GetDirectoryName(DataLocation.Root!) ?? "" : "") is not { } parent) return;
+        try { _settings.Save(); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+        string? error = DataLocation.MoveTo(parent);
+        if (error != null)
+        {
+            MessageBox.Show(this, "The data folder was not changed: " + error, "SMP Hair Auto", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+        Append($"Data folder: {DataLocation.Root} (settings, cache, reports and logs were moved there; nothing is left in the old places).");
+        ShowDataLocation();
+        if (_mo2?.FromMo2 == true && !_needLocation) { SummaryPanel.Visibility = Visibility.Visible; FieldsGrid.Visibility = Visibility.Collapsed; }
+        SetBusy(false, "");
+        if (!_needLocation && !_blocked) { ScanButton.IsEnabled = true; UpdateCounts(); }
     }
 
     private DateTime? _convertStarted;
@@ -271,6 +319,8 @@ public partial class MainWindow : Window
         if (ReadBsa.IsChecked != true) a.Add("--no-bsa");
         a.Add("--out-mod"); a.Add(OutputDir.Text);
         a.Add("--reports"); a.Add(ReportsDir);
+        a.Add("--cache-dir"); a.Add(DataLocation.Cache);
+        a.Add("--logs-dir"); a.Add(DataLocation.Logs);
         return a;
     }
 
@@ -286,7 +336,7 @@ public partial class MainWindow : Window
 
     private async void Scan_Click(object sender, RoutedEventArgs e)
     {
-        if (_blocked) { MessageBox.Show(this, BlacklistSteps, "SMP Hair Auto"); return; }
+        if (RunBlocked) { MessageBox.Show(this, BlockedText, "SMP Hair Auto"); return; }
         if (!Validate()) return;
         Directory.CreateDirectory(ReportsDir);
         string json = Path.Combine(ReportsDir, "gui-scan.json");
@@ -326,7 +376,7 @@ public partial class MainWindow : Window
 
     private async void Convert_Click(object sender, RoutedEventArgs e)
     {
-        if (_blocked || !Validate() || _include.Count == 0) return;
+        if (RunBlocked || !Validate() || _include.Count == 0) return;
         bool claim = false;
         if (ModsMode.IsChecked == true)
         {
@@ -361,6 +411,7 @@ public partial class MainWindow : Window
             Append("Short hairs are skipped (tick \"Convert short hairs\" to convert them); hairs you moved to Include by hand are converted.");
         }
         if (NpcFaces.IsChecked != true) args.Add("--no-npc-faces");
+        else if (NpcWigs.IsChecked == true) args.Add("--npc-wigs");
         if (UseAllCores.IsChecked == true)
         {
             args.Add("--parallel");
@@ -375,6 +426,53 @@ public partial class MainWindow : Window
         Append("Enable the output mod and SMP Hair Auto.esp in MO2 (or install the output folder as a mod in Vortex).");
         CheckSetup(startup: false);
         CheckOutput();
+    }
+
+    private async void Rewrite_Click(object sender, RoutedEventArgs e)
+    {
+        if (RunBlocked) { MessageBox.Show(this, BlockedText, "SMP Hair Auto"); return; }
+        if (!Validate()) return;
+        if (ModsMode.IsChecked == true) OutputDir.Text = Path.Combine(ModsDir.Text, "SMP Hair Auto");
+        if (!File.Exists(Path.Combine(OutputDir.Text, "smp-hair-tool-hairs.json"))) { MessageBox.Show(this, "The output mod has no converted hairs yet. Run Convert first.", "SMP Hair Auto"); return; }
+        var args = new List<string> { "convert", "--rewrite-only", "--progress" };
+        args.AddRange(SourceArgs());
+        if (SkseXml.IsChecked == true) { args.Add("--xml-style"); args.Add("skse"); }
+        if (NpcFaces.IsChecked != true) args.Add("--no-npc-faces");
+        else if (NpcWigs.IsChecked == true) args.Add("--npc-wigs");     // the wig list is rebuilt too (no hair is converted, no face patched)
+        SetBusy(true, "Rewriting plugin and SPID file...");
+        _written = null;
+        int code = await RunEngine(args, ev =>
+        {
+            string kind = ev.TryGetProperty("Event", out var k) ? k.GetString() ?? "" : "";
+            if (kind == "written") _written = (ev.GetProperty("OutMod").GetString() ?? "", ev.TryGetProperty("Plugin", out var pl) && pl.ValueKind == JsonValueKind.String ? pl.GetString() : null);
+            else if (kind == "blocked") Block();
+            else if (kind == "npc-start") { Progress.Value = 0; Progress.Maximum = Math.Max(1, ev.GetProperty("Total").GetInt32()); ProgressText.Text = $"NPC faces: {ev.GetProperty("Total").GetInt32()} NPCs"; }
+            else if (kind == "npc") { Progress.Value = ev.GetProperty("Index").GetInt32(); ProgressText.Text = $"NPC {ev.GetProperty("Index").GetInt32()} / {ev.GetProperty("Total").GetInt32()}  {ev.GetProperty("Npc").GetString()}"; }
+            else if (kind == "phase") ProgressText.Text = ev.GetProperty("Text").GetString() ?? "";
+            else if (kind == "npc-done") Append($"NPC faces: {ev.GetProperty("Patched").GetInt32()} patched, {ev.GetProperty("Skipped").GetInt32()} skipped, {ev.GetProperty("Errors").GetInt32()} errors (details in the npc-faces report).");
+        });
+        SetBusy(false, code == 0 ? "Done" : $"Finished with errors (exit code {code})");
+        Append(code == 0 ? "Plugin and SPID file rewritten." : "Nothing was rewritten.");
+    }
+
+    private BakedWindow? _baked;
+
+    /// <summary>Opens the window for hair baked into NPC faces (see <see cref="BakedWindow"/>); it reads the same source and output settings as this window.</summary>
+    private void Baked_Click(object sender, RoutedEventArgs e)
+    {
+        if (RunBlocked) { MessageBox.Show(this, BlockedText, "SMP Hair Auto"); return; }
+        if (_baked is { IsLoaded: true }) { _baked.Activate(); return; }
+        if (!Validate()) return;
+        // Under MO2 the output is always <mods>\SMP Hair Auto.
+        if (ModsMode.IsChecked == true) OutputDir.Text = Path.Combine(ModsDir.Text, "SMP Hair Auto");
+        Directory.CreateDirectory(ReportsDir);
+        _baked = new BakedWindow(_settings, SourceArgs, () =>
+        {
+            var extra = new List<string>();
+            if (SkseXml.IsChecked == true) { extra.Add("--xml-style"); extra.Add("skse"); }
+            return extra;
+        }, Engine, ReportsDir) { Owner = this };
+        _baked.Show();
     }
 
     private void OnEvent(JsonElement ev)
@@ -427,7 +525,7 @@ public partial class MainWindow : Window
 
     private async void Inspect_Click(object sender, RoutedEventArgs e)
     {
-        if (_blocked) { MessageBox.Show(this, BlacklistSteps, "SMP Hair Auto"); return; }
+        if (RunBlocked) { MessageBox.Show(this, BlockedText, "SMP Hair Auto"); return; }
         if (!Directory.Exists(Path.Combine(OutputDir.Text, "meshes"))) { MessageBox.Show(this, "The output mod has no converted hair yet.", "SMP Hair Auto"); return; }
         if (!Validate()) return;
         var args = new List<string> { "inspect", "--fix", "--progress" };
@@ -437,6 +535,7 @@ public partial class MainWindow : Window
         if (File.Exists(cache)) { args.Add("--scan-cache"); args.Add(cache); }
         if (SkseXml.IsChecked == true) { args.Add("--xml-style"); args.Add("skse"); }
         if (NpcFaces.IsChecked != true) args.Add("--no-npc-faces");
+        else if (NpcWigs.IsChecked == true) args.Add("--npc-wigs");
         string? report = null;
         Progress.Value = 0;
         SetBusy(true, "Inspect and Fix...");
@@ -452,6 +551,9 @@ public partial class MainWindow : Window
             }
             else if (kind == "start") { Progress.Maximum = Math.Max(1, ev.GetProperty("Total").GetInt32()); Progress.Value = 0; }
             else if (kind == "result") Progress.Value = ev.GetProperty("Index").GetInt32();
+            else if (kind == "npc-start") { Progress.Value = 0; Progress.Maximum = Math.Max(1, ev.GetProperty("Total").GetInt32()); ProgressText.Text = $"NPC faces: {ev.GetProperty("Total").GetInt32()} NPCs"; }
+            else if (kind == "npc") { Progress.Value = ev.GetProperty("Index").GetInt32(); ProgressText.Text = $"NPC {ev.GetProperty("Index").GetInt32()} / {ev.GetProperty("Total").GetInt32()}  {ev.GetProperty("Npc").GetString()}"; }
+            else if (kind == "phase") ProgressText.Text = ev.GetProperty("Text").GetString() ?? "";
             else if (kind == "hair") { Progress.Maximum = Math.Max(1, ev.GetProperty("Total").GetInt32()); ProgressText.Text = $"{ev.GetProperty("Index").GetInt32()} / {ev.GetProperty("Total").GetInt32()}  {ev.GetProperty("Hair").GetString()}"; }
             else if (kind == "done" && ev.TryGetProperty("Report", out var r) && r.GetString() is { } rp && Path.GetFileName(rp).StartsWith("inspect-")) report = rp;
         });
@@ -535,9 +637,10 @@ public partial class MainWindow : Window
 
     private void SetBusy(bool busy, string text)
     {
-        if (_blocked) busy = true; // nothing may run until smp-hair-tool.exe is blacklisted
+        if (RunBlocked) busy = true; // nothing may run until smp-hair-tool.exe is blacklisted and the data folder is confirmed
         ScanButton.IsEnabled = !busy;
-        CancelButton.IsEnabled = busy && !_blocked;
+        RewriteButton.IsEnabled = !busy;
+        CancelButton.IsEnabled = busy && !RunBlocked;
         ProgressText.Text = text;
         if (busy && text == "Scanning...") Progress.IsIndeterminate = true; else Progress.IsIndeterminate = false;
         UpdateCounts();
@@ -565,6 +668,7 @@ public partial class MainWindow : Window
         _settings.UseAllCores = UseAllCores.IsChecked == true;
         _settings.ConvertShortHairs = ConvertShort.IsChecked == true;
         _settings.NpcFaces = NpcFaces.IsChecked == true;
+        _settings.NpcWigs = NpcWigs.IsChecked == true;
         try { _settings.Save(); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Append($"Could not save settings: {ex.Message}"); }
     }
 

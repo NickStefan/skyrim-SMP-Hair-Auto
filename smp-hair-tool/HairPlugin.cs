@@ -43,17 +43,25 @@ internal static class HairPlugin
         // Head parts any NPC wears (NPC_ PNAM, keyed like winning): NPC faces are pre-baked (FaceGen), and an extra part added
         // to a head part an NPC wears makes the game build that NPC's head at runtime instead (dark face, hair textures lost).
         var npcWorn = new HashSet<(string, uint)>();
+        // NPC and outfit records (winning), to find the outfit an NPC that gets a wig wears: the wig is added to a copy of it.
+        var npcRecs = new Dictionary<(string, uint), (EspRecord Rec, EspFile File)>();
+        var otfts = new Dictionary<(string, uint), (EspRecord Rec, EspFile File)>();
         // The base game masters are always loaded, even though plugins.txt does not list them (vanilla hair lives there).
         foreach (var name in Implicit.Concat(order).Distinct(StringComparer.OrdinalIgnoreCase).Where(n => !n.Equals(PluginName, StringComparison.OrdinalIgnoreCase)))
         {
             if (!files.TryGetValue(name, out var pluginPath)) continue;
             EspFile f;
-            try { f = EspFile.Read(pluginPath, "HDPT", "NPC_"); }
+            try { f = EspFile.Read(pluginPath, "HDPT", "NPC_", "OTFT"); }
             catch (Exception ex) when (ex is IOException or InvalidDataException or EndOfStreamException) { notes.Add($"could not read {name}: {ex.Message}"); continue; }
             foreach (var r in f.Records)
             {
                 if (r.Type == "HDPT") winning[(f.Owner(r.FormId).ToLowerInvariant(), r.FormId & 0xFFFFFF)] = (r, f);
-                else foreach (var s in r.Subs.Where(s => s.Type == "PNAM" && s.Data.Length == 4)) npcWorn.Add((f.Owner(s.U32).ToLowerInvariant(), s.U32 & 0xFFFFFF));
+                else if (r.Type == "OTFT") otfts[(f.Owner(r.FormId).ToLowerInvariant(), r.FormId & 0xFFFFFF)] = (r, f);
+                else
+                {
+                    npcRecs[(f.Owner(r.FormId).ToLowerInvariant(), r.FormId & 0xFFFFFF)] = (r, f);
+                    foreach (var s in r.Subs.Where(s => s.Type == "PNAM" && s.Data.Length == 4)) npcWorn.Add((f.Owner(s.U32).ToLowerInvariant(), s.U32 & 0xFFFFFF));
+                }
             }
         }
 
@@ -90,6 +98,44 @@ internal static class HairPlugin
             foreach (var s in rec.Subs.Where(s => FormIdSubs.Contains(s.Type) && s.Data.Length == 4))
                 needed.Add(file.Owner(s.U32));
         }
+        // Wigs (the optional NPC wig output): the races of their wearers need to be masters of the plugin too.
+        var wigs = Wigs.Load(outMod);
+        foreach (var w in wigs) foreach (var r in w.Races) needed.Add(Wigs.Parse(r).Plugin);
+        // The NPCs of each wig, grouped by the default outfit they really wear (own record, or the template's when the NPC uses its inventory).
+        // Resolved: the outfit (null: the NPC has none, so a wig-only outfit strips nothing). Unresolved: the template chain leaves the NPC records
+        // (a leveled NPC) or the outfit record is missing: such an NPC gets no wig, because a wig-only outfit could strip its clothes.
+        ((string, uint)? Outfit, bool Unresolved) EffectiveOutfit((string, uint) npc)
+        {
+            var seen = new HashSet<(string, uint)>();
+            while (seen.Add(npc) && npcRecs.TryGetValue(npc, out var n))
+            {
+                var acbs = n.Rec.Subs.FirstOrDefault(x => x.Type == "ACBS");
+                var tplt = n.Rec.Subs.FirstOrDefault(x => x.Type == "TPLT");
+                bool useInventory = acbs is { Data.Length: >= 20 } && (BitConverter.ToUInt16(acbs.Data, 18) & 0x100) != 0 && tplt is { Data.Length: >= 4 } && tplt.U32 != 0;
+                if (!useInventory)
+                {
+                    var d = n.Rec.Subs.FirstOrDefault(x => x.Type == "DOFT");
+                    if (d is not { Data.Length: 4 } || d.U32 == 0) return (null, false);
+                    var key = (n.File.Owner(d.U32).ToLowerInvariant(), d.U32 & 0xFFFFFF);
+                    return otfts.ContainsKey(key) ? (key, false) : (null, true);
+                }
+                npc = (n.File.Owner(tplt!.U32).ToLowerInvariant(), tplt.U32 & 0xFFFFFF);
+            }
+            return (null, true);
+        }
+        int noWig = 0;
+        var wigGroups = new List<(Wig Wig, (string, uint)? Outfit, List<string> Npcs)>();
+        foreach (var w in wigs.OrderBy(w => w.Name, StringComparer.OrdinalIgnoreCase))
+            foreach (var g in w.Npcs.GroupBy(n => { var (pl, id) = Wigs.Parse(n); return EffectiveOutfit((pl.ToLowerInvariant(), id)); }))
+            {
+                if (g.Key.Unresolved) { noWig += g.Count(); continue; }
+                wigGroups.Add((w, g.Key.Outfit, g.ToList()));
+            }
+        if (noWig > 0) notes.Add($"{noWig} NPC(s) get no wig: their outfit could not be found (it comes from a template or an outfit record this tool cannot read), and a wig-only outfit could strip their clothes");
+        foreach (var ok in wigGroups.Select(g => g.Outfit).Where(o => o != null).Select(o => o!.Value).Distinct())
+            if (otfts.TryGetValue(ok, out var ot))
+                foreach (var inam in ot.Rec.Subs.Where(x => x.Type == "INAM"))
+                    for (int i = 0; i + 4 <= inam.Data.Length; i += 4) needed.Add(ot.File.Owner(BitConverter.ToUInt32(inam.Data, i)));
         var loadIndex = Implicit.Concat(order).Select((n, i) => (n, i))
             .GroupBy(x => x.n, StringComparer.OrdinalIgnoreCase).ToDictionary(g => g.Key, g => g.First().i, StringComparer.OrdinalIgnoreCase);
         var masters = needed.OrderBy(m => loadIndex.GetValueOrDefault(m, int.MaxValue)).ThenBy(m => m, StringComparer.OrdinalIgnoreCase).ToList();
@@ -101,7 +147,8 @@ internal static class HairPlugin
         var records = new List<EspRecord>();
         var colliderIds = new Dictionary<string, uint>(StringComparer.OrdinalIgnoreCase);
         var maleIds = new Dictionary<string, uint>(StringComparer.OrdinalIgnoreCase);
-        uint next = 0x800;
+        // Record IDs are kept between builds (a save remembers them): a record gets the ID it had last time, a new one the next free ID.
+        var ids = IdMap.Load(outMod);
         EspRecord Collider(uint id, string name, string mesh, byte flags) => new()
         {
             Type = "HDPT", FormId = id,
@@ -119,17 +166,50 @@ internal static class HairPlugin
         // Female head parts, flagged like KS's VirtualHead (playable, female, extra part).
         foreach (var c in colliders)
         {
-            uint id = self | next++;
+            uint id = self | ids.Get($"HDPT|female|{c.MeshRel}");
             colliderIds[c.MeshRel] = id;
             records.Add(Collider(id, c.Declaration.Shape, c.MeshRel, Playable | Female | ExtraPart));
         }
         // Colliders for both sexes get a male head part on the same NIF too (after the female ones, so earlier IDs stay).
         foreach (var c in colliders.Where(c => !c.FemaleOnly))
         {
-            uint id = self | next++;
+            uint id = self | ids.Get($"HDPT|male|{c.MeshRel}");
             maleIds[c.MeshRel] = id;
             records.Add(Collider(id, ColliderBuilder.MaleShape(c.Declaration.Shape), c.MeshRel, Playable | Male | ExtraPart));
         }
+
+        // Wigs: one armor (slots 31 + 41) per wig, with one armor addon per converted mesh, and one outfit per outfit its NPCs wear: that
+        // outfit's items plus the wig, so the wig is worn without the NPC losing its clothes. The SPID file written below hands the outfits out.
+        var wigOutfits = new List<(Wig Wig, uint OutfitId, List<string> Npcs)>();
+        var wigCount = 0;
+        uint Master(string plugin) => (uint)masters.FindIndex(m => m.Equals(plugin, StringComparison.OrdinalIgnoreCase)) << 24;
+        foreach (var w in wigs.OrderBy(w => w.Name, StringComparer.OrdinalIgnoreCase))
+        {
+            var races = w.Races.Select(Wigs.Parse).Select(r => Master(r.Plugin) | (r.Id & 0xFFFFFF)).ToList();
+            var addons = new List<uint>();
+            for (int i = 0; i < w.Meshes.Count; i++)
+            {
+                uint aid = self | ids.Get($"ARMA|{w.Name}|{w.Meshes[i]}");
+                records.Add(Wigs.Addon(aid, i == 0 ? w.Name + "AA" : $"{w.Name}AA{i}", w.Meshes[i], skyrim | 0x19, races));
+                addons.Add(aid);
+            }
+            uint armor = self | ids.Get($"ARMO|{w.Name}");
+            records.Add(Wigs.Armor(armor, w.Name, w.Display, skyrim | 0x19, addons));
+            int k = 0;
+            foreach (var g in wigGroups.Where(g => ReferenceEquals(g.Wig, w)))
+            {
+                var items = new List<byte>();
+                if (g.Outfit is { } ok && otfts.TryGetValue(ok, out var ot))
+                    foreach (var inam in ot.Rec.Subs.Where(x => x.Type == "INAM"))
+                        for (int i = 0; i + 4 <= inam.Data.Length; i += 4) items.AddRange(BitConverter.GetBytes(Remap(ot.File, BitConverter.ToUInt32(inam.Data, i))));
+                items.AddRange(BitConverter.GetBytes(armor));
+                uint oid = self | ids.Get($"OTFT|{w.Name}|{(g.Outfit is { } og ? $"{og.Item1}|{og.Item2:X6}" : "none")}");
+                records.Add(Wigs.Outfit(oid, $"{w.Name}Outfit{++k}", items.ToArray()));
+                wigOutfits.Add((w, oid, g.Npcs));
+            }
+            wigCount++;
+        }
+        if (wigCount > 0) notes.Add($"{wigCount} wig(s) in {wigOutfits.Count} outfit(s) for NPCs whose faces were not patched; {Wigs.SpidName} hands them out (needs SPID)");
 
         var overridden = new List<string>();
         foreach (var (key, (rec, file)) in targets)
@@ -158,8 +238,10 @@ internal static class HairPlugin
         }
 
         string path = Path.Combine(outMod, PluginName);
-        EspWriter.Write(path, masters, records, light: true, "smp-hair-tool",
+        EspWriter.Write(path, masters, records, light: false, "smp-hair-tool",
             "SMP physics for converted hair: adds generated body/head colliders as extra head parts.");
+        Wigs.WriteSpid(outMod, wigOutfits, PluginName);
+        ids.Save(outMod);
         return new Result(path, overridden, notes);
     }
 
@@ -267,6 +349,48 @@ internal static class HairManifest
     {
         string p = Path.Combine(outMod, FileName);
         File.WriteAllText(p + ".partial", System.Text.Json.JsonSerializer.Serialize(hairs, new System.Text.Json.JsonSerializerOptions { WriteIndented = true }));
+        File.Move(p + ".partial", p, overwrite: true);
+    }
+}
+
+/// <summary>
+/// The form IDs the plugin gave its own records (smp-hair-tool-ids.json next to the plugin): each record keeps its ID from build to build,
+/// because a save remembers IDs (an outfit given to an NPC, a head part on a face). New records take the next free ID; an ID is never reused.
+/// </summary>
+internal sealed class IdMap
+{
+    public const string FileName = "smp-hair-tool-ids.json";
+    private const uint First = 0x800;
+    public uint Next { get; set; } = First;
+    public Dictionary<string, uint> Ids { get; set; } = new(StringComparer.OrdinalIgnoreCase);
+
+    public static IdMap Load(string outMod)
+    {
+        string p = Path.Combine(outMod, FileName);
+        try
+        {
+            if (File.Exists(p) && System.Text.Json.JsonSerializer.Deserialize<IdMap>(File.ReadAllText(p)) is { } m)
+            {
+                m.Ids = new Dictionary<string, uint>(m.Ids, StringComparer.OrdinalIgnoreCase);
+                if (m.Ids.Count > 0) m.Next = Math.Max(m.Next, m.Ids.Values.Max() + 1);
+                return m;
+            }
+        }
+        catch (System.Text.Json.JsonException) { }
+        return new IdMap();
+    }
+
+    /// <summary>The local form ID of the record with this key: its earlier ID, or a new one.</summary>
+    public uint Get(string key)
+    {
+        if (!Ids.TryGetValue(key, out var id)) Ids[key] = id = Next++;
+        return id;
+    }
+
+    public void Save(string outMod)
+    {
+        string p = Path.Combine(outMod, FileName);
+        File.WriteAllText(p + ".partial", System.Text.Json.JsonSerializer.Serialize(this, new System.Text.Json.JsonSerializerOptions { WriteIndented = true }));
         File.Move(p + ".partial", p, overwrite: true);
     }
 }

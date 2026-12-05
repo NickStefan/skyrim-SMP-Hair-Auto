@@ -18,6 +18,30 @@ internal sealed class NifBlocks
     public byte[] Tail = [];
     /// <summary>Offset of the block size table and of the first block in <see cref="Raw"/>.</summary>
     public int SizeTableAt, DataAt;
+    /// <summary>Offsets in <see cref="Raw"/> of the header's string table (its count field) and of the first byte after it.</summary>
+    public int StringsAt, StringsEnd;
+
+    /// <summary>Replaces the header's string table (the blocks' string numbers must already match it).</summary>
+    public void SetStrings(List<string> strings)
+    {
+        using var ms = new MemoryStream();
+        ms.Write(Raw, 0, StringsAt);
+        ms.Write(BitConverter.GetBytes((uint)strings.Count));
+        ms.Write(BitConverter.GetBytes((uint)(strings.Count == 0 ? 0 : strings.Max(x => x.Length))));
+        foreach (var s in strings)
+        {
+            var bytes = Encoding.Latin1.GetBytes(s);
+            ms.Write(BitConverter.GetBytes((uint)bytes.Length));
+            ms.Write(bytes);
+        }
+        int newEnd = (int)ms.Length;
+        ms.Write(Raw, StringsEnd, Raw.Length - StringsEnd);
+        int shift = newEnd - StringsEnd;
+        Raw = ms.ToArray();
+        DataAt += shift;
+        StringsEnd = newEnd;
+        Strings = [.. strings];
+    }
 
     public string TypeOf(int i) => TypeNames[TypeIndex[i] & 0x7FFF];
 
@@ -44,12 +68,14 @@ internal sealed class NifBlocks
         n.SizeTableAt = p;
         var sizes = new int[nblocks];
         for (int i = 0; i < nblocks; i++) { sizes[i] = (int)BitConverter.ToUInt32(b, p); p += 4; }
+        n.StringsAt = p;
         int ns = (int)BitConverter.ToUInt32(b, p); p += 8;
         for (int i = 0; i < ns; i++)
         {
             int k = (int)BitConverter.ToUInt32(b, p); p += 4;
             n.Strings.Add(Encoding.Latin1.GetString(b, p, k)); p += k;
         }
+        n.StringsEnd = p;
         int ng = (int)BitConverter.ToUInt32(b, p); p += 4 + 4 * ng;
         n.DataAt = p;
         for (int i = 0; i < nblocks; i++)
@@ -107,6 +133,78 @@ internal static class NpcFaceNif
         }
         if (fixedCount > 0) File.WriteAllBytes(patchedPath, dst.ToBytes());
         return fixedCount;
+    }
+
+    /// <summary>Block types whose first field is their name (a string number), and that are remapped by <see cref="RestoreStringOrder"/>.</summary>
+    private static readonly HashSet<string> NamedFirst =
+    [
+        "NiNode", "BSFadeNode", "BSFaceGenNiNodeSkinned", "NiTriShape", "BSTriShape", "BSDynamicTriShape", "NiStringExtraData", "NiAlphaProperty",
+        "NiIntegerExtraData", "BSXFlags", "BSBound", "BSFaceGenBaseMorphExtraData",
+    ];
+
+    /// <summary>
+    /// nifly writes the header's string table in the order the blocks first use the strings (and leaves out strings no block uses); a face
+    /// file made by the Creation Kit often keeps another order, so the patched file's table differs from the source's. This puts the
+    /// source's strings back at their original positions (the strings the patch added follow them) and renumbers the name fields of the
+    /// blocks to match. The offline check then confirms every untouched block is byte-identical to the source's.
+    /// Returns the number of strings that moved (0: nothing to do).
+    /// </summary>
+    public static int RestoreStringOrder(string srcPath, string patchedPath)
+    {
+        var src = NifBlocks.Read(srcPath); var dst = NifBlocks.Read(patchedPath);
+        if (dst.Strings.Count >= src.Strings.Count && dst.Strings.Take(src.Strings.Count).SequenceEqual(src.Strings)) return 0;
+        if (src.Strings.Distinct().Count() != src.Strings.Count || dst.Strings.Distinct().Count() != dst.Strings.Count) return 0;     // duplicates: cannot tell the numbers apart
+        var target = new List<string>(src.Strings);
+        foreach (var s in dst.Strings) if (!target.Contains(s)) target.Add(s);
+        var index = new Dictionary<string, int>();
+        for (int i = 0; i < target.Count; i++) index[target[i]] = i;
+        var map = dst.Strings.Select(s => index[s]).ToArray();
+        int moved = map.Select((m, i) => m != i ? 1 : 0).Sum();
+        void Remap(byte[] block, int at)
+        {
+            int v = BitConverter.ToInt32(block, at);
+            if (v >= 0 && v < map.Length) BitConverter.GetBytes(map[v]).CopyTo(block, at);
+        }
+        for (int i = 0; i < dst.Blocks.Count; i++)
+        {
+            string t = dst.TypeOf(i);
+            if (!NamedFirst.Contains(t)) continue;
+            Remap(dst.Blocks[i], 0);
+            if (t == "NiStringExtraData") Remap(dst.Blocks[i], 4);
+        }
+        dst.SetStrings(target);
+        File.WriteAllBytes(patchedPath, dst.ToBytes());
+        return moved;
+    }
+
+    /// <summary>
+    /// Re-writing a skin collapses the skin partitions, so a dismember skin instance can list more parts than the partition block it points
+    /// at has partitions. The part list is cut to the partition count (the first parts are kept). Returns the number of instances changed.
+    /// </summary>
+    public static int TrimDismemberParts(string path)
+    {
+        var f = NifBlocks.Read(path);
+        int changed = 0;
+        for (int i = 0; i < f.Blocks.Count; i++)
+        {
+            if (f.TypeOf(i) != "BSDismemberSkinInstance") continue;
+            var d = f.Blocks[i];
+            if (d.Length < 20) continue;
+            int part = BitConverter.ToInt32(d, 4);
+            if (part < 0 || part >= f.Blocks.Count || f.TypeOf(part) != "NiSkinPartition") continue;
+            uint parts = BitConverter.ToUInt32(f.Blocks[part], 0);
+            int nb = (int)BitConverter.ToUInt32(d, 12);
+            int po = 16 + 4 * nb;
+            if (po + 4 > d.Length) continue;
+            uint np = BitConverter.ToUInt32(d, po);
+            if (np <= parts || parts == 0 || po + 4 + 4 * (long)np != d.Length) continue;
+            var nd = new byte[po + 4 + 4 * (int)parts];
+            Array.Copy(d, nd, nd.Length);
+            BitConverter.GetBytes(parts).CopyTo(nd, po);
+            f.Blocks[i] = nd; changed++;
+        }
+        if (changed > 0) File.WriteAllBytes(path, f.ToBytes());
+        return changed;
     }
 
     /// <summary>
@@ -263,7 +361,15 @@ internal static class NpcFaceNif
         var errors = new List<string>();
         uint bsver = dst.BsVersion;
         if (bsver != src.BsVersion) errors.Add($"format changed: bsver {src.BsVersion} -> {bsver}");
-        if (!dst.Strings.Take(src.Strings.Count).SequenceEqual(src.Strings)) errors.Add("the source's strings are not kept in place");
+        if (!dst.Strings.Take(src.Strings.Count).SequenceEqual(src.Strings))
+        {
+            int at = 0;
+            while (at < src.Strings.Count && at < dst.Strings.Count && src.Strings[at] == dst.Strings[at]) at++;
+            string S(List<string> l) => at < l.Count ? $"\"{l[at]}\"" : "(none)";
+            errors.Add($"the source's strings are not kept in place (source {src.Strings.Count} strings, patched {dst.Strings.Count}; first difference at index {at}: " +
+                       $"source {S(src.Strings)}, patched {S(dst.Strings)}; source strings missing from the patched file: " +
+                       $"{string.Join(", ", src.Strings.Except(dst.Strings).Take(6).Select(x => $"\"{x}\""))}; duplicates in the source: {src.Strings.Count - src.Strings.Distinct().Count()})");
+        }
         var parsed = new Dictionary<int, (string T, Parsed P)>();
         int known = 0, same = 0, copies = 0;
         for (int i = 0; i < dst.Blocks.Count; i++)

@@ -36,6 +36,10 @@ internal static class NpcFacePatcher
         public required IReadOnlyDictionary<string, string> HdptModel { get; init; }
         /// <summary>Head part editor ID -> head part type (1 = face).</summary>
         public required IReadOnlyDictionary<string, uint> HdptType { get; init; }
+        /// <summary>A mesh (path relative to meshes) that is not in the output mod: an already-SMP hair in its own mod or archive.</summary>
+        public Func<string, string?>? FindMesh { get; init; }
+        /// <summary>A file by its path relative to the game's Data folder (the XML of an already-SMP hair).</summary>
+        public Func<string, string?>? FindFile { get; init; }
     }
 
     /// <summary>The format of a face NIF: 83 = Skyrim LE (NiTriShape), 100 = Skyrim SE (BSTriShape family).</summary>
@@ -73,15 +77,19 @@ internal static class NpcFacePatcher
         {
             if (!ctx.HdptModel.TryGetValue(name, out var model)) continue;
             string convNif = Path.Combine(ctx.Conv, "meshes", HeadPartIndex.Norm(model));
-            if (!File.Exists(convNif)) continue;
+            bool fromOutput = File.Exists(convNif);
+            if (!fromOutput) { var fm = ctx.FindMesh?.Invoke(HeadPartIndex.Norm(model)); if (fm == null) continue; convNif = fm; }
             using var cn = Nif.Load(convNif);
             string? x = Nif.SmpXmlPath(cn);
             if (x == null) continue;
             x = x.Replace('/', '\\');
-            string xmlFile = Path.Combine(ctx.Conv, x.StartsWith(@"Data\", StringComparison.OrdinalIgnoreCase) ? x[5..] : x);
+            string xmlRel = x.StartsWith(@"Data\", StringComparison.OrdinalIgnoreCase) ? x[5..] : x;
+            string xmlFile = Path.Combine(ctx.Conv, xmlRel);
+            if (!File.Exists(xmlFile) && !fromOutput && ctx.FindFile?.Invoke(xmlRel) is { } xf) xmlFile = xf;
             if (!File.Exists(xmlFile)) { res.Skipped = $"the XML of converted hair '{HeadPartIndex.Norm(model)}' is missing ({xmlFile})"; return res; }
             var doc = XDocument.Load(xmlFile);
-            if (!doc.Root!.Elements("per-vertex-shape").Any(e => (string?)e.Attribute("name") == name))
+            // A hair converted by this tool lists its shape by name; an already-SMP hair (a bone-chain XML of another mod) need not.
+            if (fromOutput && !doc.Root!.Elements("per-vertex-shape").Any(e => (string?)e.Attribute("name") == name))
             { res.Skipped = $"the XML of converted hair '{HeadPartIndex.Norm(model)}' has no shape '{name}'"; return res; }
             if (merged == null) { anchorNames.AddRange(Anchors(doc)); merged = doc; }
             else merged = Merge(merged, doc, anchorNames);

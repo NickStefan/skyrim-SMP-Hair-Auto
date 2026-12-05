@@ -32,8 +32,31 @@ internal static class NpcFaces
     public const string ManifestName = "smp-hair-tool-npcfaces.json";
     private const string StagingDir = "smp-hair-tool-npc-staging";
 
+    /// <summary>
+    /// The meshes of a wig: the worn hair parts plus the extra parts those hair records list (the scalp or hairline layer under the
+    /// strands), followed down the chain. Parts that are not in the load order (physics colliders from an earlier run) are skipped.
+    /// </summary>
+    private static List<string> WigMeshes(List<(string, uint)> parts, Dictionary<(string, uint), Hdpt> hdpt)
+    {
+        var meshes = new List<string>(); var seen = new HashSet<(string, uint)>();
+        var todo = new Queue<(string, uint)>(parts);
+        while (todo.Count > 0)
+        {
+            var k = todo.Dequeue();
+            if (!seen.Add(k) || !hdpt.TryGetValue(k, out var h)) continue;
+            if (h.Model.Length > 0)
+            {
+                string m = HeadPartIndex.Norm(h.Model);
+                if (!meshes.Contains(m, StringComparer.OrdinalIgnoreCase)) meshes.Add(m);
+            }
+            foreach (var e in h.Extras) todo.Enqueue(e);
+        }
+        return meshes;
+    }
+
     private sealed record Hdpt((string, uint) Key, string Edid, string Model, uint Type, byte Sex, string From, List<(string, uint)> Extras);
-    private sealed record Npc((string, uint) Key, string Origin, string Edid, string Name, List<(string, uint)> Parts, bool TraitsFromTemplate, string? Template);
+    private sealed record Npc((string, uint) Key, string Origin, string Edid, string Name, List<(string, uint)> Parts, bool TraitsFromTemplate, string? Template,
+                             (string, uint)? Race, (string, uint)? TemplateKey);
     private sealed record Stage(Npc Npc, string StagedNif, string StagedXml, string RelNif, string RelXml, List<(string, uint)> WornHairs, NpcFaceEntry Entry);
 
     public sealed record ManifestFace(string Origin, string Id, string Nif, string Xml, List<string> Hairs);
@@ -73,8 +96,9 @@ internal static class NpcFaces
     // ------------------------------------------------------------------ the pass
 
     /// <param name="converted">Converted hair mesh (lower-case, relative to meshes\) -> the collider head parts it gets.</param>
+    /// <param name="wigsOnly">Only rebuild the wig list: no face is patched or written; the faces an earlier run patched (the manifest) count as patched.</param>
     public static NpcFaceReport Run(ModSource src, string outMod, IReadOnlyDictionary<string, List<ColliderBuilder.ColliderNif>> converted,
-                                    Action<object>? emit = null, Action<string>? log = null)
+                                    Action<object>? emit = null, Action<string>? log = null, bool wigs = false, bool wigsOnly = false)
     {
         log ??= Console.WriteLine;
         var report = new NpcFaceReport();
@@ -82,6 +106,7 @@ internal static class NpcFaces
         string stage = Path.Combine(outMod, StagingDir);
         if (Directory.Exists(stage)) Directory.Delete(stage, true);
 
+        emit?.Invoke(new { Event = "phase", Text = "NPC faces: reading the plugins..." });
         // ---- 1. the winning HDPT and NPC_ records
         var order = HairPlugin.LoadOrder(src); var files = HairPlugin.PluginFiles(src);
         var hdpt = new Dictionary<(string, uint), Hdpt>();
@@ -114,7 +139,10 @@ internal static class NpcFaces
                     // A localized plugin keeps a 4-byte string ID here instead of the name.
                     var fn = r.Subs.FirstOrDefault(s => s.Type == "FULL");
                     string full = fn is { Data.Length: > 4 } && fn.Data.All(c => c is 0 or >= 32 and < 127) ? fn.Text : "";
-                    npcs[key] = new Npc(key, f.Owner(r.FormId), r.EditorId ?? "", full, parts, traits, traits ? f.Owner(tplt!.U32) + ":" + (tplt.U32 & 0xFFFFFF).ToString("X6") : null);
+                    var rnam = r.Subs.FirstOrDefault(s => s.Type == "RNAM" && s.Data.Length == 4);
+                    npcs[key] = new Npc(key, f.Owner(r.FormId), r.EditorId ?? "", full, parts, traits, traits ? f.Owner(tplt!.U32) + ":" + (tplt.U32 & 0xFFFFFF).ToString("X6") : null,
+                        rnam == null ? null : (f.Owner(rnam.U32), rnam.U32 & 0xFFFFFF),
+                        traits ? (f.Owner(tplt!.U32).ToLowerInvariant(), tplt.U32 & 0xFFFFFF) : null);
                 }
             }
         }
@@ -122,8 +150,15 @@ internal static class NpcFaces
         var wornExtras = allWorn.Where(hdpt.ContainsKey).SelectMany(k => hdpt[k].Extras).ToHashSet();
         var hdptModel = hdpt.Values.GroupBy(h => h.Edid, StringComparer.OrdinalIgnoreCase).ToDictionary(g => g.Key, g => g.Last().Model, StringComparer.OrdinalIgnoreCase);
         var hdptType = hdpt.Values.GroupBy(h => h.Edid, StringComparer.OrdinalIgnoreCase).ToDictionary(g => g.Key, g => g.Last().Type, StringComparer.OrdinalIgnoreCase);
-        var ctx = new NpcFacePatcher.Context { Conv = outMod, HdptModel = hdptModel, HdptType = hdptType };
+        var faceFinder = new FaceFinder(src, outMod);
+        var ctx = new NpcFacePatcher.Context
+        {
+            Conv = outMod, HdptModel = hdptModel, HdptType = hdptType,
+            FindMesh = rel => faceFinder.FindMesh(rel, stage),
+            FindFile = rel => faceFinder.FindFile(rel),
+        };
 
+        List<ColliderBuilder.ColliderNif> Wanted((string, uint) k) => hdpt.TryGetValue(k, out var hh) && wanted.TryGetValue(HeadPartIndex.Norm(hh.Model), out var l) ? l : [];
         // ---- 2. NPCs wearing a converted hair
         string Label(Npc n) => (n.Edid.Length > 0 ? n.Edid : n.Key.Item2.ToString("X6")) + (n.Name.Length > 0 && n.Name != n.Edid ? $" ({n.Name})" : "");
         var candidates = new List<(Npc Npc, List<(string, uint)> Worn)>();
@@ -132,17 +167,65 @@ internal static class NpcFaces
             var worn = n.Parts.Where(k => hdpt.TryGetValue(k, out var h) && wanted.ContainsKey(HeadPartIndex.Norm(h.Model))).Distinct().ToList();
             if (worn.Count > 0) candidates.Add((n, worn));
         }
-        emit?.Invoke(new { Event = "npc-start", Total = candidates.Count });
         log($"\nNPC faces: {candidates.Count} NPC(s) wear a converted hair.");
 
-        var faceFinder = new FaceFinder(src, outMod);
+        // Wig-only candidates: NPCs wearing a hair that is ALREADY SMP (nothing to convert, so the face patch never looks at them) while
+        // their baked face carries none. They are checked when the wigs are built.
+        var smpOnly = new List<(Npc Npc, List<(string, uint)> Worn)>();
+        if (wigs)
+        {
+            var smpMesh = new Dictionary<string, bool>(StringComparer.OrdinalIgnoreCase);
+            bool IsSmpHair(Hdpt h)
+            {
+                string m = HeadPartIndex.Norm(h.Model);
+                if (smpMesh.TryGetValue(m, out var v)) return v;
+                v = false;
+                var found = faceFinder.FindMesh(m, stage);
+                if (found != null)
+                    try { using var nif = Nif.Load(found); v = Nif.SmpXmlPath(nif) != null; }
+                    catch (Exception ex) when (ex is IOException or InvalidDataException or EndOfStreamException) { }
+                return smpMesh[m] = v;
+            }
+            var candKeys = candidates.Select(c => c.Npc.Key).ToHashSet();
+            foreach (var n in npcs.Values.OrderBy(n => n.Origin, StringComparer.OrdinalIgnoreCase).ThenBy(n => n.Key.Item2))
+            {
+                if (candKeys.Contains(n.Key)) continue;
+                var w = n.Parts.Where(k => hdpt.TryGetValue(k, out var h) && h.Type == 3 && h.Model.Length > 0 && IsSmpHair(h)).Distinct().ToList();
+                if (w.Count > 0) smpOnly.Add((n, w));
+            }
+        }
+        var smpOnlyKeys = smpOnly.Select(c => c.Npc.Key).ToHashSet();
+        var smpFaces = new HashSet<(string, uint)>();     // NPCs whose face already carries SMP physics: they get no wig
+        // NPCs with an already-SMP hair and their own baked face without SMP (Maven-type) get that face patched like the converted-hair
+        // NPCs, with the hair's own SMP mesh and XML as the rig. The face keeps its fitted hair shape; no wig is needed for them.
+        var patchList = new List<(Npc Npc, List<(string, uint)> Worn)>(candidates);
+        if (!wigsOnly)
+            foreach (var (n, w) in smpOnly)
+            {
+                if (n.TraitsFromTemplate) continue;
+                var face = faceFinder.Find(n.Origin, $"00{n.Key.Item2:X6}.nif", stage);
+                if (face == null) continue;
+                if (NpcFacePatcher.HasSmp(face.Value.Path)) { smpFaces.Add(n.Key); continue; }
+                patchList.Add((n, w));
+            }
+        if (smpOnly.Count > 0) log($"NPC faces: {patchList.Count - candidates.Count} more NPC(s) wear an already-SMP hair and have a baked face without SMP.");
+        if (!wigsOnly) emit?.Invoke(new { Event = "npc-start", Total = patchList.Count });
         var staged = new List<Stage>();
         var wearers = new Dictionary<(string, uint), List<Npc>>();     // hair record -> the NPCs whose own head parts list it
         int index = 0;
-        foreach (var (npc, worn) in candidates)
+        var earlier = new HashSet<(string, uint)>();     // wigs only: NPCs whose faces an earlier run patched
+        if (wigsOnly)
+        {
+            foreach (var f in LoadManifest(outMod).Faces)
+                if (uint.TryParse(f.Id, System.Globalization.NumberStyles.HexNumber, null, out var id)) earlier.Add((f.Origin.ToLowerInvariant(), id));
+            foreach (var (npc, _) in candidates)
+                if (!earlier.Contains(npc.Key) && !npc.TraitsFromTemplate && faceFinder.Find(npc.Origin, $"00{npc.Key.Item2:X6}.nif", stage) is { } fc && NpcFacePatcher.HasSmp(fc.Path))
+                    smpFaces.Add(npc.Key);
+        }
+        foreach (var (npc, worn) in wigsOnly ? [] : patchList)
         {
             index++;
-            emit?.Invoke(new { Event = "npc", Index = index, Total = candidates.Count, Npc = Label(npc) });
+            emit?.Invoke(new { Event = "npc", Index = index, Total = patchList.Count, Npc = Label(npc) });
             var hairNames = worn.Select(k => hdpt[k].Edid).ToList();
             NpcFaceEntry Fail(string status, string detail, string? srcFace = null, string? srcMod = null) =>
                 new(Label(npc), npc.Origin, npc.Key.Item2.ToString("X6"), status, detail, hairNames, srcFace, srcMod, null, []);
@@ -151,21 +234,21 @@ internal static class NpcFaces
                 report.Entries.Add(Fail("skipped", $"its face comes from the template NPC {npc.Template} (the template's own face is patched when it wears a converted hair)"));
                 continue;
             }
-            foreach (var k in worn) { if (!wearers.TryGetValue(k, out var l)) wearers[k] = l = []; l.Add(npc); }
+            if (!smpOnlyKeys.Contains(npc.Key)) foreach (var k in worn) { if (!wearers.TryGetValue(k, out var l)) wearers[k] = l = []; l.Add(npc); }
             try
             {
                 // Which collider head parts the hair records list for this NPC.
-                var asExtra = worn.Where(k => wanted[HeadPartIndex.Norm(hdpt[k].Model)].Count > 0 && wornExtras.Contains(k)).ToList();
+                var asExtra = worn.Where(k => Wanted(k).Count > 0 && wornExtras.Contains(k)).ToList();
                 if (asExtra.Count > 0)
                 { report.Entries.Add(Fail("skipped", $"{string.Join(", ", asExtra.Select(k => hdpt[k].Edid))} is also an extra part of another head part NPCs wear, which cannot get colliders; the hair's physics needs them")); continue; }
-                var withCollider = worn.Where(k => wanted[HeadPartIndex.Norm(hdpt[k].Model)].Count > 0).ToList();
+                var withCollider = worn.Where(k => Wanted(k).Count > 0).ToList();
                 if (withCollider.Count > 1)
                 { report.Entries.Add(Fail("skipped", $"wears {withCollider.Count} converted head parts that all get colliders ({string.Join(", ", withCollider.Select(k => hdpt[k].Edid))}); not supported")); continue; }
                 var colliders = new List<FaceCollider>();
                 if (withCollider.Count == 1)
                 {
                     var h = hdpt[withCollider[0]];
-                    foreach (var (c, male) in HairPlugin.ExtrasFor(h.Sex, wanted[HeadPartIndex.Norm(h.Model)]))
+                    foreach (var (c, male) in HairPlugin.ExtrasFor(h.Sex, Wanted(withCollider[0])))
                     {
                         string shape = male ? ColliderBuilder.MaleShape(c.Declaration.Shape) : c.Declaration.Shape;
                         bool isHead = c.Declaration.Tag == CollisionSetup.HeadTag || c.Declaration.Shape.Contains("HeadCollider", StringComparison.Ordinal);
@@ -184,7 +267,7 @@ internal static class NpcFaces
                 var found = faceFinder.Find(npc.Origin, fileName, stage);
                 if (found == null) { report.Entries.Add(Fail("skipped", "no baked face file (not in any enabled mod or game archive): the head is built at runtime")); continue; }
                 var (srcPath, srcMod) = found.Value;
-                if (NpcFacePatcher.HasSmp(srcPath)) { report.Entries.Add(Fail("skipped", "its face already carries SMP physics", srcPath, srcMod)); continue; }
+                if (NpcFacePatcher.HasSmp(srcPath)) { smpFaces.Add(npc.Key); report.Entries.Add(Fail("skipped", "its face already carries SMP physics", srcPath, srcMod)); continue; }
                 uint bsver = NpcFacePatcher.BsVersion(srcPath);
                 if (bsver is not (83 or 100)) { report.Entries.Add(Fail("skipped", $"unknown NIF format (bsver {bsver})", srcPath, srcMod)); continue; }
 
@@ -238,6 +321,64 @@ internal static class NpcFaces
             report.Entries.Add(s.Entry with { Status = "skipped", Detail = droppedWhy[s.Npc], Output = null });
         foreach (var s in committed) report.Entries.Add(s.Entry);
 
+        // ---- 3b. wigs: every NPC whose face was NOT patched (templated, shared hair record, no baked face, ...) gets its own record's
+        // converted hair as a wig, except the ones whose face already has SMP.
+        if (wigs)
+        {
+            var patched = wigsOnly ? earlier : committed.Select(s => s.Npc.Key).ToHashSet();
+            var made = new Dictionary<string, Wig>(StringComparer.Ordinal);
+            var racesOf = new Dictionary<string, HashSet<string>>(StringComparer.Ordinal);
+            foreach (var (npc, worn) in candidates.Concat(smpOnly))
+            {
+                if (patched.Contains(npc.Key) || smpFaces.Contains(npc.Key)) continue;
+                // An NPC with an already-SMP hair only needs a wig when its baked face has no SMP (a templated NPC takes its face from
+                // the template, so it gets one too). No baked face: the head is built at runtime from the hair, which already has SMP.
+                if (smpOnlyKeys.Contains(npc.Key) && !npc.TraitsFromTemplate)
+                {
+                    var face = faceFinder.Find(npc.Origin, $"00{npc.Key.Item2:X6}.nif", stage);
+                    if (face == null || NpcFacePatcher.HasSmp(face.Value.Path)) continue;
+                }
+                // The NPC's own race, and the races of the templates it inherits its traits from (that is the race it has in game).
+                var races = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                var chain = npc; var seen = new HashSet<(string, uint)>();
+                while (chain != null && seen.Add(chain.Key))
+                {
+                    if (chain.Race is { } rc) races.Add(Wigs.Key(rc.Item1, rc.Item2));
+                    chain = chain.TemplateKey is { } tk && npcs.TryGetValue(tk, out var tn) ? tn : null;
+                }
+                // One wig per combination of worn converted head parts (a hair and its converted hairline).
+                var parts = worn.Where(k => hdpt[k].Model.Length > 0).OrderBy(k => k.Item1).ThenBy(k => k.Item2).ToList();
+                string id = string.Join("+", parts.Select(HairKey));
+                if (!made.TryGetValue(id, out var wig))
+                {
+                    string edid = string.Join("_", parts.Select(k => hdpt[k].Edid));
+                    wig = new Wig
+                    {
+                        Name = "SMPWig_" + Wigs.Safe(edid),
+                        Display = string.Join(" + ", parts.Select(k => hdpt[k].Edid)) + " (wig)",
+                        Meshes = WigMeshes(parts, hdpt),
+                    };
+                    made[id] = wig; racesOf[id] = [];
+                }
+                wig.Npcs.Add(Wigs.Key(npc.Origin, npc.Key.Item2));
+                racesOf[id].UnionWith(races);
+            }
+            foreach (var (id, wig) in made) wig.Races = racesOf[id].OrderBy(r => r, StringComparer.OrdinalIgnoreCase).ToList();
+            var list = made.Values.OrderBy(w => w.Name, StringComparer.OrdinalIgnoreCase).ToList();
+            // Two combinations can share a name after sanitizing; keep names unique.
+            var used = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var w in list) { string n = w.Name; for (int i = 2; !used.Add(w.Name); i++) w.Name = n + i; }
+            Wigs.Save(outMod, list);
+            report.Notes.Add($"{list.Sum(w => w.Npcs.Count)} NPC(s) whose faces could not be patched get {list.Count} wig(s) through SPID ({Wigs.SpidName}).");
+        }
+
+        if (wigsOnly)
+        {
+            if (Directory.Exists(stage)) try { Directory.Delete(stage, true); } catch (IOException) { }
+            foreach (var n in report.Notes) log("  note: " + n);
+            return report;
+        }
+
         // ---- 4. commit: only into the output mod; faces an earlier run wrote and this one did not are removed (they are ours)
         var old = LoadManifest(outMod);
         var keep = committed.Select(s => s.RelNif).Concat(committed.Select(s => s.RelXml)).ToHashSet(StringComparer.OrdinalIgnoreCase);
@@ -274,11 +415,13 @@ internal static class NpcFaces
     }
 
     /// <summary>The checks of a staged face: the offline structural check, only the hair rig's bone nodes added, exactly the expected shapes.</summary>
-    private static List<string> FaceProblems(string srcPath, string patched, FacePatchResult pr, IReadOnlyList<FaceCollider> colliders)
+    internal static List<string> FaceProblems(string srcPath, string patched, FacePatchResult pr, IReadOnlyList<FaceCollider> colliders)
     {
         var problems = new List<string>();
         var chk = NpcFaceNif.Check(srcPath, patched);
-        problems.AddRange(chk.Problems);
+        // flaws the source face already has are not the patch's doing
+        List<string> existing; try { existing = NpcFaceNif.Check(srcPath, srcPath).Problems; } catch { existing = []; }
+        problems.AddRange(chk.Problems.Where(p => !existing.Contains(p)));
         var before = NifBlocks.Read(srcPath); var after = NifBlocks.Read(patched);
         var oldNodes = Enumerable.Range(0, before.Blocks.Count).Where(i => before.TypeOf(i) is "NiNode" or "BSFadeNode" or "BSFaceGenNiNodeSkinned").Select(before.NameOf).ToHashSet();
         var newNodes = Enumerable.Range(0, after.Blocks.Count).Where(i => after.TypeOf(i) is "NiNode" or "BSFadeNode" or "BSFaceGenNiNodeSkinned").Select(after.NameOf).Where(n => !oldNodes.Contains(n)).ToList();
@@ -297,7 +440,7 @@ internal static class NpcFaces
     /// Finds an NPC's baked face: loose files of the enabled mods by priority (highest wins), then the BSA archives of the mods and of the
     /// game's Data folder. The output mod is never a source (the mod folders the scan skips include it).
     /// </summary>
-    private sealed class FaceFinder
+    internal sealed class FaceFinder
     {
         private readonly ModSource _src;
         private Dictionary<string, (BsaArchive Bsa, BsaArchive.Entry Entry, string Where)>? _bsa;
@@ -325,6 +468,41 @@ internal static class NpcFaces
             return null;
         }
 
+        /// <summary>A mesh by its path relative to meshes\: loose files of the enabled mods by priority, then the game's Data folder, then the archives. Archive files are extracted into the staging folder.</summary>
+        public string? FindMesh(string relFromMeshes, string stage)
+        {
+            string rel = Path.Combine("meshes", relFromMeshes);
+            foreach (var m in _src.Mods.Where(m => m.Enabled != false && !Path.GetFullPath(m.Dir).Equals(_out, StringComparison.OrdinalIgnoreCase))
+                                       .OrderByDescending(m => m.Priority ?? -1))
+            {
+                string p = Path.Combine(m.Dir, rel);
+                if (File.Exists(p)) return p;
+            }
+            if (_src.GameData != null) { string p = Path.Combine(_src.GameData, rel); if (File.Exists(p)) return p; }
+            _bsa ??= IndexArchives();
+            if (_bsa.TryGetValue(rel.ToLowerInvariant(), out var hit))
+            {
+                string dest = Path.Combine(stage, "src", "meshes", relFromMeshes);
+                Directory.CreateDirectory(Path.GetDirectoryName(dest)!);
+                File.WriteAllBytes(dest, hit.Bsa.Read(hit.Entry));
+                return dest;
+            }
+            return null;
+        }
+
+        /// <summary>A loose file by its path relative to the game's Data folder (an SMP XML): the enabled mods by priority, then the Data folder.</summary>
+        public string? FindFile(string relFromData)
+        {
+            foreach (var m in _src.Mods.Where(m => m.Enabled != false && !Path.GetFullPath(m.Dir).Equals(_out, StringComparison.OrdinalIgnoreCase))
+                                       .OrderByDescending(m => m.Priority ?? -1))
+            {
+                string p = Path.Combine(m.Dir, relFromData);
+                if (File.Exists(p)) return p;
+            }
+            if (_src.GameData != null) { string p = Path.Combine(_src.GameData, relFromData); if (File.Exists(p)) return p; }
+            return null;
+        }
+
         private Dictionary<string, (BsaArchive, BsaArchive.Entry, string)> IndexArchives()
         {
             var map = new Dictionary<string, (BsaArchive, BsaArchive.Entry, string)>(StringComparer.OrdinalIgnoreCase);
@@ -338,7 +516,7 @@ internal static class NpcFaces
                 BsaArchive bsa;
                 try { bsa = new BsaArchive(file); } catch (Exception ex) when (ex is IOException or InvalidDataException or EndOfStreamException) { continue; }
                 foreach (var e in bsa.Entries)
-                    if (e.Path.StartsWith(@"meshes\actors\character\facegendata\facegeom\", StringComparison.OrdinalIgnoreCase))
+                    if (e.Path.StartsWith(@"meshes\actors\character\", StringComparison.OrdinalIgnoreCase))
                         map.TryAdd(e.Path.ToLowerInvariant(), (bsa, e, where));
             }
             return map;
