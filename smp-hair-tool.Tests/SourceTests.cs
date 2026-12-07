@@ -17,10 +17,10 @@ public class SourceTests : IDisposable
     /// <summary>Minimal uncompressed SSE (v105) BSA holding the given files.</summary>
     private static void WriteBsa(string path, Dictionary<string, byte[]> files)
     {
-        var folders = files.GroupBy(f => Path.GetDirectoryName(f.Key)!.ToLowerInvariant()).ToList();
+        var folders = files.GroupBy(f => SplitMesh(f.Key).Folder).ToList();
         using var ms = new MemoryStream();
         using var w = new BinaryWriter(ms);
-        int folderNames = folders.Sum(g => g.Key.Length + 1), fileNames = files.Sum(f => Path.GetFileName(f.Key).Length + 1);
+        int folderNames = folders.Sum(g => g.Key.Length + 1), fileNames = files.Sum(f => SplitMesh(f.Key).Name.Length + 1);
         w.Write(Encoding.ASCII.GetBytes("BSA\0")); w.Write(105u); w.Write(36u); w.Write(0x3u);
         w.Write((uint)folders.Count); w.Write((uint)files.Count); w.Write((uint)folderNames); w.Write((uint)fileNames); w.Write((ushort)1); w.Write((ushort)0);
         foreach (var g in folders) { w.Write(0UL); w.Write((uint)g.Count()); w.Write(0u); w.Write(0UL); }
@@ -30,7 +30,7 @@ public class SourceTests : IDisposable
             w.Write((byte)(g.Key.Length + 1)); w.Write(Encoding.ASCII.GetBytes(g.Key)); w.Write((byte)0);
             foreach (var f in g) { w.Write(0UL); w.Write((uint)f.Value.Length); offsetSlots.Add((ms.Position, f.Value)); w.Write(0u); }
         }
-        foreach (var g in folders) foreach (var f in g) { w.Write(Encoding.ASCII.GetBytes(Path.GetFileName(f.Key).ToLowerInvariant())); w.Write((byte)0); }
+        foreach (var g in folders) foreach (var f in g) { w.Write(Encoding.ASCII.GetBytes(SplitMesh(f.Key).Name)); w.Write((byte)0); }
         foreach (var (pos, data) in offsetSlots)
         {
             long at = ms.Position;
@@ -39,6 +39,16 @@ public class SourceTests : IDisposable
             ms.Position = pos; w.Write((uint)at); ms.Position = end;
         }
         File.WriteAllBytes(path, ms.ToArray());
+    }
+
+    /// <summary>
+    /// Splits a BSA entry path into its folder and file name. This helper exists so the tests run on both Windows and
+    /// non-Windows systems (for example Linux): BSA paths use backslashes, and <see cref="Path"/> only splits on those on Windows.
+    /// </summary>
+    private static (string Folder, string Name) SplitMesh(string key)
+    {
+        int i = key.LastIndexOfAny(['\\', '/']);
+        return i < 0 ? ("", key.ToLowerInvariant()) : (key[..i].ToLowerInvariant(), key[(i + 1)..].ToLowerInvariant());
     }
 
     private string Mod(string name, bool withMeshesFolder = true)
