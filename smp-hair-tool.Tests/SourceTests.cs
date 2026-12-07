@@ -92,6 +92,62 @@ public class SourceTests : IDisposable
     }
 
     [Fact]
+    public void PlayableHairOutsideAHairFolder_IsExtractedFromTheArchive_WithItsExtraPart()
+    {
+        string mod = Mod("Odd Hair");
+        WriteBsa(Path.Combine(mod, "Odd.bsa"), new()
+        {
+            [@"meshes\4uplod-m\lute.nif"] = [1, 2, 3],
+            [@"meshes\4uplod-m\lutehl.nif"] = [4, 5, 6],
+            [@"meshes\4uplod-m\notme.nif"] = [7, 8, 9],
+        });
+        EspWriter.Write(Path.Combine(mod, "Odd.esp"), [],
+        [
+            new EspRecord
+            {
+                Type = "HDPT", FormId = 0x801,
+                Subs = [new("EDID", EspWriter.Z("Lute")), new("MODL", EspWriter.Z(@"4uplod-m\Lute.nif")), new("DATA", [1]), new("PNAM", BitConverter.GetBytes(3u)), new("HNAM", BitConverter.GetBytes(0x802u))],
+            },
+            new EspRecord
+            {
+                Type = "HDPT", FormId = 0x802,
+                Subs = [new("EDID", EspWriter.Z("LuteHL")), new("MODL", EspWriter.Z(@"4uplod-m\LuteHL.nif")), new("DATA", [1]), new("PNAM", BitConverter.GetBytes(0u))],
+            },
+        ], light: false, "test", "test");
+        string profiles = Path.Combine(_root, "profiles");
+        Directory.CreateDirectory(Path.Combine(profiles, "T"));
+        File.WriteAllLines(Path.Combine(profiles, "T", "plugins.txt"), ["*Odd.esp"]);
+        // Built directly: ModSource.Open resolves MO2 through %LOCALAPPDATA%, which this machine has, and that is not the fixture.
+        var src = new ModSource
+        {
+            Root = Path.Combine(_root, "mods"), Layout = "mo2", Profile = "T", ProfilesDir = profiles,
+            Mods = [new ModSource.ModEntry("Odd Hair", mod, true, 0)],
+        };
+        var parts = HeadPartIndex.Build(src);
+        var packed = HeadPartIndex.WithExtraParts(parts);
+        Assert.Contains(@"4uplod-m\lute.nif", packed);
+        Assert.Contains(@"4uplod-m\lutehl.nif", packed);
+        Assert.Equal(1, BsaSources.Add(src, new HairMatcher([]), null, progress: false, packed));
+
+        string cache = src.Mods.Single(m => m.Name.StartsWith("[BSA]")).Dir;
+        Assert.Equal(new byte[] { 1, 2, 3 }, File.ReadAllBytes(Path.Combine(cache, @"meshes\4uplod-m\lute.nif")));
+        Assert.Equal(new byte[] { 4, 5, 6 }, File.ReadAllBytes(Path.Combine(cache, @"meshes\4uplod-m\lutehl.nif")));
+        Assert.False(File.Exists(Path.Combine(cache, @"meshes\4uplod-m\notme.nif")));
+
+        // The scanner walks a real meshes\ directory. Backslash paths only do that on Windows, which is where the tool runs.
+        if (OperatingSystem.IsWindows())
+        {
+            var report = new HairScanner(new HairMatcher([]), HeadPartIndex.HairModels(parts)).Scan(src, progress: false);
+            Assert.Contains(report.Nifs, n => n.MeshPath.Equals(@"meshes\4uplod-m\lute.nif", StringComparison.OrdinalIgnoreCase));
+            Assert.DoesNotContain(report.Nifs, n => n.MeshPath.EndsWith("notme.nif", StringComparison.OrdinalIgnoreCase));
+
+            // The baked-hair scan only lists a hair whose mesh exists nowhere. It already finds this one without any hair-name match,
+            // so finding it here as well cannot take a hair off that list.
+            Assert.True(new MeshIndex(src, Path.Combine(_root, "out"), noBsa: false).Has(@"4uplod-m\lute.nif"));
+        }
+    }
+
+    [Fact]
     public void PluginWithHeadPartsSharingLowFormIdBits_IsIndexedWithoutThrowing()
     {
         string mod = Mod("Overrides", withMeshesFolder: true);
